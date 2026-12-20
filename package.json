@@ -1,0 +1,11 @@
+{
+  "name": "spidercraft-docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Builds the SpiderCraft documents as static web pages. The app itself is built with cargo.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-docs.mjs"
+  }
+}

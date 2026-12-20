@@ -1,0 +1,12 @@
+[package]
+name = "spidercraft-testsite"
+version.workspace = true
+edition = "2024"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow = "1.0.105"
+axum = "0.8.9"
+futures-util = { version = "0.3", default-features = false }
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "net", "time"] }

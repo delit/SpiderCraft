@@ -1,0 +1,43 @@
+# Rust
+/target/
+**/target/
+/SpiderCraft.exe
+*.rs.bk
+
+# Clean room: never commit vendor documentation, reference material or output of the original tool
+/reference/
+/guide/
+/Guide/
+/comparison/
+/sf-output/
+**/*.seospider
+**/*.dbseospider
+**/*.seospiderconfig
+
+# Crawl databases and local data
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+/out/
+
+# Secrets and signing material
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+
+# Android
+/apps/android/build/
+/apps/android/.gradle/
+local.properties
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/dist/

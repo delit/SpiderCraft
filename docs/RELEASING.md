@@ -1,0 +1,89 @@
+# Releasing SpiderCraft
+
+Phase 4: an installer and a portable version for Windows, made on GitHub, with checksums.
+macOS is left out on the owner's decision; Android comes in phase 5.
+
+## What a release contains
+
+| File | What it is |
+|---|---|
+| `SpiderCraft-<version>-windows-x64.msi` | The installer. Puts SpiderCraft in `Program Files\SpiderCraft`, adds it to the Start menu, makes `spidercraft-cli` usable from any folder, and can be removed under Settings → Apps. Installing asks for administrator rights. A newer version replaces an older one. |
+| `SpiderCraft-<version>-windows-x64.zip` | The portable version: unpack anywhere and open `spidercraft.exe`. Nothing is installed. |
+| `SHA256SUMS.txt` | The SHA-256 checksum of each file, so a download can be checked. |
+
+Both contain the app, the command-line version, the README, the two licences and
+`THIRD-PARTY-NOTICES.txt`: every library built into the programs, with its licence and the licence
+texts it ships with (made by `tools/package.mjs` from `cargo metadata`; nothing is downloaded).
+
+Uninstalling removes the programs, the Start menu entry and the `PATH` entry. Settings
+(`%APPDATA%\SpiderCraft\config`) and stored crawls (`%APPDATA%\SpiderCraft\data\crawls`) are kept,
+as most programs do, so that a reinstall finds them; they can be deleted by hand.
+
+## How to make a release
+
+1. Set the version in `Cargo.toml` (`[workspace.package]`), note the changes in `CHANGELOG.md` and
+   check that CI passes.
+2. Push a tag with the same version: `git tag v0.1.0 && git push origin v0.1.0`.
+3. `.github/workflows/release.yml` builds on Windows, makes the MSI (WiX Toolset 5), the ZIP and the
+   checksums, and creates a **draft** release with the three files. The workflow stops if the tag
+   and the version differ.
+4. Download the files from the draft, try them as described below, and publish the draft.
+
+The workflow can also be started by hand (Actions → Release → Run workflow); the files are then kept
+as a build artifact and no release is made.
+
+### Locally
+
+```
+cargo build --release --locked -p spidercraft-desktop -p spidercraft-cli
+node tools/package.mjs --local-test          # the ZIP and checksums in target/package/
+node tools/package.mjs --local-test --msi    # also the MSI, with WiX Toolset 4 or later installed
+```
+
+WiX can also be used without installing it: unpack its NuGet package (`wix` 5.0.2, a ZIP file) and
+set `WIX_DLL` to its `tools\net6.0\any\wix.dll`, `DOTNET` to `dotnet.exe` and
+`DOTNET_ROLL_FORWARD=Major` so that it runs on .NET 8. That is how it was built on the owner's
+computer, from `target/tools/`.
+
+Programs built on your own computer contain the paths of its folders, your user name among them, in
+their messages for errors. `tools/package.mjs` therefore refuses to package them unless
+`--local-test` is given, and then puts `LOCAL-TEST-do-not-share` in the file names. Files to share
+are always made on GitHub.
+
+## Checking a release (clean install and uninstall)
+
+On a Windows computer, or a fresh Windows Sandbox, without SpiderCraft:
+
+1. Check the checksum: `Get-FileHash <file> -Algorithm SHA256` matches `SHA256SUMS.txt`.
+2. Install the MSI. SpiderCraft is in the Start menu with its icon; it opens and crawls a website.
+3. In a new terminal, `spidercraft-cli --version` prints the version.
+4. Install the same MSI again, then a newer one: only one SpiderCraft is listed under Apps.
+5. Uninstall under Settings → Apps. `Program Files\SpiderCraft` and the Start menu entry are gone,
+   and `spidercraft-cli` is no longer found in a new terminal.
+6. Unpack the ZIP into a folder of its own and open `spidercraft.exe`; delete the folder afterwards.
+
+## Signing
+
+The files are not signed yet. Windows SmartScreen therefore warns that the publisher is unknown,
+and some companies block unsigned programs. Signing needs a code-signing certificate whose key
+must never be in the repository: it is kept by a signing service or in GitHub's encrypted secrets
+and used only by the release workflow.
+
+The ways to get one, with prices as last seen; check them before buying:
+
+| Way | Cost | Notes |
+|---|---|---|
+| SignPath Foundation | Free for open-source projects | Signs on their servers after a review of the project; the signature names SignPath Foundation. |
+| Microsoft Azure Artifact Signing (formerly Trusted Signing) | About USD 10 a month | Microsoft checks the identity of a person or company; signs from GitHub Actions without a key file. Not offered in every country. |
+| An OV code-signing certificate from a certificate authority | About USD 200–500 a year | Since 2023 the key must be on a hardware token or in a cloud service, which costs extra. |
+| An EV code-signing certificate | About USD 300–700 a year | The same, with a stricter check of a company; gives no extra standing with SmartScreen any more. |
+
+A signature is added to both programs before packaging and to the MSI after it, with `signtool sign
+/fd sha256 /tr <timestamp server> /td sha256 …` or the service's own GitHub action. Until then the
+README says how to open an unsigned program.
+
+## Not done yet
+
+- The MSI builds on the owner's computer but has not been installed or uninstalled there yet
+  (`docs/STATUS.md`). The release workflow has not run, as the project has no GitHub repository yet.
+- No signing (above).

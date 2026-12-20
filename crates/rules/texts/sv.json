@@ -1,0 +1,1088 @@
+{
+  "response.no_response": {
+    "name": "Inget svar från servern",
+    "what": "Adressen gav aldrig något HTTP-svar: namnet gick inte att slå upp, anslutningen misslyckades eller så tog det för lång tid.",
+    "why": "Besökare och sökmotorer får ingenting alls från adressen.",
+    "fix": "Öppna adressen i en webbläsare. Fungerar den inte där heller, kontrollera server, DNS och certifikat. Fungerar den kan servern vara långsam eller stoppa sökrobotar; crawla igen med lägre hastighet."
+  },
+  "response.redirect_3xx": {
+    "name": "Adress som omdirigerar",
+    "what": "Adressen skickar besökaren vidare till en annan adress.",
+    "why": "Omdirigeringar är bra för flyttade sidor, men varje steg tar tid och dina egna länkar bör gå direkt till slutsidan.",
+    "fix": "Ändra länkarna på webbplatsen till slutadressen. Behåll omdirigeringen för gamla länkar på andra ställen."
+  },
+  "response.client_error": {
+    "name": "Sidan saknas eller nekas (4xx)",
+    "what": "Servern svarade med ett fel i 400-serien, till exempel 404 Not Found eller 403 Forbidden.",
+    "why": "Den som följer länken hamnar i en återvändsgränd och sökmotorer tar bort sidan.",
+    "fix": "Rätta eller ta bort länkar till adressen. Har sidan flyttat, omdirigera den gamla adressen till närmaste ersättare."
+  },
+  "response.server_error": {
+    "name": "Serverfel (5xx)",
+    "what": "Servern misslyckades med att hantera förfrågan, även vid ett nytt försök.",
+    "why": "Sidan går inte att använda, och sökmotorer crawlar långsammare när de möter många sådana fel.",
+    "fix": "Titta i serverns fellogg för tidpunkten för crawlen. Om felen bara kommer under crawl kan servern vara överbelastad."
+  },
+  "response.blocked_robots": {
+    "name": "Blockerad av robots.txt",
+    "what": "En regel i robots.txt säger åt sökrobotar att inte hämta adressen. Detaljen visar vilken regel.",
+    "why": "Sökmotorer kan inte läsa sidan och följer inte dess länkar. Själva adressen kan ändå dyka upp i sökresultat.",
+    "fix": "Ska sidan hittas, ta bort eller begränsa regeln. Ska den hållas utanför sökresultaten, tillåt crawling och använd noindex i stället."
+  },
+  "response.refresh_redirect": {
+    "name": "Omdirigering med siduppdatering",
+    "what": "Sidan skickar besökaren vidare med en refresh-instruktion i stället för en vanlig serveromdirigering.",
+    "why": "Det är långsammare, kan förvirra skärmläsare och bakåtknappen, och tolkas mindre säkert av sökmotorer.",
+    "fix": "Ersätt med en 301-omdirigering (permanent) eller 302 (tillfällig) på servern."
+  },
+  "response.redirect_chain": {
+    "name": "Omdirigeringskedja",
+    "what": "Det krävs två eller fler omdirigeringar för att komma från adressen till slutsidan.",
+    "why": "Varje steg ger längre laddningstid, och sökrobotar ger upp vid långa kedjor.",
+    "fix": "Omdirigera den första adressen direkt till den sista och uppdatera länkar till slutadressen."
+  },
+  "response.redirect_loop": {
+    "name": "Omdirigeringsslinga",
+    "what": "Omdirigeringarna leder tillbaka till en adress som redan besökts, så slutsidan nås aldrig.",
+    "why": "Ingen kan öppna sidan; webbläsaren visar ett fel.",
+    "fix": "Gå igenom omdirigeringsreglerna för adresserna i detaljen och ta bort den som pekar bakåt."
+  },
+  "response.external_error": {
+    "name": "Trasig länk till annan webbplats",
+    "what": "En adress på en annan webbplats som du länkar till gav ett fel eller inget svar.",
+    "why": "Trasiga länkar irriterar besökare och får sidan att verka eftersatt.",
+    "fix": "Öppna länken själv först, eftersom vissa webbplatser nekar sökrobotar men fungerar i webbläsare. Är den trasig, uppdatera eller ta bort den."
+  },
+  "title.missing": {
+    "name": "Sidtitel saknas",
+    "what": "Sidan har ingen titel, eller så är titeln tom.",
+    "why": "Titeln är oftast rubriken i sökresultaten och texten på webbläsarfliken. Utan den hittar sökmotorerna på en egen.",
+    "fix": "Lägg till en titel som säger vad just den här sidan handlar om."
+  },
+  "title.duplicate": {
+    "name": "Samma titel på flera sidor",
+    "what": "Minst en annan sida har exakt samma titel.",
+    "why": "Varken människor eller sökmotorer kan skilja sidorna åt i en träfflista.",
+    "fix": "Ge varje sida en egen titel. Är sidorna egentligen samma, slå ihop dem eller peka ut en med en canonical-länk."
+  },
+  "title.multiple": {
+    "name": "Mer än en titel",
+    "what": "Sidans kod innehåller flera title-element.",
+    "why": "Bara ett används, och du kan inte vara säker på att det är rätt.",
+    "fix": "Behåll en titel. Dubbletter beror ofta på att både ett tema och ett tillägg lägger in var sin."
+  },
+  "title.too_long": {
+    "name": "För lång titel",
+    "what": "Titeln är längre än vad som brukar få plats i sökresultat. Bredden i pixlar är en uppskattning.",
+    "why": "Slutet klipps troligen av, kanske med de viktigaste orden.",
+    "fix": "Korta den, eller se till att nyckelorden kommer först."
+  },
+  "title.too_short": {
+    "name": "Mycket kort titel",
+    "what": "Titeln använder lite av utrymmet som finns i sökresultaten.",
+    "why": "Några ord till kan berätta vad man hittar på sidan och matcha fler sökningar.",
+    "fix": "Lägg till något som beskriver sidan, till exempel ämne, plats eller organisation."
+  },
+  "title.same_as_h1": {
+    "name": "Titeln är samma som huvudrubriken",
+    "what": "Sidtiteln och den första H1-rubriken har samma text.",
+    "why": "Det är inget fel, men två olika formuleringar ger dig två chanser att beskriva sidan.",
+    "fix": "Överväg att lägga till sammanhang i titeln, till exempel organisationens namn."
+  },
+  "title.outside_head": {
+    "name": "Titeln ligger utanför head",
+    "what": "Titeln hamnar i sidans synliga del i stället för i head-delen.",
+    "why": "Sökmotorer kan bortse från den. Ofta har något tidigare i head stängt den för tidigt.",
+    "fix": "Flytta titeln till head. Ligger den redan där, leta efter ett element före den som inte hör hemma i head."
+  },
+  "description.missing": {
+    "name": "Metabeskrivning saknas",
+    "what": "Sidan har ingen metabeskrivning, eller så är den tom.",
+    "why": "Sökmotorerna väljer då ett stycke från sidan, som kanske inte är den bästa inbjudan att klicka.",
+    "fix": "Skriv en eller två meningar som sammanfattar sidan. Börja med de viktigaste sidorna."
+  },
+  "description.duplicate": {
+    "name": "Samma beskrivning på flera sidor",
+    "what": "Minst en annan sida har exakt samma metabeskrivning.",
+    "why": "Texten hjälper inte besökaren att välja mellan sidorna.",
+    "fix": "Skriv en beskrivning för varje sida, eller ta bort den gemensamma och låt sökmotorerna välja text."
+  },
+  "description.multiple": {
+    "name": "Mer än en beskrivning",
+    "what": "Sidans kod innehåller flera metabeskrivningar.",
+    "why": "Sökmotorer kan använda vilken som helst av dem, eller slå ihop dem.",
+    "fix": "Behåll en. Kontrollera om både ett tema och ett tillägg lägger in en beskrivning."
+  },
+  "description.too_long": {
+    "name": "För lång beskrivning",
+    "what": "Metabeskrivningen är längre än vad sökresultat brukar visa. Bredden i pixlar är en uppskattning.",
+    "why": "Slutet klipps troligen av.",
+    "fix": "Korta den, eller lägg huvudbudskapet först."
+  },
+  "description.too_short": {
+    "name": "Mycket kort beskrivning",
+    "what": "Metabeskrivningen använder lite av utrymmet som finns.",
+    "why": "En fylligare text kan ge fler skäl att välja din sida.",
+    "fix": "Lägg till vad besökaren får veta eller kan göra på sidan."
+  },
+  "description.outside_head": {
+    "name": "Beskrivningen ligger utanför head",
+    "what": "Metabeskrivningen hamnar i sidans body i stället för i head-delen.",
+    "why": "Sökmotorer väntar sig den bara i head och kan bortse från den.",
+    "fix": "Flytta den till head. Ligger den redan där, leta efter ett element före den som inte hör hemma i head."
+  },
+  "h1.missing": {
+    "name": "Huvudrubrik (H1) saknas",
+    "what": "Sidan har ingen H1-rubrik med text i.",
+    "why": "Huvudrubriken berättar för läsare, skärmläsare och sökmotorer vad sidan handlar om.",
+    "fix": "Lägg till en H1 överst i innehållet. Text som bara ser ut som en rubrik ska också märkas upp som en."
+  },
+  "h1.duplicate": {
+    "name": "Samma huvudrubrik på flera sidor",
+    "what": "Minst en annan sida har exakt samma första H1.",
+    "why": "Besökaren kan ha svårt att veta vilken sida hen är på.",
+    "fix": "Ge varje sida en egen rubrik. Är H1 din logotyp eller webbplatsens namn, använd den i stället till sidans ämne."
+  },
+  "h1.multiple": {
+    "name": "Flera huvudrubriker",
+    "what": "Sidan har mer än en H1.",
+    "why": "HTML tillåter det, men en tydlig huvudrubrik gör strukturen lättare att följa.",
+    "fix": "Behåll den H1 som beskriver hela sidan och gör de andra till H2."
+  },
+  "h1.too_long": {
+    "name": "För lång huvudrubrik",
+    "what": "En H1 är längre än den inställda gränsen.",
+    "why": "Långa rubriker är svåra att överblicka, särskilt i mobilen.",
+    "fix": "Korta rubriken och flytta resten till en ingress."
+  },
+  "h1.non_sequential": {
+    "name": "H1 är inte första rubriken",
+    "what": "Den första rubriken i koden är inte en H1.",
+    "why": "Rubrikerna visar hur sidan är uppbyggd. Den som använder skärmläsare hoppar ofta mellan dem och väntar sig huvudrubriken först.",
+    "fix": "Lägg H1 före andra rubriker och låt nivåerna komma i ordning: H2 under H1, H3 under H2 och så vidare. Rubriker i menyer och banners kan ofta vara vanlig text."
+  },
+  "h1.alt_text_only": {
+    "name": "Huvudrubriken är bara en bild",
+    "what": "H1 innehåller en bild men ingen text; den enda texten är bildens alt-text.",
+    "why": "Riktig text är en tydligare signal och fungerar även när bilden inte laddas.",
+    "fix": "Skriv rubriken som text. Är bilden en logotyp, ta ut den ur H1."
+  },
+  "h2.missing": {
+    "name": "Underrubriker (H2) saknas",
+    "what": "Sidan har ingen H2-rubrik med text i.",
+    "why": "Underrubriker hjälper läsaren att skumma och visar hur innehållet är indelat.",
+    "fix": "Lägg till H2-rubriker i längre texter. Korta sidor behöver kanske inga."
+  },
+  "h2.duplicate": {
+    "name": "Samma första underrubrik på flera sidor",
+    "what": "Minst en annan sida har exakt samma första H2.",
+    "why": "Det är ofta ett återkommande block, som en nyhetsbrevsruta, som ligger före sidans eget innehåll.",
+    "fix": "Låt första H2 beskriva sidans innehåll. Återkommande block kan komma senare eller ha en lägre rubriknivå."
+  },
+  "h2.multiple": {
+    "name": "Flera underrubriker",
+    "what": "Sidan har mer än en H2.",
+    "why": "Det är normalt och oftast bra. Listan finns för att du ska kunna granska hur sidan är upplagd.",
+    "fix": "Inget behöver åtgärdas om varje H2 inleder ett eget avsnitt. Stäng av kontrollen om du inte behöver listan."
+  },
+  "h2.too_long": {
+    "name": "För lång underrubrik",
+    "what": "En H2 är längre än den inställda gränsen.",
+    "why": "Underrubriker fungerar bäst när de kan läsas med en blick.",
+    "fix": "Korta den. En hel mening eller ett stycke ska inte märkas upp som rubrik."
+  },
+  "h2.non_sequential": {
+    "name": "Rubriknivå överhoppad efter H1",
+    "what": "Huvudrubriken följs av en H3 eller lägre innan någon H2.",
+    "why": "Det ser ut som om ett avsnitt saknas, vilket gör sidan svårare att följa med skärmläsare.",
+    "fix": "Välj nivå efter struktur, inte storlek: H2 direkt under H1, H3 under H2. Styr storleken separat."
+  },
+  "h3.missing": {
+    "name": "H3-rubriker saknas",
+    "what": "Sidan har ingen H3-rubrik med text i.",
+    "why": "H3-rubriker delar upp ett avsnitt under en H2 i mindre delar. Många sidor behöver inga; listan visar hur djup strukturen är.",
+    "fix": "Lägg till H3-rubriker där ett avsnitt har egna delar. Korta sidor behöver inget."
+  },
+  "h3.duplicate": {
+    "name": "Samma första H3 på flera sidor",
+    "what": "Minst en annan sida har exakt samma första H3.",
+    "why": "Det är ofta ett upprepat block, till exempel kontaktuppgifter eller en anmälningsruta, och inte sidans eget innehåll.",
+    "fix": "Låt den första H3:an beskriva sidan, eller ge upprepade block en lägre nivå eller ingen rubrik alls."
+  },
+  "h3.too_long": {
+    "name": "H3 för lång",
+    "what": "En H3 är längre än den inställda gränsen.",
+    "why": "Rubriker är lättast att använda när de kan läsas med en blick.",
+    "fix": "Korta den, och märk inte upp hela meningar som rubriker."
+  },
+  "h3.non_sequential": {
+    "name": "Rubriknivå överhoppad efter H2",
+    "what": "En H2 följs av en H4 eller lägre innan någon H3.",
+    "why": "En överhoppad nivå ser ut som en saknad del av avsnittet, så sidan blir svårare att följa med skärmläsare.",
+    "fix": "Lägg en H3 mellan H2 och H4, eller gör H4 till en H3. Välj nivå efter struktur och storlek med stil."
+  },
+  "h4.missing": {
+    "name": "H4-rubriker saknas",
+    "what": "Sidan har ingen H4-rubrik med text i.",
+    "why": "H4-rubriker delar upp ett avsnitt under en H3 i mindre delar. Många sidor behöver inga; listan visar hur djup strukturen är.",
+    "fix": "Lägg till H4-rubriker där ett avsnitt har egna delar. Korta sidor behöver inget."
+  },
+  "h4.duplicate": {
+    "name": "Samma första H4 på flera sidor",
+    "what": "Minst en annan sida har exakt samma första H4.",
+    "why": "Det är ofta ett upprepat block, till exempel kontaktuppgifter eller en anmälningsruta, och inte sidans eget innehåll.",
+    "fix": "Låt den första H4:an beskriva sidan, eller ge upprepade block en lägre nivå eller ingen rubrik alls."
+  },
+  "h4.too_long": {
+    "name": "H4 för lång",
+    "what": "En H4 är längre än den inställda gränsen.",
+    "why": "Rubriker är lättast att använda när de kan läsas med en blick.",
+    "fix": "Korta den, och märk inte upp hela meningar som rubriker."
+  },
+  "h4.non_sequential": {
+    "name": "Rubriknivå överhoppad efter H3",
+    "what": "En H3 följs av en H5 eller lägre innan någon H4.",
+    "why": "En överhoppad nivå ser ut som en saknad del av avsnittet, så sidan blir svårare att följa med skärmläsare.",
+    "fix": "Lägg en H4 mellan H3 och H5, eller gör H5 till en H4. Välj nivå efter struktur och storlek med stil."
+  },
+  "url.too_long": {
+    "name": "Lång adress",
+    "what": "Adressen är längre än den inställda gränsen.",
+    "why": "Långa adresser är svåra att läsa, dela och komma ihåg.",
+    "fix": "Använd kortare namn på nya sidor. Det är sällan värt att ändra en befintlig adress; gör du det, omdirigera den gamla."
+  },
+  "url.non_ascii": {
+    "name": "Specialtecken i adressen",
+    "what": "Adressen innehåller tecken utanför det grundläggande latinska alfabetet, som å, ä eller ö.",
+    "why": "De blir koder som %C3%A5 när adressen kopieras, vilket ser konstigt ut och kan krångla i äldre system.",
+    "fix": "Ersätt dem med vanliga bokstäver, som a och o, på nya sidor."
+  },
+  "url.underscores": {
+    "name": "Understreck i adressen",
+    "what": "Sökvägen innehåller tecknet _.",
+    "why": "Sökmotorer rekommenderar bindestreck, som de läser som mellanrum mellan ord.",
+    "fix": "Använd bindestreck på nya sidor. Befintliga adresser kan vara kvar."
+  },
+  "url.uppercase": {
+    "name": "Versaler i adressen",
+    "what": "Sökvägen innehåller stora bokstäver.",
+    "why": "På många servrar är /Om och /om olika adresser, så du kan få kopior eller trasiga länkar.",
+    "fix": "Använd små bokstäver på nya sidor och omdirigera andra stavningar dit."
+  },
+  "url.space": {
+    "name": "Mellanslag i adressen",
+    "what": "Adressen innehåller ett mellanslag, skrivet som %20.",
+    "why": "Länken kan kapas vid mellanslaget när någon klistrar in den i ett meddelande.",
+    "fix": "Använd bindestreck i stället för mellanslag och omdirigera den gamla adressen."
+  },
+  "url.multiple_slashes": {
+    "name": "Dubbla snedstreck i adressen",
+    "what": "Sökvägen har två eller fler snedstreck i rad.",
+    "why": "Det beror oftast på ett fel i hur länkar byggs, och samma sida kan finnas på två adresser.",
+    "fix": "Rätta mallen eller länken som lägger till snedstrecket och omdirigera den felaktiga adressen."
+  },
+  "url.repeated_segment": {
+    "name": "Upprepad del i adressen",
+    "what": "Samma mappnamn förekommer mer än en gång i sökvägen. Siffror räknas inte.",
+    "why": "Det kan vara ett tecken på felaktiga relativa länkar som skapar nya adresser i all oändlighet.",
+    "fix": "Kontrollera varifrån adressen länkas. Byggs länkarna fel, låt dem börja med ett snedstreck."
+  },
+  "url.parameters": {
+    "name": "Adress med parametrar",
+    "what": "Adressen har en del efter ett frågetecken.",
+    "why": "Sortering och filtrering kan skapa många adresser med nästan samma innehåll.",
+    "fix": "Se till att varianterna har en canonical-länk till huvudsidan. Parametrar som verkligen ändrar innehållet är i sin ordning."
+  },
+  "url.tracking_parameters": {
+    "name": "Spårningskod i intern adress",
+    "what": "Adressen innehåller en parameter för kampanjmätning, till exempel utm_source.",
+    "why": "På interna länkar skapar den kopior av sidor och skriver över var besökaren egentligen kom ifrån i din statistik.",
+    "fix": "Ta bort spårningskoden från länkar inom den egna webbplatsen."
+  },
+  "content.exact_duplicate": {
+    "name": "Identiska sidor",
+    "what": "Minst en annan adress levererar exakt samma kod.",
+    "why": "Sökmotorerna väljer en av dem, kanske inte den du vill, och de andra konkurrerar med den.",
+    "fix": "Behåll en adress och omdirigera de andra till den, eller lägg till en canonical-länk."
+  },
+  "content.low_word_count": {
+    "name": "Lite text",
+    "what": "Innehållet har färre ord än den inställda gränsen. Menyer och sidfot räknas inte.",
+    "why": "En tunn sida kanske inte svarar på besökarens fråga. Men en kort sida kan också vara precis rätt.",
+    "fix": "Fundera på om sidan gör sitt jobb. Lägg till det som saknas eller slå ihop den med en närliggande sida."
+  },
+  "content.lorem_ipsum": {
+    "name": "Utfyllnadstext",
+    "what": "Sidan innehåller utfyllnadstext av typen lorem ipsum.",
+    "why": "Det visar att sidan publicerades innan den var klar.",
+    "fix": "Byt ut utfyllnaden mot riktig text eller avpublicera sidan."
+  },
+  "content.soft_404": {
+    "name": "Ser ut som en felsida men svarar OK",
+    "what": "Texten säger att sidan inte hittades, men servern meddelar att allt är bra (200).",
+    "why": "Sökmotorer kan indexera felsidan, och trasiga länkar går obemärkta förbi.",
+    "fix": "Låt servern svara 404 eller 410 för sidor som inte finns."
+  },
+  "image.too_large": {
+    "name": "Stor bildfil",
+    "what": "Bildfilen är större än den inställda gränsen.",
+    "why": "Tunga bilder är den vanligaste orsaken till långsamma sidor, framför allt på mobilnät.",
+    "fix": "Skala bilden till den storlek den visas i och spara den i ett modernt format som WebP eller AVIF."
+  },
+  "image.alt_missing": {
+    "name": "Bild utan alt-attribut",
+    "what": "Bilden saknar alt-attribut helt.",
+    "why": "Skärmläsare kan läsa upp filnamnet i stället, och sökmotorer får ingen beskrivning.",
+    "fix": "Beskriv bilden kort i alt. Är den bara dekoration, använd ett tomt alt (alt=\"\")."
+  },
+  "image.alt_empty": {
+    "name": "Bild med tom alt-text",
+    "what": "Bilden har alt=\"\", vilket säger åt skärmläsare att hoppa över den.",
+    "why": "Det är rätt för dekoration men fel för bilder som bär information.",
+    "fix": "Gå igenom listan och beskriv de bilder som betyder något. Låt resten vara."
+  },
+  "image.alt_too_long": {
+    "name": "Lång alt-text",
+    "what": "Alt-texten är längre än den inställda gränsen.",
+    "why": "Skärmläsare läser den i ett svep, utan möjlighet att skumma.",
+    "fix": "Håll alt-texten till en mening och lägg längre förklaringar i sidans text."
+  },
+  "image.missing_dimensions": {
+    "name": "Bild utan storlek",
+    "what": "Bilden saknar attributet width eller height.",
+    "why": "Webbläsaren kan inte reservera plats för den, så innehållet kan hoppa medan sidan laddas.",
+    "fix": "Ange width och height i koden. Om storleken styrs av din stilmall med fasta proportioner kan du bortse från detta."
+  },
+  "canonical.missing": {
+    "name": "Canonical-länk saknas",
+    "what": "Sidan talar inte om vilken adress som är dess huvudadress.",
+    "why": "Om sidan kan nås på flera adresser måste sökmotorerna gissa vilken de ska visa.",
+    "fix": "Lägg till en canonical-länk till sidans egen adress, eller till huvudversionen om detta är en kopia."
+  },
+  "canonical.multiple": {
+    "name": "Flera canonical-länkar",
+    "what": "Sidan anger sin huvudadress mer än en gång.",
+    "why": "Sökmotorer kan bortse från alla.",
+    "fix": "Behåll en. Kontrollera koden, HTTP-huvudet och eventuella SEO-tillägg."
+  },
+  "canonical.conflicting": {
+    "name": "Motstridiga canonical-länkar",
+    "what": "Sidan har flera canonical-länkar som pekar på olika adresser.",
+    "why": "Instruktionerna säger emot varandra, så sökmotorerna bestämmer själva.",
+    "fix": "Bestäm vilken adress som är huvudadressen och ta bort de andra."
+  },
+  "canonical.relative": {
+    "name": "Ofullständig adress i canonical",
+    "what": "Canonical-länken innehåller inte hela adressen med https:// och domän.",
+    "why": "Det fungerar, men om webbplatsen svarar på flera domäner pekar varje kopia på sig själv.",
+    "fix": "Skriv hela adressen."
+  },
+  "canonical.fragment": {
+    "name": "Canonical med #-del",
+    "what": "Canonical-adressen innehåller ett # och text efter det.",
+    "why": "Delen efter # pekar bara på en plats på sidan och ignoreras av sökmotorer. Det tyder på att adressen byggts fel.",
+    "fix": "Ta bort # och allt efter det."
+  },
+  "canonical.outside_head": {
+    "name": "Canonical ligger utanför head",
+    "what": "Canonical-länken hamnar i sidans body i stället för i head-delen.",
+    "why": "Sökmotorer bortser medvetet från canonical-länkar där.",
+    "fix": "Flytta den till head. Ligger den redan där, leta efter ett element före den som inte hör hemma i head."
+  },
+  "canonical.non_indexable_target": {
+    "name": "Canonical pekar på en sida som inte kan indexeras",
+    "what": "Adressen som anges som huvudadress omdirigerar, ger ett fel, är blockerad eller har noindex.",
+    "why": "Du ber sökmotorerna visa en sida de inte kan visa, så båda kan försvinna.",
+    "fix": "Peka canonical-länken till en fungerande sida som får indexeras."
+  },
+  "canonical.unlinked": {
+    "name": "Huvudsida utan länkar",
+    "what": "Adressen anges som canonical, men ingen vanlig länk på webbplatsen leder dit.",
+    "why": "Länkar visar vilka sidor som är viktiga. Sökmotorer kan tvivla på att sidan verkligen är huvudsidan.",
+    "fix": "Länka till huvudadressen i menyer och text i stället för till dess varianter."
+  },
+  "directive.noindex": {
+    "name": "Noindex",
+    "what": "Sidan ber sökmotorer att inte visa den i sökresultat.",
+    "why": "Det är rätt för vissa sidor men allvarligt om det är kvar sedan utvecklingen.",
+    "fix": "Gå igenom listan och ta bort noindex från sidor som ska hittas."
+  },
+  "directive.nofollow": {
+    "name": "Nofollow för hela sidan",
+    "what": "Sidan ber sökmotorer att inte följa någon av dess länkar.",
+    "why": "Sidor som bara länkas härifrån kanske aldrig upptäcks.",
+    "fix": "Ta bort det om du inte har ett tydligt skäl. Märk enskilda länkar i stället om det behövs."
+  },
+  "directive.none": {
+    "name": "Robotinstruktionen \"none\"",
+    "what": "Värdet none betyder samma sak som noindex och nofollow tillsammans.",
+    "why": "Sidan hålls utanför sökresultaten och dess länkar följs inte. Ordet misstolkas lätt som \"inga begränsningar\".",
+    "fix": "Ta bort det om sidan ska hittas. Skriv annars noindex, nofollow så att innebörden är tydlig."
+  },
+  "directive.other": {
+    "name": "Övriga robotinstruktioner",
+    "what": "Sidan begränsar hur sökmotorer får visa den, till exempel utdragets längd eller användning av bilder.",
+    "why": "Instruktionerna påverkar hur sidan ser ut i sökresultaten.",
+    "fix": "Kontrollera att begränsningarna är avsiktliga."
+  },
+  "directive.outside_head": {
+    "name": "Robotinstruktion utanför head",
+    "what": "En robots-metatagg hamnar i sidans body i stället för i head-delen.",
+    "why": "Sökmotorer kan behandla den olika, så du kan inte lita på den.",
+    "fix": "Flytta den till head. Ligger den redan där, leta efter ett element före den som inte hör hemma i head."
+  },
+  "link.deep_page": {
+    "name": "Sida långt från startsidan",
+    "what": "Det krävs fler klick än den inställda gränsen för att komma hit från där crawlen började.",
+    "why": "Sidor långt ner hittas av färre besökare och crawlas mer sällan.",
+    "fix": "Länka till viktiga sidor från startsidan, menyer eller översiktssidor."
+  },
+  "link.no_internal_outlinks": {
+    "name": "Återvändsgränd",
+    "what": "Sidan har inga länkar till andra sidor på webbplatsen.",
+    "why": "Besökaren kan bara gå tillbaka. Länkar som skapas med JavaScript syns inte i den här crawlen, så kontrollera sidan om den ser bra ut.",
+    "fix": "Lägg till en meny eller länkar till närliggande sidor."
+  },
+  "link.many_internal_outlinks": {
+    "name": "Väldigt många interna länkar",
+    "what": "Sidan har fler länkar till samma webbplats än den inställda gränsen.",
+    "why": "De viktiga länkarna drunknar bland de andra.",
+    "fix": "Dela upp långa listor på flera sidor och banta stora menyer."
+  },
+  "link.many_external_outlinks": {
+    "name": "Väldigt många externa länkar",
+    "what": "Sidan har fler länkar till andra webbplatser än den inställda gränsen.",
+    "why": "Den kan uppfattas som en länksamling. Det kan också vara tecken på skräp i kommentarer eller en hackad sida.",
+    "fix": "Kontrollera att du känner igen länkarna och ta bort dem som inte hjälper läsaren."
+  },
+  "link.empty_anchor": {
+    "name": "Länk utan text",
+    "what": "En intern länk saknar text, bild med alt-text och dold etikett (aria-label eller title).",
+    "why": "Skärmläsare kan inte säga vart den leder, och sökmotorer får ingen ledtråd heller.",
+    "fix": "Lägg till en länktext. Är länken en ikon, ge bilden en alt-text."
+  },
+  "link.non_descriptive_anchor": {
+    "name": "Intetsägande länktext",
+    "what": "En intern länk har en text som \"klicka här\" eller \"läs mer\".",
+    "why": "Texten säger inte vart länken leder, vilket spelar roll för den som listar länkar med en skärmläsare.",
+    "fix": "Låt länktexten namnge målet, till exempel \"Öppettider\"."
+  },
+  "link.internal_nofollow": {
+    "name": "Intern länk med nofollow",
+    "what": "En länk till din egen webbplats är märkt nofollow.",
+    "why": "Du säger åt sökmotorer att inte lita på din egen sida, och den kanske inte upptäcks.",
+    "fix": "Ta bort nofollow från länkar inom webbplatsen."
+  },
+  "link.localhost": {
+    "name": "Länk till en lokal dator",
+    "what": "Sidan länkar till localhost eller en liknande adress som bara finns på utvecklarens egen dator.",
+    "why": "Länken fungerar inte för någon annan.",
+    "fix": "Byt till den publika adressen. Sök igenom webbplatsen efter fler."
+  },
+  "security.http_url": {
+    "name": "Sida utan kryptering (HTTP)",
+    "what": "Sidan levereras över http:// i stället för https://.",
+    "why": "Andra på nätverket kan läsa och ändra innehållet, och webbläsare märker sidan som osäker.",
+    "fix": "Skaffa ett certifikat, omdirigera alla http-adresser till https och uppdatera interna länkar."
+  },
+  "security.mixed_content": {
+    "name": "Osäkra filer på en säker sida",
+    "what": "En krypterad sida laddar bilder, skript, stilmallar eller ramar över okrypterad http.",
+    "why": "Webbläsare blockerar många sådana filer, så sidan kan se trasig ut.",
+    "fix": "Ändra adresserna till https."
+  },
+  "security.insecure_form": {
+    "name": "Formulär utan kryptering",
+    "what": "Ett formulär skickas över http, eller ligger på en sida som laddats över http.",
+    "why": "Det besökaren skriver kan läsas eller ändras på vägen. Webbläsare varnar för det.",
+    "fix": "Använd https både för sidan och för adressen som formuläret skickas till."
+  },
+  "security.unsafe_blank_target": {
+    "name": "Länk i ny flik utan skydd",
+    "what": "En länk till en annan webbplats öppnas i en ny flik utan rel=\"noopener\".",
+    "why": "I äldre webbläsare kan den andra webbplatsen styra din flik. Moderna webbläsare skyddar mot detta på egen hand.",
+    "fix": "Lägg till rel=\"noopener\" på länkar med target=\"_blank\"."
+  },
+  "security.protocol_relative": {
+    "name": "Adress utan http eller https",
+    "what": "En länk eller filadress börjar med // och får sitt protokoll från sidan.",
+    "why": "På en okrypterad sida hämtas även filen okrypterat. Tekniken har inte längre någon fördel.",
+    "fix": "Skriv https:// i början."
+  },
+  "security.missing_hsts": {
+    "name": "HSTS saknas",
+    "what": "Svaret saknar huvudet Strict-Transport-Security.",
+    "why": "Huvudet får webbläsare att alltid använda https, även när någon skriver adressen utan.",
+    "fix": "Lägg till huvudet på servern. Börja med en kort tid och förläng när du vet att allt fungerar över https."
+  },
+  "security.missing_csp": {
+    "name": "Content Security Policy saknas",
+    "what": "Sidan har ingen Content-Security-Policy.",
+    "why": "Policyn begränsar vilka skript som får köras och minskar skadan om någon lyckas smuggla in kod.",
+    "fix": "Ta fram en policy med den som utvecklar webbplatsen. Testa den först i rapportläge, eftersom ett misstag kan stoppa delar av sidan."
+  },
+  "security.missing_nosniff": {
+    "name": "Skydd mot typgissning saknas",
+    "what": "Svaret saknar huvudet X-Content-Type-Options: nosniff.",
+    "why": "Utan det kan en webbläsare gissa en fils typ och köra något som inte var tänkt som skript.",
+    "fix": "Lägg till huvudet på servern för alla svar."
+  },
+  "security.missing_frame_options": {
+    "name": "Sidan kan bäddas in av andra",
+    "what": "Varken X-Frame-Options eller frame-ancestors i Content-Security-Policy begränsar vem som får visa sidan i en ram.",
+    "why": "En annan webbplats kan lägga din sida under sin egen och lura besökare att klicka.",
+    "fix": "Lägg till X-Frame-Options: SAMEORIGIN eller frame-ancestors 'self'. Gör undantag om sidan är tänkt att bäddas in."
+  },
+  "security.weak_referrer_policy": {
+    "name": "Referrer-Policy saknas eller är svag",
+    "what": "Sidan anger ingen policy som hindrar att hela adresser skickas till andra webbplatser.",
+    "why": "Adresser kan innehålla personlig eller intern information. Moderna webbläsare har en säker grundinställning, men inte äldre.",
+    "fix": "Lägg till Referrer-Policy: strict-origin-when-cross-origin."
+  },
+  "security.bad_content_type": {
+    "name": "Fel eller saknad filtyp",
+    "what": "Huvudet Content-Type saknas, är ogiltigt eller stämmer inte med vad filen innehåller.",
+    "why": "Webbläsare kan visa filen fel eller vägra använda den, och sökmotorer kan hoppa över den.",
+    "fix": "Ange rätt typ på servern, till exempel text/html för sidor och image/png för PNG-bilder."
+  },
+  "validation.invalid_head_element": {
+    "name": "Element som inte hör hemma i head",
+    "what": "Head-delen innehåller något som inte är tillåtet där. Detaljen visar vad och var.",
+    "why": "Webbläsaren avslutar head på det stället. Titlar, beskrivningar och canonical-länkar efter det kan ignoreras.",
+    "fix": "Flytta elementet till body. Spårningskoder och tillägg är vanliga orsaker."
+  },
+  "validation.missing_head": {
+    "name": "Head-tagg saknas",
+    "what": "Koden har ingen <head>-tagg.",
+    "why": "HTML tillåter det, men fel i head blir svårare att hitta och det är ofta tecken på en trasig mall.",
+    "fix": "Lägg titel, metataggar och länkar inom <head>…</head>."
+  },
+  "validation.multiple_head": {
+    "name": "Mer än en head-tagg",
+    "what": "Koden har flera <head>-taggar.",
+    "why": "Bara den första räknas. Det som står i de andra kan hamna på fel ställe.",
+    "fix": "Slå ihop dem till en. Kontrollera mallar som bäddar in andra hela sidor."
+  },
+  "validation.missing_body": {
+    "name": "Body-tagg saknas",
+    "what": "Koden har ingen <body>-tagg.",
+    "why": "HTML tillåter det, men det är ofta tecken på att sidan kapats eller att en mall är ofullständig.",
+    "fix": "Lägg sidans innehåll inom <body>…</body>."
+  },
+  "validation.multiple_body": {
+    "name": "Mer än en body-tagg",
+    "what": "Koden har flera <body>-taggar.",
+    "why": "Webbläsare slår ihop dem, och resultatet blir kanske inte som du tänkt.",
+    "fix": "Behåll en. Orsaken är ofta en hel sida som klistrats in i en annan."
+  },
+  "validation.element_order": {
+    "name": "Sidans delar i fel ordning",
+    "what": "Något som inte ska vara där kommer före <html>- eller <head>-taggen.",
+    "why": "Webbläsaren flyttar innehållet och delar av head kan ignoreras.",
+    "fix": "Ordningen ska vara <html>, <head>, <body>. Leta efter kod eller text som skrivs ut före mallen."
+  },
+  "validation.document_too_large": {
+    "name": "Mycket stor sida",
+    "what": "Bara HTML-koden är större än den inställda gränsen, bilder oräknade.",
+    "why": "Sidan är långsam att ladda, och sökmotorer kan sluta läsa före slutet.",
+    "fix": "Dela upp innehållet på flera sidor och flytta inbäddade bilder, stilmallar och data till egna filer."
+  },
+  "a11y.image_alt": {
+    "name": "Bild utan textalternativ",
+    "what": "En bild saknar alt-attribut och annat namn.",
+    "why": "Den som inte ser bilden får inget, eller filnamnet uppläst.",
+    "fix": "Ge den en alt-text som säger vad bilden visar, eller alt=\"\" om den bara är dekoration."
+  },
+  "a11y.area_alt": {
+    "name": "Klickbar bildyta utan text",
+    "what": "En länkad yta i en bildkarta saknar alt-text.",
+    "why": "En skärmläsare kan inte säga vart ytan leder.",
+    "fix": "Ge varje länkad <area> en alt-text som säger vart den leder."
+  },
+  "a11y.input_image_alt": {
+    "name": "Bildknapp utan text",
+    "what": "En <input type=\"image\"> saknar alt-text.",
+    "why": "Knappen läses upp utan att det framgår vad den gör.",
+    "fix": "Lägg till en alt-text som säger vad knappen gör, till exempel \"Sök\"."
+  },
+  "a11y.object_alt": {
+    "name": "Inbäddat objekt utan text",
+    "what": "Ett <object> saknar text, aria-label och title.",
+    "why": "Det objektet visar går förlorat för den som inte ser det.",
+    "fix": "Lägg ett textalternativ inuti objektet eller ge det ett namn med aria-label."
+  },
+  "a11y.role_img_alt": {
+    "name": "Ritad bild utan namn",
+    "what": "Ett element som är märkt som bild (role=\"img\", ofta en SVG) saknar namn.",
+    "why": "Den läses upp som bild utan att det framgår vad den visar.",
+    "fix": "Ge den ett namn med aria-label, aria-labelledby eller en <title> i SVG:n."
+  },
+  "a11y.button_name": {
+    "name": "Knapp utan namn",
+    "what": "En <button> saknar text, alt-text och etikett.",
+    "why": "Knappen läses upp bara som \"knapp\", så ingen vet vad den gör.",
+    "fix": "Lägg text i knappen, en bild med alt-text, eller ge den ett namn med aria-label."
+  },
+  "a11y.input_button_name": {
+    "name": "Inmatningsknapp utan namn",
+    "what": "En <input>-knapp saknar värde att visa, eller har ett tomt.",
+    "why": "Knappen saknar text, både på skärmen och för skärmläsare.",
+    "fix": "Ge den ett värde, till exempel value=\"Skicka\"."
+  },
+  "a11y.link_name": {
+    "name": "Länk utan namn",
+    "what": "En länk saknar text, alt-text och etikett.",
+    "why": "Den läses upp bara som \"länk\", eller som sin adress.",
+    "fix": "Lägg text i länken, ge bilden alt-text, eller ge länken ett namn med aria-label."
+  },
+  "a11y.label": {
+    "name": "Formulärfält utan etikett",
+    "what": "Ett fält att fylla i eller välja i saknar etikett, title och annat namn.",
+    "why": "Den som använder skärmläsare eller röststyrning vet inte vad som ska fyllas i.",
+    "fix": "Koppla en <label> till fältet med for=\"…\", eller lägg fältet inuti den."
+  },
+  "a11y.multiple_labels": {
+    "name": "Formulärfält med flera etiketter",
+    "what": "Mer än en <label> hör till samma fält.",
+    "why": "Skärmläsare läser olika etiketter, eller bara en av dem.",
+    "fix": "Ha en etikett per fält; lägg extra hjälp i aria-describedby."
+  },
+  "a11y.frame_title": {
+    "name": "Ram utan titel",
+    "what": "En <iframe> eller <frame> saknar title.",
+    "why": "Den som rör sig mellan ramar vet inte vad varje ram innehåller.",
+    "fix": "Ge ramen en kort titel, till exempel title=\"Karta till kontoret\"."
+  },
+  "a11y.html_lang": {
+    "name": "Sidans språk saknas",
+    "what": "Elementet <html> saknar lang-attribut.",
+    "why": "Skärmläsare uttalar texten med fel röst och regler.",
+    "fix": "Ange språket, till exempel <html lang=\"sv\">."
+  },
+  "a11y.html_lang_valid": {
+    "name": "Sidans språk är ingen språkkod",
+    "what": "Sidans lang är ingen giltig språkkod.",
+    "why": "Texten kan läsas upp med fel uttal.",
+    "fix": "Använd en kod som \"sv\", \"en\" eller \"sv-SE\"."
+  },
+  "a11y.lang_mismatch": {
+    "name": "Två olika sidspråk",
+    "what": "Sidans lang och xml:lang anger olika språk.",
+    "why": "Program kan inte veta vilket som gäller.",
+    "fix": "Låt båda ange samma språk, eller ta bort xml:lang."
+  },
+  "a11y.document_title": {
+    "name": "Sida utan titel",
+    "what": "Sidan saknar <title>, eller har en tom.",
+    "why": "Titeln är det första en skärmläsare säger och det som flikar och historik visar.",
+    "fix": "Ge varje sida en kort titel som säger vad den handlar om."
+  },
+  "a11y.bypass": {
+    "name": "Inget sätt att hoppa till innehållet",
+    "what": "Sidan saknar main-landmärke, rubriker och länk till en plats på sidan.",
+    "why": "Den som använder tangentbord eller skärmläsare måste passera alla menylänkar på varje sida.",
+    "fix": "Lägg innehållet i <main>, använd rubriker eller lägg till en länk \"Hoppa till innehållet\"."
+  },
+  "a11y.blink": {
+    "name": "Blinkande eller rörlig text",
+    "what": "Sidan använder <blink> eller <marquee>.",
+    "why": "Rörlig text är svår att läsa och går inte att stoppa.",
+    "fix": "Visa texten stilla; låt användaren själv starta rörelser."
+  },
+  "a11y.meta_refresh": {
+    "name": "Sidan laddar om eller byter av sig själv",
+    "what": "En meta refresh byter sidan efter en stund.",
+    "why": "Den som läser långsamt tappar bort sig eller sidan innan hen är klar.",
+    "fix": "Ta bort den tidsstyrda uppdateringen; skicka flyttade sidor med en omdirigering från servern."
+  },
+  "a11y.dl": {
+    "name": "Definitionslista med annat innehåll",
+    "what": "En <dl> har andra barn än <dt>, <dd> och grupper av dem.",
+    "why": "Listan läses upp fel, eller inte som lista.",
+    "fix": "Lägg bara <dt> och <dd> (eventuellt i en <div>) direkt i en <dl>."
+  },
+  "a11y.dlitem": {
+    "name": "Term eller beskrivning utanför lista",
+    "what": "En <dt> eller <dd> ligger inte i en <dl>.",
+    "why": "Kopplingen mellan term och beskrivning går förlorad.",
+    "fix": "Lägg <dt> och <dd> inuti en <dl>."
+  },
+  "a11y.list": {
+    "name": "Lista med annat innehåll",
+    "what": "En <ul> eller <ol> har andra barn än <li>.",
+    "why": "Skärmläsare räknar listan fel.",
+    "fix": "Lägg allt i en lista inuti <li>-element."
+  },
+  "a11y.listitem": {
+    "name": "Listpunkt utanför lista",
+    "what": "En <li> ligger inte direkt i <ul>, <ol> eller <menu>.",
+    "why": "Den läses inte upp som del av en lista.",
+    "fix": "Lägg <li> direkt i ett listelement."
+  },
+  "a11y.aria_hidden_body": {
+    "name": "Hela sidan dold för skärmläsare",
+    "what": "<body> har aria-hidden=\"true\".",
+    "why": "Skärmläsare hittar ingenting på sidan.",
+    "fix": "Ta bort aria-hidden från <body>."
+  },
+  "a11y.aria_hidden_focus": {
+    "name": "Dold del som ändå går att nå",
+    "what": "Något som är dolt med aria-hidden=\"true\" innehåller en länk, knapp eller ett fält.",
+    "why": "Tangentbordsanvändare hamnar på saker som skärmläsaren inte säger något om.",
+    "fix": "Ta bort aria-hidden, eller ta bort elementen ur tabbordningen och gör dem inaktiva."
+  },
+  "a11y.aria_roles": {
+    "name": "Okänd roll",
+    "what": "Ett role-attribut anger en roll som inte finns.",
+    "why": "Hjälpmedel vet inte vad elementet är.",
+    "fix": "Använd en roll från WAI-ARIA, eller ett vanligt HTML-element i stället."
+  },
+  "a11y.aria_deprecated_role": {
+    "name": "Roll som inte används längre",
+    "what": "En roll som ARIA har slutat använda förekommer.",
+    "why": "Nyare hjälpmedel kan strunta i den.",
+    "fix": "Använd rollen eller HTML-elementet som ersatt den."
+  },
+  "a11y.aria_valid_attr": {
+    "name": "Felstavat ARIA-attribut",
+    "what": "Ett aria-*-attribut har ett namn som inte finns.",
+    "why": "Det gör ingenting, så det som skulle sägas går förlorat.",
+    "fix": "Rätta stavningen, till exempel aria-label i stället för aria-lable."
+  },
+  "a11y.aria_valid_attr_value": {
+    "name": "ARIA-attribut med fel värde",
+    "what": "Ett ARIA-attribut har ett värde det inte kan ha, eller pekar på ett id som inte finns.",
+    "why": "Hjälpmedel läser fel tillstånd eller namn.",
+    "fix": "Använd tillåtna värden, som true eller false, och id som finns."
+  },
+  "a11y.aria_required_attr": {
+    "name": "Roll utan nödvändigt tillstånd",
+    "what": "Ett element med en roll som checkbox eller slider saknar attributet som anger tillståndet.",
+    "why": "Användaren kan inte veta om det är på, av eller vilket värde det har.",
+    "fix": "Lägg till attributet, till exempel aria-checked eller aria-valuenow, och håll det uppdaterat."
+  },
+  "a11y.aria_allowed_attr": {
+    "name": "ARIA-attribut som inte passar elementet",
+    "what": "Ett element har ett ARIA-tillstånd som dess roll inte kan ha, till exempel aria-checked på en vanlig div.",
+    "why": "Tillståndet ignoreras eller läses upp förvirrande.",
+    "fix": "Ge elementet rätt roll, eller ta bort attributet."
+  },
+  "a11y.aria_command_name": {
+    "name": "Egen knapp eller länk utan namn",
+    "what": "Ett element med rollen button, link eller menuitem saknar text och etikett.",
+    "why": "Det läses upp utan att det framgår vad det gör.",
+    "fix": "Lägg text i det eller ge det ett namn med aria-label."
+  },
+  "a11y.aria_input_field_name": {
+    "name": "Eget fält utan namn",
+    "what": "Ett element med en fältroll, som textbox eller combobox, saknar etikett.",
+    "why": "Användaren vet inte vad som ska fyllas i.",
+    "fix": "Ge det ett namn med aria-labelledby som pekar på den synliga etiketten, eller med aria-label."
+  },
+  "a11y.aria_toggle_field_name": {
+    "name": "Eget val utan namn",
+    "what": "Ett element med rollen checkbox, radio, switch, option eller ett menyval saknar text och etikett.",
+    "why": "Användaren hör att något kan väljas, men inte vad.",
+    "fix": "Lägg text i det eller ge det ett namn med aria-label."
+  },
+  "a11y.aria_meter_name": {
+    "name": "Mätare utan namn",
+    "what": "Ett element med rollen meter saknar etikett.",
+    "why": "Användaren hör ett värde utan att veta vad det mäter.",
+    "fix": "Ge den ett namn med aria-label eller aria-labelledby."
+  },
+  "a11y.aria_progressbar_name": {
+    "name": "Förloppsindikator utan namn",
+    "what": "Ett element med rollen progressbar saknar etikett.",
+    "why": "Användaren hör ett förlopp utan att veta för vad.",
+    "fix": "Ge den ett namn med aria-label eller aria-labelledby."
+  },
+  "a11y.aria_tooltip_name": {
+    "name": "Tom inforuta",
+    "what": "Ett element med rollen tooltip saknar text.",
+    "why": "Hjälpen den skulle ge saknas.",
+    "fix": "Lägg hjälptexten i inforutan."
+  },
+  "a11y.duplicate_id_aria": {
+    "name": "Etikett pekar på id som finns två gånger",
+    "what": "Ett id som används av en etikett eller aria-labelledby finns på flera element.",
+    "why": "Fel text kan läsas upp som namn.",
+    "fix": "Gör varje id unikt på sidan."
+  },
+  "a11y.nested_interactive": {
+    "name": "Kontroll inuti kontroll",
+    "what": "En länk eller knapp innehåller en annan länk, knapp eller ett fält.",
+    "why": "Den inre kan bli omöjlig att nå, eller så läses båda som en.",
+    "fix": "Placera kontrollerna bredvid varandra i stället för i varandra."
+  },
+  "a11y.server_image_map": {
+    "name": "Bildkarta som kräver mus",
+    "what": "En bild använder ismap, så servern avgör utifrån var man klickade.",
+    "why": "Den kan inte användas med tangentbord.",
+    "fix": "Använd länkar, eller en bildkarta med <area>-element."
+  },
+  "a11y.td_headers": {
+    "name": "Tabellcell pekar på saknade rubriker",
+    "what": "En cells headers-attribut anger id som inte finns i samma tabell.",
+    "why": "Cellen läses upp utan sina rubriker.",
+    "fix": "Låt headers peka på id för rubrikceller i samma tabell."
+  },
+  "a11y.video_caption": {
+    "name": "Video utan textning",
+    "what": "En <video> saknar spår med textning och är inte ljudlös.",
+    "why": "Den som inte hör missar det som sägs.",
+    "fix": "Lägg till <track kind=\"captions\">, eller kontrollera att videon saknar tal."
+  },
+  "a11y.lang_valid": {
+    "name": "Del av sidan med fel språkkod",
+    "what": "Ett element har en lang som inte är en giltig språkkod.",
+    "why": "Den delen kan läsas upp med fel uttal.",
+    "fix": "Använd en kod som \"sv\" eller \"en\"."
+  },
+  "a11y.meta_viewport": {
+    "name": "Zoom är spärrad",
+    "what": "Viewport hindrar zoom (user-scalable=no eller ett maximum under 2).",
+    "why": "Den som ser dåligt kan inte förstora texten i mobilen.",
+    "fix": "Ta bort user-scalable=no och maximum-scale."
+  },
+  "a11y.meta_refresh_any": {
+    "name": "Sidan byts efter en stund",
+    "what": "En meta refresh med fördröjning används.",
+    "why": "Ändringar som ingen bett om är svåra att följa för många.",
+    "fix": "Låt användaren själv bestämma när det ska gå vidare."
+  },
+  "a11y.label_in_name": {
+    "name": "Synlig text saknas i namnet",
+    "what": "En länk eller knapp har en aria-label som inte innehåller texten som syns.",
+    "why": "Den som röststyr säger det som syns, och inget händer.",
+    "fix": "Börja aria-label med den synliga texten, eller ta bort den."
+  },
+  "a11y.autocomplete_valid": {
+    "name": "Okänt ifyllnadsvärde",
+    "what": "Ett fälts autocomplete-attribut har ett värde som webbläsare inte känner till.",
+    "why": "Webbläsare och hjälpmedel kan inte fylla i fältet åt användaren.",
+    "fix": "Använd ett standardvärde, som name, email eller postal-code."
+  },
+  "a11y.inline_spacing": {
+    "name": "Textavstånd låst",
+    "what": "Radavstånd eller bokstavs- eller ordavstånd är satt med !important i ett style-attribut.",
+    "why": "Den som behöver mer luft mellan rader och bokstäver kan inte ändra det.",
+    "fix": "Ta bort !important från de egenskaperna."
+  },
+  "a11y.target_size": {
+    "name": "Litet klickmål",
+    "what": "En länk eller knapp består bara av en liten bild, under 24 × 24 pixlar enligt storleksattributen.",
+    "why": "Små mål är svåra att träffa för den med darriga händer eller på pekskärm.",
+    "fix": "Gör den klickbara ytan minst 24 × 24 pixlar, eller ge den luft runt om."
+  },
+  "a11y.accesskeys": {
+    "name": "Samma kortkommando två gånger",
+    "what": "Flera element delar samma accesskey.",
+    "why": "Kortkommandot går bara till ett av dem, eller inget.",
+    "fix": "Ge varje accesskey en egen tangent, eller ta bort dem."
+  },
+  "a11y.aria_dialog_name": {
+    "name": "Dialog utan namn",
+    "what": "En dialog saknar namn för hjälpmedel.",
+    "why": "När den öppnas hör användaren inte vad den gäller.",
+    "fix": "Låt aria-labelledby peka på dialogens rubrik."
+  },
+  "a11y.aria_treeitem_name": {
+    "name": "Trädpunkt utan namn",
+    "what": "Ett element med rollen treeitem saknar text och etikett.",
+    "why": "Användaren rör sig genom ett träd av namnlösa punkter.",
+    "fix": "Lägg text i varje punkt eller ge den ett namn med aria-label."
+  },
+  "a11y.empty_heading": {
+    "name": "Tom rubrik",
+    "what": "En rubrik saknar text.",
+    "why": "Den som hoppar mellan rubriker med skärmläsare landar på ingenting.",
+    "fix": "Skriv en rubriktext, eller ta bort den tomma rubriken."
+  },
+  "a11y.empty_table_header": {
+    "name": "Tom tabellrubrik",
+    "what": "En <th> saknar text.",
+    "why": "Cellerna under den läses upp utan att det framgår vad de är.",
+    "fix": "Skriv en rubrik i cellen, eller använd <td> om den inte är en rubrik."
+  },
+  "a11y.frame_title_unique": {
+    "name": "Ramar med samma titel",
+    "what": "Flera ramar på sidan har samma titel.",
+    "why": "Användaren kan inte skilja ramarna åt.",
+    "fix": "Ge varje ram en egen titel."
+  },
+  "a11y.heading_order": {
+    "name": "Rubriknivå överhoppad",
+    "what": "En rubrik ligger mer än en nivå djupare än den före, till exempel H2 följd av H4.",
+    "why": "Strukturen ser ut som om en del saknas.",
+    "fix": "Gå ned en nivå i taget; styr storleken med stil, inte med nivån."
+  },
+  "a11y.image_redundant_alt": {
+    "name": "Alt-texten upprepar texten bredvid",
+    "what": "En bild i en länk eller knapp har samma alt-text som texten intill.",
+    "why": "Samma ord läses upp två gånger.",
+    "fix": "Ge bilden alt=\"\" när texten redan säger det."
+  },
+  "a11y.landmark_banner_top": {
+    "name": "Sidhuvud inuti annan region",
+    "what": "En banner-region ligger inuti ett annat landmärke.",
+    "why": "Den som letar efter sidhuvudet hittar det på fel ställe.",
+    "fix": "Lägg sidhuvudet på sidans översta nivå."
+  },
+  "a11y.landmark_complementary_top": {
+    "name": "Sidoinnehåll inuti annan region",
+    "what": "En complementary-region ligger inuti ett annat landmärke.",
+    "why": "Sidans regioner blir svårare att förstå.",
+    "fix": "Lägg sidoinnehållet på sidans översta nivå."
+  },
+  "a11y.landmark_contentinfo_top": {
+    "name": "Sidfot inuti annan region",
+    "what": "En contentinfo-region ligger inuti ett annat landmärke.",
+    "why": "Den som letar efter sidfoten hittar den på fel ställe.",
+    "fix": "Lägg sidfoten på sidans översta nivå."
+  },
+  "a11y.landmark_main_top": {
+    "name": "Huvudinnehåll inuti annan region",
+    "what": "Main-regionen ligger inuti ett annat landmärke.",
+    "why": "Hopp till huvudinnehållet leder fel.",
+    "fix": "Lägg <main> på sidans översta nivå."
+  },
+  "a11y.landmark_one_banner": {
+    "name": "Fler än ett sidhuvud",
+    "what": "Sidan har flera banner-regioner på översta nivån.",
+    "why": "Användaren vet inte vilket som är det riktiga sidhuvudet.",
+    "fix": "Ha ett sidhuvud; använd header inuti avsnitt för resten."
+  },
+  "a11y.landmark_one_contentinfo": {
+    "name": "Fler än en sidfot",
+    "what": "Sidan har flera contentinfo-regioner på översta nivån.",
+    "why": "Användaren vet inte vilken som är den riktiga sidfoten.",
+    "fix": "Ha en sidfot; använd footer inuti avsnitt för resten."
+  },
+  "a11y.landmark_one_main_only": {
+    "name": "Fler än en main-region",
+    "what": "Sidan har flera main-regioner.",
+    "why": "Hopp till huvudinnehållet kan hoppa över delar av det.",
+    "fix": "Ha en synlig <main> per sida."
+  },
+  "a11y.landmark_main": {
+    "name": "Ingen main-region",
+    "what": "Sidan saknar <main> och role=\"main\".",
+    "why": "Användaren kan inte hoppa direkt till innehållet.",
+    "fix": "Lägg sidans eget innehåll i <main>."
+  },
+  "a11y.meta_viewport_large": {
+    "name": "Zoom begränsad",
+    "what": "Viewport tillåter zoom, men mindre än fem gånger.",
+    "why": "En del som ser dåligt behöver förstora mer.",
+    "fix": "Ta bort maximum-scale, eller sätt den till 5 eller mer."
+  },
+  "a11y.page_has_h1": {
+    "name": "Ingen huvudrubrik",
+    "what": "Sidan saknar H1-rubrik.",
+    "why": "Den som använder skärmläsare börjar ofta vid H1 för att hitta innehållet.",
+    "fix": "Ge sidan en H1 som säger vad den handlar om."
+  },
+  "a11y.scope_attr": {
+    "name": "Felaktig användning av scope",
+    "what": "Ett scope-attribut sitter på annat än <th>, eller har annat värde än row, col, rowgroup eller colgroup.",
+    "why": "Rubrikceller kan kopplas till fel data.",
+    "fix": "Använd scope bara på <th>, med ett av de fyra värdena."
+  },
+  "a11y.skip_link": {
+    "name": "Länk till en plats som inte finns",
+    "what": "En länk till en plats på samma sida (#…) pekar på ett id som inte finns.",
+    "why": "En länk \"Hoppa till innehållet\" som inte leder någonstans lämnar tangentbordsanvändare fast.",
+    "fix": "Ge målelementet det id som länken pekar på."
+  },
+  "a11y.tabindex": {
+    "name": "Egen tabbordning",
+    "what": "Ett element har tabindex över noll.",
+    "why": "Tangentbordet hoppar runt på sidan i en ordning som inte följer det som syns.",
+    "fix": "Använd tabindex=\"0\" eller inget, och ordna koden som den visas."
+  },
+  "a11y.table_duplicate_name": {
+    "name": "Tabellens sammanfattning upprepar rubriken",
+    "what": "En tabells summary är samma som dess caption.",
+    "why": "Samma ord läses upp två gånger.",
+    "fix": "Ta bort summary, eller låt den förklara hur tabellen är uppbyggd."
+  },
+  "hreflang.invalid_code": {
+    "name": "Språkkod som inte är giltig",
+    "what": "En språkversion är märkt med en kod som varken är ett språk, eventuellt följt av en region, eller x-default.",
+    "why": "Sökmotorer bortser från en språkversion med en kod de inte förstår, så besökare kan hamna på fel språk.",
+    "fix": "Använd en språkkod som sv eller en, gärna med region som en-GB (inte en-UK), eller x-default."
+  },
+  "hreflang.outside_head": {
+    "name": "Språkversion utanför head",
+    "what": "En länk till en språkversion (rel=\"alternate\" med hreflang) står i sidans body.",
+    "why": "Sökmotorer läser bara språkversioner i head, så den här gör ingenting.",
+    "fix": "Flytta länken till <head>, eller skicka den som HTTP-huvudet Link eller i sitemapen."
+  },
+  "hreflang.no_self": {
+    "name": "Språkversioner som utelämnar sidan själv",
+    "what": "Sidan räknar upp sina språkversioner men inte sig själv bland dem.",
+    "why": "Varje version ska nämna alla versioner, sig själv inräknad. Annars kan sökmotorer misstro hela uppsättningen.",
+    "fix": "Lägg till en länk med sidans egen språkkod och dess egen adress."
+  },
+  "hreflang.no_return": {
+    "name": "Språkversion som inte länkar tillbaka",
+    "what": "Sidan anger en annan sida som språkversion, men den sidan anger inte den här.",
+    "why": "Sökmotorer godtar bara språkversioner som pekar på varandra, så båda kan bli bortsedda.",
+    "fix": "Ge varje språkversion samma fullständiga lista över versioner, på varje sida."
+  },
+  "hreflang.bad_target": {
+    "name": "Språkversion som inte kan visas",
+    "what": "En språkversion leder till en adress som misslyckas, omdirigerar eller inte kan indexeras.",
+    "why": "Sökmotorer visar bara språkversioner som kan indexeras; resten av uppsättningen kan också bli bortsedd.",
+    "fix": "Peka på den slutliga, fungerande adressen för varje version, den som anges som canonical."
+  },
+  "social.og_missing": {
+    "name": "Inga delningstaggar",
+    "what": "Sidan har inga Open Graph-taggar (og:title, og:image och så vidare).",
+    "why": "När sidan delas i sociala medier och chattappar måste de gissa dess rubrik och bild.",
+    "fix": "Lägg till metataggarna og:title, og:type, og:image och og:url i sidans head."
+  },
+  "social.og_incomplete": {
+    "name": "Delningstaggar saknas",
+    "what": "Sidan har Open Graph-taggar, men inte alla av og:title, og:type, og:image och og:url.",
+    "why": "De fyra är vad Open Graph-protokollet kräver. Utan dem kan delade länkar se tomma eller fel ut.",
+    "fix": "Lägg till de taggar som saknas. Detaljerna visar vilka det är."
+  },
+  "structured.missing": {
+    "name": "Ingen strukturerad data",
+    "what": "Sidan har ingen strukturerad data: ingen JSON-LD, mikrodata eller RDFa.",
+    "why": "Strukturerad data berättar för sökmotorer vad sidan handlar om, till exempel en artikel, en produkt eller ett evenemang, och kan ge rikare sökresultat.",
+    "fix": "Beskriv sidan med typer från schema.org, helst som ett JSON-LD-block i head."
+  },
+  "structured.invalid_json": {
+    "name": "Trasig JSON-LD",
+    "what": "Ett JSON-LD-block på sidan går inte att läsa som JSON.",
+    "why": "Sökmotorer hoppar över hela blocket, så inget av det det beskriver räknas.",
+    "fix": "Rätta blocket; en vanlig orsak är ett kommatecken efter sista posten. Detaljerna visar var läsningen stannade."
+  },
+  "structured.no_type": {
+    "name": "Strukturerad data utan typ",
+    "what": "En post med strukturerad data säger inte vad den är (ingen @type, itemtype eller typeof).",
+    "why": "Utan typ vet sökmotorer inte vilka regler som gäller, och posten ignoreras.",
+    "fix": "Ge varje post en typ från schema.org, till exempel Article, Product eller Organization."
+  },
+  "sitemap.none": {
+    "name": "Ingen sitemap hittades",
+    "what": "robots.txt anger ingen sitemap, och det finns ingen på /sitemap.xml, eller så gick den inte att läsa.",
+    "why": "En sitemap hjälper sökmotorer att hitta alla sidor, också dem som få länkar leder till.",
+    "fix": "Publicera en XML-sitemap över de sidor som ska hittas och ange den i robots.txt med en rad Sitemap:."
+  },
+  "sitemap.unlinked": {
+    "name": "Sida i sitemapen som ingen länk leder till",
+    "what": "Sitemapen listar en adress som ingen länk på den crawlade webbplatsen leder till. Fyndet står på sitemapen; detaljerna anger adressen.",
+    "why": "Sidor utan länkar är svåra för besökare att hitta och ser oviktiga ut för sökmotorer.",
+    "fix": "Länka till sidan från en närliggande sida eller en meny, eller ta bort den ur sitemapen om den inte längre behövs."
+  },
+  "sitemap.non_indexable": {
+    "name": "Sida i sitemapen som inte kan indexeras",
+    "what": "Sitemapen listar en sida som misslyckas, omdirigerar, är blockerad, är märkt noindex eller anger en annan sida som canonical.",
+    "why": "En sitemap ska bara lista sidor som hör hemma i sökresultaten. Andra slösar på crawlningen och gör sitemapen mindre trovärdig.",
+    "fix": "Lista bara slutliga, indexerbara adresser: byt omdirigerade mot deras mål och ta bort resten."
+  }
+}

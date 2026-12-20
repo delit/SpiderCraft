@@ -1,0 +1,45 @@
+[package]
+name = "spidercraft-desktop"
+version.workspace = true
+edition = "2024"
+license.workspace = true
+publish.workspace = true
+description = "SpiderCraft desktop app"
+
+[[bin]]
+name = "spidercraft"
+path = "src/main.rs"
+
+[lib]
+name = "spidercraft_desktop"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1.0.105"
+directories = "6.0.0"
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
+egui_extras = { version = "0.38.1", default-features = false }
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+png = "0.18.1"
+regex = "1.13.2"
+rfd = "0.18.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+spidercraft-core = { version = "0.1.0", path = "../../crates/core" }
+spidercraft-export = { version = "0.1.0", path = "../../crates/export" }
+spidercraft-mcp = { version = "0.1.0", path = "../../crates/mcp" }
+spidercraft-parse = { version = "0.1.0", path = "../../crates/parse" }
+spidercraft-store = { version = "0.1.0", path = "../../crates/store" }
+sys-locale = "0.3.2"
+time = { version = "0.3.55", features = ["local-offset", "parsing"] }
+tokio = { version = "1.54.2", features = ["rt-multi-thread"] }
+url = "2.5.9"
+
+[build-dependencies]
+png = "0.18.1"
+
+[dev-dependencies]
+calamine = "0.40.0"
+egui_kittest = { version = "0.38.1", features = ["wgpu", "snapshot"] }
+spidercraft-testsite = { path = "../../testsite" }
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "net", "time", "macros"] }

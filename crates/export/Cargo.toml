@@ -1,0 +1,16 @@
+[package]
+name = "spidercraft-export"
+version.workspace = true
+edition = "2024"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow = "1.0.105"
+csv = "1.4.0"
+rust_xlsxwriter = { version = "0.106.0", features = ["constant_memory"] }
+spidercraft-rules = { version = "0.1.0", path = "../rules" }
+spidercraft-store = { version = "0.1.0", path = "../store" }
+
+[dev-dependencies]
+calamine = "0.40.0"

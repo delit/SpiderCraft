@@ -1,0 +1,1088 @@
+{
+  "response.no_response": {
+    "name": "No answer from the server",
+    "what": "The address never gave an HTTP answer: the name could not be looked up, the connection failed, or the request timed out.",
+    "why": "Visitors and search engines get nothing at all from this address.",
+    "fix": "Open the address in a browser. If it fails there too, check the server, DNS and certificate. If it works, the server may be slow or blocking crawlers; crawl again at a lower speed."
+  },
+  "response.redirect_3xx": {
+    "name": "Redirecting address",
+    "what": "The address sends visitors on to another address.",
+    "why": "Redirects are fine for moved pages, but each one adds a wait, and your own links should point straight at the final page.",
+    "fix": "Change links on your site to the final address. Keep the redirect for old links elsewhere."
+  },
+  "response.client_error": {
+    "name": "Page not found or refused (4xx)",
+    "what": "The server answered with an error in the 400 range, such as 404 Not Found or 403 Forbidden.",
+    "why": "People who follow the link reach a dead end, and search engines drop the page.",
+    "fix": "Correct or remove links to the address. If the page has moved, redirect the old address to the closest replacement."
+  },
+  "response.server_error": {
+    "name": "Server error (5xx)",
+    "what": "The server failed while handling the request, even after a retry.",
+    "why": "The page is unusable, and search engines slow down their crawling when they meet many of these.",
+    "fix": "Look in the server's error log for the time of the crawl. If errors only appear during crawling, the server may be overloaded."
+  },
+  "response.blocked_robots": {
+    "name": "Blocked by robots.txt",
+    "what": "A rule in robots.txt tells crawlers not to fetch this address. The detail shows which rule.",
+    "why": "Search engines cannot read the page, and its links are not followed. The bare address can still show up in search results.",
+    "fix": "If the page should be found, remove or narrow the rule. If it should stay out of search results, allow crawling and use noindex instead."
+  },
+  "response.refresh_redirect": {
+    "name": "Redirect by page refresh",
+    "what": "The page sends visitors on with a refresh instruction instead of a normal server redirect.",
+    "why": "It is slower, can confuse screen readers and the back button, and search engines interpret it less reliably.",
+    "fix": "Replace it with a 301 (permanent) or 302 (temporary) redirect on the server."
+  },
+  "response.redirect_chain": {
+    "name": "Redirect chain",
+    "what": "It takes two or more redirects to get from this address to the final page.",
+    "why": "Every step adds loading time, and crawlers give up on long chains.",
+    "fix": "Redirect the first address directly to the last one, and update links to the final address."
+  },
+  "response.redirect_loop": {
+    "name": "Redirect loop",
+    "what": "The redirects lead back to an address already visited, so the final page is never reached.",
+    "why": "Nobody can open the page; browsers show an error.",
+    "fix": "Look through the redirect rules for the addresses in the detail and remove the one that points back."
+  },
+  "response.external_error": {
+    "name": "Broken link to another site",
+    "what": "An address on another website that you link to returned an error or no answer.",
+    "why": "Broken links annoy visitors and make the page look neglected.",
+    "fix": "Open the link yourself first, since some sites refuse crawlers but work in a browser. If it is broken, update or remove it."
+  },
+  "title.missing": {
+    "name": "Missing page title",
+    "what": "The page has no title, or the title is empty.",
+    "why": "The title is usually the headline in search results and the text on the browser tab. Without it, search engines make one up.",
+    "fix": "Add a title that says what this particular page is about."
+  },
+  "title.duplicate": {
+    "name": "Same title on several pages",
+    "what": "At least one other page has exactly the same title.",
+    "why": "Neither people nor search engines can tell the pages apart in a list of results.",
+    "fix": "Give each page its own title. If the pages really are the same, merge them or point to one with a canonical link."
+  },
+  "title.multiple": {
+    "name": "More than one title",
+    "what": "The page's code contains several title elements.",
+    "why": "Only one is used, and you cannot be sure it is the one you meant.",
+    "fix": "Keep one title. Duplicates often come from a theme and a plugin both adding their own."
+  },
+  "title.too_long": {
+    "name": "Title too long",
+    "what": "The title is longer than usually fits in search results. The width in pixels is an estimate.",
+    "why": "The end is likely to be cut off, possibly with the most important words.",
+    "fix": "Shorten it, or make sure the key words come first."
+  },
+  "title.too_short": {
+    "name": "Title very short",
+    "what": "The title uses little of the room available in search results.",
+    "why": "A few more words could tell people what they will find and match more searches.",
+    "fix": "Add something that describes the page, such as the topic, place or organisation."
+  },
+  "title.same_as_h1": {
+    "name": "Title identical to the main heading",
+    "what": "The page title and the first H1 heading have the same text.",
+    "why": "Nothing is wrong, but two different wordings give you two chances to describe the page.",
+    "fix": "Consider adding context to the title, for example the name of your organisation."
+  },
+  "title.outside_head": {
+    "name": "Title outside the head",
+    "what": "The title ends up in the visible part of the page instead of in the head section.",
+    "why": "Search engines may ignore it. Often something earlier in the head has closed it too soon.",
+    "fix": "Move the title into the head. If it already is there, look for an element before it that does not belong in the head."
+  },
+  "description.missing": {
+    "name": "Missing meta description",
+    "what": "The page has no meta description, or it is empty.",
+    "why": "Search engines then pick a piece of text from the page, which may not be the best invitation to click.",
+    "fix": "Write one or two sentences that sum up the page. Start with your most important pages."
+  },
+  "description.duplicate": {
+    "name": "Same description on several pages",
+    "what": "At least one other page has exactly the same meta description.",
+    "why": "The text does not help people choose between the pages.",
+    "fix": "Write a description for each page, or remove the shared one and let search engines choose the text."
+  },
+  "description.multiple": {
+    "name": "More than one description",
+    "what": "The page's code contains several meta descriptions.",
+    "why": "Search engines may use any of them, or join them together.",
+    "fix": "Keep one. Check whether a theme and a plugin both add a description."
+  },
+  "description.too_long": {
+    "name": "Description too long",
+    "what": "The meta description is longer than search results usually show. The width in pixels is an estimate.",
+    "why": "The end is likely to be cut off.",
+    "fix": "Shorten it, or put the main message first."
+  },
+  "description.too_short": {
+    "name": "Description very short",
+    "what": "The meta description uses little of the room available.",
+    "why": "A fuller text can give people more reason to choose your page.",
+    "fix": "Add what the visitor will learn or be able to do on the page."
+  },
+  "description.outside_head": {
+    "name": "Description outside the head",
+    "what": "The meta description ends up in the body of the page instead of the head section.",
+    "why": "Search engines only expect it in the head and may ignore it.",
+    "fix": "Move it into the head. If it already is there, look for an element before it that does not belong in the head."
+  },
+  "h1.missing": {
+    "name": "Missing main heading (H1)",
+    "what": "The page has no H1 heading with text in it.",
+    "why": "The main heading tells readers, screen readers and search engines what the page is about.",
+    "fix": "Add one H1 at the top of the content. Text that only looks like a heading should be marked up as one."
+  },
+  "h1.duplicate": {
+    "name": "Same main heading on several pages",
+    "what": "At least one other page has exactly the same first H1.",
+    "why": "Visitors can find it hard to tell which page they are on.",
+    "fix": "Give each page a heading of its own. If the H1 is your logo or site name, use the H1 for the page's topic instead."
+  },
+  "h1.multiple": {
+    "name": "Several main headings",
+    "what": "The page has more than one H1.",
+    "why": "HTML allows it, but one clear main heading makes the structure easier to follow.",
+    "fix": "Keep the H1 that describes the whole page and turn the others into H2."
+  },
+  "h1.too_long": {
+    "name": "Main heading too long",
+    "what": "An H1 is longer than the set limit.",
+    "why": "Long headings are hard to scan, especially on a phone.",
+    "fix": "Shorten the heading and move the rest to an introduction."
+  },
+  "h1.non_sequential": {
+    "name": "H1 isn't the first heading",
+    "what": "The first heading in the code is not an H1.",
+    "why": "Headings show how a page is built. People who use a screen reader often jump between them and expect the main one first.",
+    "fix": "Put the H1 before other headings, and let the levels follow in order: H2 under H1, H3 under H2, and so on. Headings in menus and banners can often be plain text."
+  },
+  "h1.alt_text_only": {
+    "name": "Main heading is only an image",
+    "what": "The H1 contains an image and no text; its only text is the image's alt text.",
+    "why": "Real text is a clearer signal and works when the image does not load.",
+    "fix": "Write the heading as text. If the image is a logo, take it out of the H1."
+  },
+  "h2.missing": {
+    "name": "No subheadings (H2)",
+    "what": "The page has no H2 heading with text in it.",
+    "why": "Subheadings help readers skim and show how the content is divided.",
+    "fix": "Add H2 headings to longer texts. Short pages may not need any."
+  },
+  "h2.duplicate": {
+    "name": "Same first subheading on several pages",
+    "what": "At least one other page has exactly the same first H2.",
+    "why": "It is often a repeated block, such as a newsletter box, placed before the page's own content.",
+    "fix": "Let the first H2 describe this page's content. Repeated blocks can come later or use a lower heading level."
+  },
+  "h2.multiple": {
+    "name": "Several subheadings",
+    "what": "The page has more than one H2.",
+    "why": "This is normal and usually good. It is listed so you can review how the page is organised.",
+    "fix": "Nothing needs fixing if each H2 starts a section of its own. Switch the check off if you don't need the list."
+  },
+  "h2.too_long": {
+    "name": "Subheading too long",
+    "what": "An H2 is longer than the set limit.",
+    "why": "Subheadings work best when they can be read at a glance.",
+    "fix": "Shorten it. A whole sentence or paragraph should not be marked up as a heading."
+  },
+  "h2.non_sequential": {
+    "name": "Heading level skipped after H1",
+    "what": "The main heading is followed by an H3 or lower before any H2.",
+    "why": "It looks as if a section is missing, which makes the page harder to follow with a screen reader.",
+    "fix": "Choose the level by structure, not by size: H2 directly under H1, H3 under H2. Style the size separately."
+  },
+  "h3.missing": {
+    "name": "No H3 headings",
+    "what": "The page has no H3 heading with text in it.",
+    "why": "H3 headings divide a section under an H2 into smaller parts. Many pages don't need them; the list helps you see how deep the structure goes.",
+    "fix": "Add H3 headings where a section has parts of its own. Short pages need nothing."
+  },
+  "h3.duplicate": {
+    "name": "Same first H3 on several pages",
+    "what": "At least one other page has exactly the same first H3.",
+    "why": "It is often a repeated block, such as contact details or a sign-up box, rather than the page's own content.",
+    "fix": "Let the first H3 describe this page, or give repeated blocks a lower level or no heading at all."
+  },
+  "h3.too_long": {
+    "name": "H3 too long",
+    "what": "An H3 is longer than the set limit.",
+    "why": "Headings are easiest to use when they can be read at a glance.",
+    "fix": "Shorten it, and don't mark up whole sentences as headings."
+  },
+  "h3.non_sequential": {
+    "name": "Heading level skipped after H2",
+    "what": "An H2 is followed by an H4 or lower before any H3.",
+    "why": "A skipped level looks like a missing part of the section, so the page is harder to follow with a screen reader.",
+    "fix": "Put an H3 between the H2 and the H4, or make the H4 an H3. Choose levels by structure and the size by style."
+  },
+  "h4.missing": {
+    "name": "No H4 headings",
+    "what": "The page has no H4 heading with text in it.",
+    "why": "H4 headings divide a section under an H3 into smaller parts. Many pages don't need them; the list helps you see how deep the structure goes.",
+    "fix": "Add H4 headings where a section has parts of its own. Short pages need nothing."
+  },
+  "h4.duplicate": {
+    "name": "Same first H4 on several pages",
+    "what": "At least one other page has exactly the same first H4.",
+    "why": "It is often a repeated block, such as contact details or a sign-up box, rather than the page's own content.",
+    "fix": "Let the first H4 describe this page, or give repeated blocks a lower level or no heading at all."
+  },
+  "h4.too_long": {
+    "name": "H4 too long",
+    "what": "An H4 is longer than the set limit.",
+    "why": "Headings are easiest to use when they can be read at a glance.",
+    "fix": "Shorten it, and don't mark up whole sentences as headings."
+  },
+  "h4.non_sequential": {
+    "name": "Heading level skipped after H3",
+    "what": "An H3 is followed by an H5 or lower before any H4.",
+    "why": "A skipped level looks like a missing part of the section, so the page is harder to follow with a screen reader.",
+    "fix": "Put an H4 between the H3 and the H5, or make the H5 an H4. Choose levels by structure and the size by style."
+  },
+  "url.too_long": {
+    "name": "Long address",
+    "what": "The address is longer than the set limit.",
+    "why": "Long addresses are hard to read, share and remember.",
+    "fix": "Use shorter names for new pages. Changing an existing address is rarely worth it; if you do, redirect the old one."
+  },
+  "url.non_ascii": {
+    "name": "Special characters in the address",
+    "what": "The address contains characters outside the basic Latin alphabet, such as å, ä or ö.",
+    "why": "They are turned into codes like %C3%A5 when the address is copied, which looks odd and can break in older systems.",
+    "fix": "For new pages, replace them with plain letters, such as a and o."
+  },
+  "url.underscores": {
+    "name": "Underscores in the address",
+    "what": "The path contains the character _.",
+    "why": "Search engines recommend hyphens, which they read as spaces between words.",
+    "fix": "Use hyphens for new pages. Existing addresses can stay as they are."
+  },
+  "url.uppercase": {
+    "name": "Capital letters in the address",
+    "what": "The path contains capital letters.",
+    "why": "On many servers /About and /about are different addresses, so you can end up with copies or broken links.",
+    "fix": "Use lower case for new pages, and redirect other spellings to it."
+  },
+  "url.space": {
+    "name": "Space in the address",
+    "what": "The address contains a space, written as %20.",
+    "why": "The link can be cut off at the space when someone pastes it into a message.",
+    "fix": "Use hyphens instead of spaces, and redirect the old address."
+  },
+  "url.multiple_slashes": {
+    "name": "Double slash in the address",
+    "what": "The path has two or more slashes in a row.",
+    "why": "It is usually a mistake in how links are built, and the same page can exist at two addresses.",
+    "fix": "Correct the template or link that adds the extra slash, and redirect the faulty address."
+  },
+  "url.repeated_segment": {
+    "name": "Repeated part in the address",
+    "what": "The same folder name appears more than once in the path. Numbers are ignored.",
+    "why": "It can be a sign of faulty relative links that create endless new addresses.",
+    "fix": "Check where the address is linked from. If links are built incorrectly, start them with a slash."
+  },
+  "url.parameters": {
+    "name": "Address with parameters",
+    "what": "The address has a part after a question mark.",
+    "why": "Sorting and filtering can create many addresses with nearly the same content.",
+    "fix": "Make sure variants have a canonical link to the main page. Parameters that truly change the content are fine."
+  },
+  "url.tracking_parameters": {
+    "name": "Tracking code in an internal address",
+    "what": "The address contains a parameter meant for measuring campaigns, such as utm_source.",
+    "why": "On internal links it creates copies of pages and overwrites where the visitor really came from in your statistics.",
+    "fix": "Remove the tracking code from links within your own site."
+  },
+  "content.exact_duplicate": {
+    "name": "Identical pages",
+    "what": "At least one other address delivers exactly the same code.",
+    "why": "Search engines choose one of them, perhaps not the one you want, and the others compete with it.",
+    "fix": "Keep one address and redirect the others to it, or add a canonical link."
+  },
+  "content.low_word_count": {
+    "name": "Little text",
+    "what": "The content has fewer words than the set limit. Menus and footers are not counted.",
+    "why": "A thin page may not answer the visitor's question. But a short page can also be exactly right.",
+    "fix": "Ask whether the page does its job. Add what is missing, or merge it with a related page."
+  },
+  "content.lorem_ipsum": {
+    "name": "Placeholder text",
+    "what": "The page contains filler text of the lorem ipsum kind.",
+    "why": "It shows that the page was published before it was finished.",
+    "fix": "Replace the filler with real text, or unpublish the page."
+  },
+  "content.soft_404": {
+    "name": "Looks like an error page but says OK",
+    "what": "The text says that the page was not found, but the server reports that everything is fine (200).",
+    "why": "Search engines may index the error page, and broken links go unnoticed.",
+    "fix": "Make the server answer 404 or 410 for pages that do not exist."
+  },
+  "image.too_large": {
+    "name": "Large image file",
+    "what": "The image file is larger than the set limit.",
+    "why": "Heavy images are the most common reason for slow pages, above all on mobile networks.",
+    "fix": "Scale the image to the size it is shown at and save it in a modern format such as WebP or AVIF."
+  },
+  "image.alt_missing": {
+    "name": "Image without alt attribute",
+    "what": "The image has no alt attribute at all.",
+    "why": "Screen readers may read out the file name instead, and search engines get no description.",
+    "fix": "Describe the image briefly in alt. If it is only decoration, use an empty alt (alt=\"\")."
+  },
+  "image.alt_empty": {
+    "name": "Image with empty alt text",
+    "what": "The image has alt=\"\", which tells screen readers to skip it.",
+    "why": "That is correct for decoration but wrong for images that carry information.",
+    "fix": "Look through the list and describe the images that mean something. Leave the rest."
+  },
+  "image.alt_too_long": {
+    "name": "Long alt text",
+    "what": "The alt text is longer than the set limit.",
+    "why": "Screen readers read it in one go, without the possibility to skim.",
+    "fix": "Keep the alt text to a sentence and put longer explanations in the page's text."
+  },
+  "image.missing_dimensions": {
+    "name": "Image without size",
+    "what": "The image lacks a width or height attribute.",
+    "why": "The browser cannot reserve room for it, so the content may jump while the page loads.",
+    "fix": "State width and height in the code. If the size is set in your style sheet with a fixed proportion, you can ignore this."
+  },
+  "canonical.missing": {
+    "name": "No canonical link",
+    "what": "The page does not state which address is its main one.",
+    "why": "If the page can be reached at several addresses, search engines have to guess which to show.",
+    "fix": "Add a canonical link to the page's own address, or to the main version if this is a copy."
+  },
+  "canonical.multiple": {
+    "name": "Several canonical links",
+    "what": "The page states its main address more than once.",
+    "why": "Search engines may ignore all of them.",
+    "fix": "Keep one. Check the code, the HTTP header and any SEO plugin."
+  },
+  "canonical.conflicting": {
+    "name": "Contradictory canonical links",
+    "what": "The page has several canonical links that point to different addresses.",
+    "why": "The instructions contradict each other, so search engines decide for themselves.",
+    "fix": "Decide which address is the main one and remove the others."
+  },
+  "canonical.relative": {
+    "name": "Incomplete address in canonical",
+    "what": "The canonical link does not contain the full address with https:// and domain.",
+    "why": "It works, but if the site answers on several domains, each copy points to itself.",
+    "fix": "Write the full address."
+  },
+  "canonical.fragment": {
+    "name": "Canonical with a # part",
+    "what": "The canonical address contains a # and the text after it.",
+    "why": "The part after # only points to a place on the page and is ignored by search engines. It suggests that the address was built incorrectly.",
+    "fix": "Remove the # and everything after it."
+  },
+  "canonical.outside_head": {
+    "name": "Canonical outside the head",
+    "what": "The canonical link ends up in the body of the page instead of the head section.",
+    "why": "Search engines deliberately ignore canonical links there.",
+    "fix": "Move it into the head. If it already is there, look for an element before it that does not belong in the head."
+  },
+  "canonical.non_indexable_target": {
+    "name": "Canonical points to a page that can't be indexed",
+    "what": "The address stated as the main one redirects, returns an error, is blocked or has noindex.",
+    "why": "You are asking search engines to show a page they cannot show, so both may disappear.",
+    "fix": "Point the canonical link to a working page that may be indexed."
+  },
+  "canonical.unlinked": {
+    "name": "Main page without links",
+    "what": "The address is stated as canonical, but no ordinary link on the site leads to it.",
+    "why": "Links show which pages matter. Search engines may doubt that the page really is the main one.",
+    "fix": "Link to the main address in menus and text instead of to its variants."
+  },
+  "directive.noindex": {
+    "name": "Noindex",
+    "what": "The page asks search engines not to show it in search results.",
+    "why": "That is right for some pages, but serious if it is left over from development.",
+    "fix": "Go through the list and remove noindex from pages that should be found."
+  },
+  "directive.nofollow": {
+    "name": "Nofollow for the whole page",
+    "what": "The page asks search engines not to follow any of its links.",
+    "why": "Pages that are only linked from here may never be discovered.",
+    "fix": "Remove it unless you have a clear reason. Mark individual links instead if needed."
+  },
+  "directive.none": {
+    "name": "Robots instruction \"none\"",
+    "what": "The value none means the same as noindex and nofollow together.",
+    "why": "The page is kept out of search results and its links are not followed. The word is easily misread as \"no restrictions\".",
+    "fix": "Remove it if the page should be found. Otherwise write noindex, nofollow so that the meaning is clear."
+  },
+  "directive.other": {
+    "name": "Other robots instructions",
+    "what": "The page limits how search engines may show it, for example the length of the excerpt or use of images.",
+    "why": "The instructions affect how the page looks in search results.",
+    "fix": "Check that the limits are intended."
+  },
+  "directive.outside_head": {
+    "name": "Robots instruction outside the head",
+    "what": "A robots meta tag ends up in the body of the page instead of the head section.",
+    "why": "Search engines may treat it differently, so you cannot rely on it.",
+    "fix": "Move it into the head. If it already is there, look for an element before it that does not belong in the head."
+  },
+  "link.deep_page": {
+    "name": "Page far from the start page",
+    "what": "It takes more clicks than the set limit to get here from where the crawl started.",
+    "why": "Pages far down are found by fewer visitors and crawled less often.",
+    "fix": "Link to important pages from the start page, menus or overview pages."
+  },
+  "link.no_internal_outlinks": {
+    "name": "Dead end",
+    "what": "The page has no links to other pages on the site.",
+    "why": "Visitors can only go back. Links created by JavaScript are not seen in this crawl, so check the page if it looks fine.",
+    "fix": "Add a menu or links to related pages."
+  },
+  "link.many_internal_outlinks": {
+    "name": "Very many internal links",
+    "what": "The page has more links to the same site than the set limit.",
+    "why": "The important links drown among the others.",
+    "fix": "Divide long lists into several pages and trim large menus."
+  },
+  "link.many_external_outlinks": {
+    "name": "Very many external links",
+    "what": "The page has more links to other sites than the set limit.",
+    "why": "It can look like a link collection. It can also be a sign of spam in comments or a hacked page.",
+    "fix": "Check that you recognise the links, and remove those that do not help the reader."
+  },
+  "link.empty_anchor": {
+    "name": "Link without text",
+    "what": "An internal link has no text, no image with alt text and no hidden label (aria-label or title).",
+    "why": "Screen readers cannot say where it leads, and search engines get no clue either.",
+    "fix": "Add a link text. If the link is an icon, give the image an alt text."
+  },
+  "link.non_descriptive_anchor": {
+    "name": "Vague link text",
+    "what": "An internal link has a text such as \"click here\" or \"read more\".",
+    "why": "The text does not say where the link leads, which matters to people who list the links with a screen reader.",
+    "fix": "Let the link text name the target, for example \"Opening hours\"."
+  },
+  "link.internal_nofollow": {
+    "name": "Internal link with nofollow",
+    "what": "A link to your own site is marked nofollow.",
+    "why": "You are telling search engines not to trust your own page, and it may not be discovered.",
+    "fix": "Remove nofollow from links within the site."
+  },
+  "link.localhost": {
+    "name": "Link to a local computer",
+    "what": "The page links to localhost or a similar address that only exists on the developer's own computer.",
+    "why": "The link does not work for anyone else.",
+    "fix": "Replace it with the public address. Search the site for more of the same."
+  },
+  "security.http_url": {
+    "name": "Page without encryption (HTTP)",
+    "what": "The page is delivered over http:// instead of https://.",
+    "why": "Others on the network can read and change the content, and browsers mark the page as not secure.",
+    "fix": "Get a certificate, redirect all http addresses to https and update internal links."
+  },
+  "security.mixed_content": {
+    "name": "Insecure files on a secure page",
+    "what": "An encrypted page loads images, scripts, styles or frames over unencrypted http.",
+    "why": "Browsers block many such files, so the page can look broken.",
+    "fix": "Change the addresses to https."
+  },
+  "security.insecure_form": {
+    "name": "Form without encryption",
+    "what": "A form is sent over http, or is on a page that was loaded over http.",
+    "why": "What visitors type can be read or changed on the way. Browsers warn them about it.",
+    "fix": "Use https both for the page and for the address the form is sent to."
+  },
+  "security.unsafe_blank_target": {
+    "name": "New-tab link without protection",
+    "what": "A link to another site opens in a new tab without rel=\"noopener\".",
+    "why": "In older browsers the other site can control your tab. Modern browsers protect against this by themselves.",
+    "fix": "Add rel=\"noopener\" to links with target=\"_blank\"."
+  },
+  "security.protocol_relative": {
+    "name": "Address without http or https",
+    "what": "A link or file address starts with // and takes its protocol from the page.",
+    "why": "On an unencrypted page the file is also fetched unencrypted. The technique no longer has any advantage.",
+    "fix": "Write https:// at the start."
+  },
+  "security.missing_hsts": {
+    "name": "HSTS missing",
+    "what": "The response has no Strict-Transport-Security header.",
+    "why": "The header makes browsers always use https, even when someone types the address without it.",
+    "fix": "Add the header on the server. Begin with a short time and extend it once you know everything works over https."
+  },
+  "security.missing_csp": {
+    "name": "Content Security Policy missing",
+    "what": "The page has no Content-Security-Policy.",
+    "why": "The policy limits which scripts may run and reduces the damage if someone manages to inject code.",
+    "fix": "Draw up a policy with whoever develops the site. Test it in report-only mode first, as a mistake can stop parts of the page."
+  },
+  "security.missing_nosniff": {
+    "name": "Protection against type guessing missing",
+    "what": "The response lacks the header X-Content-Type-Options: nosniff.",
+    "why": "Without it a browser may guess a file's type and run something that was not meant to be a script.",
+    "fix": "Add the header on the server for all responses."
+  },
+  "security.missing_frame_options": {
+    "name": "Page can be framed by other sites",
+    "what": "Neither X-Frame-Options nor frame-ancestors in the Content-Security-Policy limits who may show the page in a frame.",
+    "why": "Another site can place your page under its own and trick visitors into clicking.",
+    "fix": "Add X-Frame-Options: SAMEORIGIN or frame-ancestors 'self'. Make an exception if the page is meant to be embedded."
+  },
+  "security.weak_referrer_policy": {
+    "name": "Referrer-Policy missing or weak",
+    "what": "The page does not state a policy that keeps full addresses from being sent to other sites.",
+    "why": "Addresses can contain personal or internal information. Modern browsers have a safe default, but older ones do not.",
+    "fix": "Add Referrer-Policy: strict-origin-when-cross-origin."
+  },
+  "security.bad_content_type": {
+    "name": "Wrong or missing file type",
+    "what": "The Content-Type header is missing, is invalid, or does not match what the file contains.",
+    "why": "Browsers may show the file incorrectly or refuse to use it, and search engines may skip it.",
+    "fix": "Set the right type on the server, for example text/html for pages and image/png for PNG images."
+  },
+  "validation.invalid_head_element": {
+    "name": "Element that doesn't belong in the head",
+    "what": "The head section contains something that is not allowed there. The detail shows what and where.",
+    "why": "The browser ends the head at that point. Titles, descriptions and canonical links after it may be ignored.",
+    "fix": "Move the element to the body. Tracking codes and plugins are common causes."
+  },
+  "validation.missing_head": {
+    "name": "No head tag",
+    "what": "The code has no <head> tag.",
+    "why": "HTML allows this, but it makes faults in the head harder to find and is often a sign of a broken template.",
+    "fix": "Put title, meta tags and links inside <head>…</head>."
+  },
+  "validation.multiple_head": {
+    "name": "More than one head tag",
+    "what": "The code has several <head> tags.",
+    "why": "Only the first counts. What is in the others may end up in the wrong place.",
+    "fix": "Merge them into one. Check templates that include other whole pages."
+  },
+  "validation.missing_body": {
+    "name": "No body tag",
+    "what": "The code has no <body> tag.",
+    "why": "HTML allows this, but it is often a sign that the page was cut off or that a template is incomplete.",
+    "fix": "Put the page's content inside <body>…</body>."
+  },
+  "validation.multiple_body": {
+    "name": "More than one body tag",
+    "what": "The code has several <body> tags.",
+    "why": "Browsers merge them, and the result may not be what you intended.",
+    "fix": "Keep one. The cause is often a whole page pasted into another."
+  },
+  "validation.element_order": {
+    "name": "Page parts in the wrong order",
+    "what": "Something comes before the <html> or <head> tag that should not be there.",
+    "why": "The browser moves the content, and parts of the head may be ignored.",
+    "fix": "The order should be <html>, <head>, <body>. Check for code or text that is written out before the template."
+  },
+  "validation.document_too_large": {
+    "name": "Very large page",
+    "what": "The HTML code alone is larger than the set limit, not counting images.",
+    "why": "The page is slow to load, and search engines may stop reading before the end.",
+    "fix": "Divide the content into several pages, and move embedded images, styles and data to files of their own."
+  },
+  "a11y.image_alt": {
+    "name": "Image without a text alternative",
+    "what": "An image has no alt attribute and no other name.",
+    "why": "People who can't see the image get nothing, or the file name read aloud.",
+    "fix": "Give it an alt text that says what the image shows, or alt=\"\" when it is only decoration."
+  },
+  "a11y.area_alt": {
+    "name": "Clickable image area without text",
+    "what": "A linked area of an image map has no alt text.",
+    "why": "A screen reader can't say where the area leads.",
+    "fix": "Give every linked <area> an alt text that names where it goes."
+  },
+  "a11y.input_image_alt": {
+    "name": "Image button without text",
+    "what": "An <input type=\"image\"> has no alt text.",
+    "why": "The button is announced without saying what it does.",
+    "fix": "Add an alt text that says what the button does, such as \"Search\"."
+  },
+  "a11y.object_alt": {
+    "name": "Embedded object without text",
+    "what": "An <object> has no text inside it, no aria-label and no title.",
+    "why": "Whatever the object shows is lost to those who can't see it.",
+    "fix": "Put a text alternative inside the object, or name it with aria-label."
+  },
+  "a11y.role_img_alt": {
+    "name": "Drawn image without a name",
+    "what": "An element marked as an image (role=\"img\", often an SVG) has no name.",
+    "why": "It is announced as an image without saying what it shows.",
+    "fix": "Name it with aria-label, aria-labelledby or a <title> inside the SVG."
+  },
+  "a11y.button_name": {
+    "name": "Button without a name",
+    "what": "A <button> has no text, alt text or label.",
+    "why": "The button is announced only as \"button\", so nobody knows what it does.",
+    "fix": "Put text in the button, or an image with alt text, or name it with aria-label."
+  },
+  "a11y.input_button_name": {
+    "name": "Input button without a name",
+    "what": "An <input> button has no value to show, or an empty one.",
+    "why": "The button has no text, on screen or for a screen reader.",
+    "fix": "Give it a value, such as value=\"Send\"."
+  },
+  "a11y.link_name": {
+    "name": "Link without a name",
+    "what": "A link has no text, no alt text and no label.",
+    "why": "It is announced only as \"link\", or as its address.",
+    "fix": "Put text in the link, give its image alt text, or name it with aria-label."
+  },
+  "a11y.label": {
+    "name": "Form field without a label",
+    "what": "A field to fill in or choose from has no label, title or other name.",
+    "why": "People using a screen reader or voice control can't tell what to enter.",
+    "fix": "Connect a <label> to the field with for=\"…\", or wrap the field in it."
+  },
+  "a11y.multiple_labels": {
+    "name": "Form field with several labels",
+    "what": "More than one <label> belongs to the same field.",
+    "why": "Screen readers read different labels, or only one of them.",
+    "fix": "Keep one label per field; put extra help in aria-describedby."
+  },
+  "a11y.frame_title": {
+    "name": "Frame without a title",
+    "what": "An <iframe> or <frame> has no title.",
+    "why": "People moving between frames don't know what each holds.",
+    "fix": "Give the frame a short title, such as title=\"Map of the office\"."
+  },
+  "a11y.html_lang": {
+    "name": "Page language not set",
+    "what": "The <html> element has no lang attribute.",
+    "why": "Screen readers pronounce the text with the wrong voice and rules.",
+    "fix": "Add the language, such as <html lang=\"en\">."
+  },
+  "a11y.html_lang_valid": {
+    "name": "Page language is not a language code",
+    "what": "The lang of the page is not a valid language code.",
+    "why": "The text may be read with the wrong pronunciation.",
+    "fix": "Use a code such as \"en\", \"sv\" or \"en-GB\"."
+  },
+  "a11y.lang_mismatch": {
+    "name": "Two different page languages",
+    "what": "The page's lang and xml:lang name different languages.",
+    "why": "Programs can't know which one is right.",
+    "fix": "Make both name the same language, or remove xml:lang."
+  },
+  "a11y.document_title": {
+    "name": "Page without a title",
+    "what": "The page has no <title>, or an empty one.",
+    "why": "The title is the first thing a screen reader says and what tabs and history show.",
+    "fix": "Give every page a short title that says what it is about."
+  },
+  "a11y.bypass": {
+    "name": "No way to skip to the content",
+    "what": "The page has no main landmark, no headings and no link to a place on the page.",
+    "why": "Keyboard and screen reader users must pass every menu link on every page.",
+    "fix": "Put the content in <main>, use headings, or add a \"Skip to content\" link."
+  },
+  "a11y.blink": {
+    "name": "Blinking or moving text",
+    "what": "The page uses <blink> or <marquee>.",
+    "why": "Moving text is hard to read and can't be stopped.",
+    "fix": "Show the text still; let people start any movement themselves."
+  },
+  "a11y.meta_refresh": {
+    "name": "Page reloads or moves on by itself",
+    "what": "A meta refresh changes the page after a delay.",
+    "why": "People who read slowly lose their place, or the page before they finish.",
+    "fix": "Remove the timed refresh; send moved pages with a redirect from the server."
+  },
+  "a11y.dl": {
+    "name": "Definition list with other content",
+    "what": "A <dl> has children other than <dt>, <dd> and groups of them.",
+    "why": "The list is announced wrongly, or not as a list.",
+    "fix": "Only put <dt> and <dd> (optionally in a <div>) directly in a <dl>."
+  },
+  "a11y.dlitem": {
+    "name": "Term or description outside a list",
+    "what": "A <dt> or <dd> is not inside a <dl>.",
+    "why": "The pairing of term and description is lost.",
+    "fix": "Put the <dt> and <dd> inside a <dl>."
+  },
+  "a11y.list": {
+    "name": "List with other content",
+    "what": "A <ul> or <ol> has children other than <li>.",
+    "why": "Screen readers count the list wrongly.",
+    "fix": "Put everything in a list inside <li> elements."
+  },
+  "a11y.listitem": {
+    "name": "List item outside a list",
+    "what": "An <li> is not directly inside <ul>, <ol> or <menu>.",
+    "why": "It is not announced as part of a list.",
+    "fix": "Put the <li> directly inside a list element."
+  },
+  "a11y.aria_hidden_body": {
+    "name": "Whole page hidden from screen readers",
+    "what": "The <body> has aria-hidden=\"true\".",
+    "why": "Screen readers find nothing on the page.",
+    "fix": "Remove aria-hidden from <body>."
+  },
+  "a11y.aria_hidden_focus": {
+    "name": "Hidden part that can still be reached",
+    "what": "Something hidden with aria-hidden=\"true\" holds a link, button or field.",
+    "why": "Keyboard users land on things a screen reader says nothing about.",
+    "fix": "Remove aria-hidden, or take the elements out of the tab order and make them inactive."
+  },
+  "a11y.aria_roles": {
+    "name": "Unknown role",
+    "what": "A role attribute names a role that doesn't exist.",
+    "why": "Assistive technology doesn't know what the element is.",
+    "fix": "Use a role from WAI-ARIA, or a native HTML element instead."
+  },
+  "a11y.aria_deprecated_role": {
+    "name": "Role that is no longer used",
+    "what": "A role that ARIA has deprecated is used.",
+    "why": "Newer assistive technology may ignore it.",
+    "fix": "Use the role or HTML element that replaced it."
+  },
+  "a11y.aria_valid_attr": {
+    "name": "Misspelled ARIA attribute",
+    "what": "An aria-* attribute has a name that doesn't exist.",
+    "why": "It does nothing, so what it was meant to say is lost.",
+    "fix": "Correct the spelling, such as aria-label instead of aria-lable."
+  },
+  "a11y.aria_valid_attr_value": {
+    "name": "ARIA attribute with a wrong value",
+    "what": "An ARIA attribute has a value it can't have, or points at an id that doesn't exist.",
+    "why": "Assistive technology misreads the state or name.",
+    "fix": "Use one of the allowed values, such as true or false, and ids that exist."
+  },
+  "a11y.aria_required_attr": {
+    "name": "Role without the state it needs",
+    "what": "An element with a role such as checkbox or slider lacks the attribute that tells its state.",
+    "why": "Users can't tell whether it is on, off or at which value.",
+    "fix": "Add the attribute, such as aria-checked or aria-valuenow, and keep it up to date."
+  },
+  "a11y.aria_allowed_attr": {
+    "name": "ARIA attribute that doesn't fit the element",
+    "what": "An element has an ARIA state its role can't have, such as aria-checked on a plain div.",
+    "why": "The state is ignored or announced in a confusing way.",
+    "fix": "Give the element the right role, or remove the attribute."
+  },
+  "a11y.aria_command_name": {
+    "name": "Custom button or link without a name",
+    "what": "An element with role button, link or menuitem has no text or label.",
+    "why": "It is announced without saying what it does.",
+    "fix": "Put text in it or name it with aria-label."
+  },
+  "a11y.aria_input_field_name": {
+    "name": "Custom field without a name",
+    "what": "An element with a field role, such as textbox or combobox, has no label.",
+    "why": "Users don't know what to enter.",
+    "fix": "Name it with aria-labelledby pointing at its visible label, or with aria-label."
+  },
+  "a11y.aria_toggle_field_name": {
+    "name": "Custom choice without a name",
+    "what": "An element with role checkbox, radio, switch, option or a menu choice has no text or label.",
+    "why": "Users hear that something can be chosen, but not what.",
+    "fix": "Put text in it or name it with aria-label."
+  },
+  "a11y.aria_meter_name": {
+    "name": "Meter without a name",
+    "what": "An element with role meter has no label.",
+    "why": "Users hear a value without knowing what it measures.",
+    "fix": "Name it with aria-label or aria-labelledby."
+  },
+  "a11y.aria_progressbar_name": {
+    "name": "Progress bar without a name",
+    "what": "An element with role progressbar has no label.",
+    "why": "Users hear progress without knowing of what.",
+    "fix": "Name it with aria-label or aria-labelledby."
+  },
+  "a11y.aria_tooltip_name": {
+    "name": "Empty tooltip",
+    "what": "An element with role tooltip has no text.",
+    "why": "The help it should give is missing.",
+    "fix": "Put the help text in the tooltip."
+  },
+  "a11y.duplicate_id_aria": {
+    "name": "Label points at an id used twice",
+    "what": "An id used by a label or aria-labelledby appears on more than one element.",
+    "why": "The wrong text may be read as the name.",
+    "fix": "Make every id unique on the page."
+  },
+  "a11y.nested_interactive": {
+    "name": "Control inside a control",
+    "what": "A link or button holds another link, button or field.",
+    "why": "The inner one may not be reachable, or both are read as one.",
+    "fix": "Place the controls side by side instead of inside each other."
+  },
+  "a11y.server_image_map": {
+    "name": "Image map that needs a mouse",
+    "what": "An image uses ismap, so the server decides from where it was clicked.",
+    "why": "It can't be used with a keyboard.",
+    "fix": "Use links, or an image map with <area> elements."
+  },
+  "a11y.td_headers": {
+    "name": "Table cell points at missing headers",
+    "what": "A cell's headers attribute names ids that aren't in the same table.",
+    "why": "The cell is read without its headings.",
+    "fix": "Point headers at the ids of header cells in the same table."
+  },
+  "a11y.video_caption": {
+    "name": "Video without captions",
+    "what": "A <video> has no captions or subtitles track and is not muted.",
+    "why": "People who can't hear miss what is said.",
+    "fix": "Add <track kind=\"captions\">, or check that the video has no speech."
+  },
+  "a11y.lang_valid": {
+    "name": "Part of the page with a wrong language code",
+    "what": "An element has a lang that is not a valid language code.",
+    "why": "That part may be read with the wrong pronunciation.",
+    "fix": "Use a code such as \"en\" or \"sv\"."
+  },
+  "a11y.meta_viewport": {
+    "name": "Zoom is blocked",
+    "what": "The viewport stops zooming (user-scalable=no, or a maximum below 2).",
+    "why": "People with low vision can't make the text larger on a phone.",
+    "fix": "Remove user-scalable=no and maximum-scale."
+  },
+  "a11y.meta_refresh_any": {
+    "name": "Page changes after a delay",
+    "what": "A meta refresh with a delay is used.",
+    "why": "Changes nobody asked for are hard to follow for many.",
+    "fix": "Let the user decide when to go on."
+  },
+  "a11y.label_in_name": {
+    "name": "Visible text missing from the name",
+    "what": "A link or button has an aria-label that doesn't include the text shown.",
+    "why": "Voice control users say what they see, and nothing happens.",
+    "fix": "Start the aria-label with the visible text, or remove it."
+  },
+  "a11y.autocomplete_valid": {
+    "name": "Unknown fill-in value",
+    "what": "A field's autocomplete attribute has a value browsers don't know.",
+    "why": "Browsers and helpers can't fill in the field for the user.",
+    "fix": "Use a standard value, such as name, email or postal-code."
+  },
+  "a11y.inline_spacing": {
+    "name": "Text spacing locked",
+    "what": "Line height or letter or word spacing is set with !important in a style attribute.",
+    "why": "People who need more space between lines and letters can't change it.",
+    "fix": "Remove !important from these properties."
+  },
+  "a11y.target_size": {
+    "name": "Small click target",
+    "what": "A link or button is only a small image, under 24 by 24 pixels by its size attributes.",
+    "why": "Small targets are hard to hit for people with shaky hands or on touch screens.",
+    "fix": "Make the clickable area at least 24 by 24 pixels, or leave room around it."
+  },
+  "a11y.accesskeys": {
+    "name": "Same shortcut key twice",
+    "what": "Several elements share an accesskey.",
+    "why": "The shortcut goes to only one of them, or to none.",
+    "fix": "Give every accesskey its own key, or remove them."
+  },
+  "a11y.aria_dialog_name": {
+    "name": "Dialog without a name",
+    "what": "A dialog has no title for assistive technology.",
+    "why": "When it opens, users don't hear what it is about.",
+    "fix": "Point aria-labelledby at the dialog's heading."
+  },
+  "a11y.aria_treeitem_name": {
+    "name": "Tree item without a name",
+    "what": "An element with role treeitem has no text or label.",
+    "why": "Users move through a tree of nameless items.",
+    "fix": "Put text in each item or name it with aria-label."
+  },
+  "a11y.empty_heading": {
+    "name": "Empty heading",
+    "what": "A heading has no text.",
+    "why": "Screen reader users jumping between headings land on nothing.",
+    "fix": "Write a heading text, or remove the empty heading."
+  },
+  "a11y.empty_table_header": {
+    "name": "Empty table header",
+    "what": "A <th> has no text.",
+    "why": "The cells under it are read without saying what they are.",
+    "fix": "Write a heading in the cell, or use <td> if it is not a header."
+  },
+  "a11y.frame_title_unique": {
+    "name": "Frames with the same title",
+    "what": "Several frames on the page share a title.",
+    "why": "Users can't tell the frames apart.",
+    "fix": "Give each frame its own title."
+  },
+  "a11y.heading_order": {
+    "name": "Heading level skipped",
+    "what": "A heading is more than one level deeper than the one before it, such as H2 followed by H4.",
+    "why": "The outline looks as if a part is missing.",
+    "fix": "Go down one level at a time; choose the size with style, not with the level."
+  },
+  "a11y.image_redundant_alt": {
+    "name": "Alt text repeats the text beside it",
+    "what": "An image in a link or button has the same alt text as the text next to it.",
+    "why": "The same words are read twice.",
+    "fix": "Give the image alt=\"\" when the text already says it."
+  },
+  "a11y.landmark_banner_top": {
+    "name": "Page header inside another region",
+    "what": "A banner region is placed inside another landmark.",
+    "why": "Users looking for the page header find it in the wrong place.",
+    "fix": "Put the page header at the top level of the page."
+  },
+  "a11y.landmark_complementary_top": {
+    "name": "Side content inside another region",
+    "what": "A complementary region is placed inside another landmark.",
+    "why": "The page's regions are harder to understand.",
+    "fix": "Put the side content at the top level of the page."
+  },
+  "a11y.landmark_contentinfo_top": {
+    "name": "Page footer inside another region",
+    "what": "A contentinfo region is placed inside another landmark.",
+    "why": "Users looking for the page footer find it in the wrong place.",
+    "fix": "Put the page footer at the top level of the page."
+  },
+  "a11y.landmark_main_top": {
+    "name": "Main content inside another region",
+    "what": "The main region is placed inside another landmark.",
+    "why": "Jumping to the main content leads to the wrong place.",
+    "fix": "Put <main> at the top level of the page."
+  },
+  "a11y.landmark_one_banner": {
+    "name": "More than one page header",
+    "what": "The page has several banner regions at the top level.",
+    "why": "Users can't tell which is the real page header.",
+    "fix": "Keep one page header; use headers inside sections for the rest."
+  },
+  "a11y.landmark_one_contentinfo": {
+    "name": "More than one page footer",
+    "what": "The page has several contentinfo regions at the top level.",
+    "why": "Users can't tell which is the real page footer.",
+    "fix": "Keep one page footer; use footers inside sections for the rest."
+  },
+  "a11y.landmark_one_main_only": {
+    "name": "More than one main region",
+    "what": "The page has several main regions.",
+    "why": "Jumping to the main content may skip parts of it.",
+    "fix": "Keep one visible <main> per page."
+  },
+  "a11y.landmark_main": {
+    "name": "No main region",
+    "what": "The page has no <main> or role=\"main\".",
+    "why": "Users can't jump straight to the content.",
+    "fix": "Wrap the page's own content in <main>."
+  },
+  "a11y.meta_viewport_large": {
+    "name": "Zoom limited",
+    "what": "The viewport allows zooming, but less than five times.",
+    "why": "Some people with low vision need to zoom further.",
+    "fix": "Remove maximum-scale, or set it to 5 or more."
+  },
+  "a11y.page_has_h1": {
+    "name": "No main heading",
+    "what": "The page has no H1 heading.",
+    "why": "Screen reader users often start at the H1 to find the content.",
+    "fix": "Give the page one H1 that says what it is about."
+  },
+  "a11y.scope_attr": {
+    "name": "Wrong use of scope",
+    "what": "A scope attribute is on a cell other than <th>, or has a value other than row, col, rowgroup or colgroup.",
+    "why": "Header cells may be linked to the wrong data.",
+    "fix": "Only use scope on <th>, with one of the four values."
+  },
+  "a11y.skip_link": {
+    "name": "Link to a place that doesn't exist",
+    "what": "A link to a place on the same page (#…) points at an id that isn't there.",
+    "why": "A \"Skip to content\" link that goes nowhere leaves keyboard users stuck.",
+    "fix": "Give the target element the id the link points at."
+  },
+  "a11y.tabindex": {
+    "name": "Own tab order",
+    "what": "An element has a tabindex above zero.",
+    "why": "The keyboard jumps around the page in an order that doesn't follow what is seen.",
+    "fix": "Use tabindex=\"0\" or none, and order the code as it is shown."
+  },
+  "a11y.table_duplicate_name": {
+    "name": "Table summary repeats the caption",
+    "what": "A table's summary is the same as its caption.",
+    "why": "The same words are read twice.",
+    "fix": "Remove the summary, or let it explain how the table is built."
+  },
+  "hreflang.invalid_code": {
+    "name": "Language code that is not valid",
+    "what": "A language version is marked with a code that is not a language, maybe followed by a region, nor x-default.",
+    "why": "Search engines ignore a language version with a code they do not understand, so visitors may land on the wrong language.",
+    "fix": "Use a language code such as sv or en, optionally with a region such as en-GB (not en-UK), or x-default."
+  },
+  "hreflang.outside_head": {
+    "name": "Language version outside the head",
+    "what": "A link to a language version (rel=\"alternate\" with hreflang) is in the body of the page.",
+    "why": "Search engines only read language versions in the head, so this one does nothing.",
+    "fix": "Move the link into <head>, or send it as an HTTP Link header or in the sitemap."
+  },
+  "hreflang.no_self": {
+    "name": "Language versions that leave out the page itself",
+    "what": "The page lists its language versions but not itself among them.",
+    "why": "Each version should name every version, itself included. Without it, search engines may not trust the set.",
+    "fix": "Add a link with the page's own language code and its own address."
+  },
+  "hreflang.no_return": {
+    "name": "Language version that does not link back",
+    "what": "The page names another page as a language version, but that page does not name this one.",
+    "why": "Search engines only accept language versions that point to each other, so both may be ignored.",
+    "fix": "Give every language version the same complete list of versions, on every page."
+  },
+  "hreflang.bad_target": {
+    "name": "Language version that cannot be shown",
+    "what": "A language version leads to an address that fails, redirects or cannot be indexed.",
+    "why": "Search engines only show language versions that can be indexed; the rest of the set may be ignored too.",
+    "fix": "Point to the final, working address of each version, the one it states as canonical."
+  },
+  "social.og_missing": {
+    "name": "No sharing tags",
+    "what": "The page has no Open Graph tags (og:title, og:image and so on).",
+    "why": "When the page is shared in social media and chat apps, they have to guess its title and picture.",
+    "fix": "Add og:title, og:type, og:image and og:url meta tags to the head of the page."
+  },
+  "social.og_incomplete": {
+    "name": "Sharing tags missing",
+    "what": "The page has Open Graph tags, but not all of og:title, og:type, og:image and og:url.",
+    "why": "These four are what the Open Graph protocol requires. Without them, shared links may look bare or wrong.",
+    "fix": "Add the missing tags. The details list which ones they are."
+  },
+  "structured.missing": {
+    "name": "No structured data",
+    "what": "The page has no structured data: no JSON-LD, microdata or RDFa.",
+    "why": "Structured data tells search engines what the page is about, such as an article, a product or an event, and can give richer search results.",
+    "fix": "Describe the page with schema.org types, preferably as a JSON-LD block in the head."
+  },
+  "structured.invalid_json": {
+    "name": "Broken JSON-LD",
+    "what": "A JSON-LD block on the page cannot be read as JSON.",
+    "why": "Search engines skip the whole block, so none of what it describes counts.",
+    "fix": "Correct the block; a common cause is a comma after the last item. The details show where reading stopped."
+  },
+  "structured.no_type": {
+    "name": "Structured data without a type",
+    "what": "An item of structured data does not say what it is (no @type, itemtype or typeof).",
+    "why": "Without a type, search engines do not know which rules apply, and the item is ignored.",
+    "fix": "Give each item a schema.org type, such as Article, Product or Organization."
+  },
+  "sitemap.none": {
+    "name": "No sitemap found",
+    "what": "robots.txt names no sitemap, and there is none at /sitemap.xml, or it could not be read.",
+    "why": "A sitemap helps search engines find every page, also those that few links lead to.",
+    "fix": "Publish an XML sitemap of the pages that should be found and name it in robots.txt with a Sitemap: line."
+  },
+  "sitemap.unlinked": {
+    "name": "Page in the sitemap that no link leads to",
+    "what": "The sitemap lists an address that no link on the crawled site leads to. The finding is on the sitemap; the details give the address.",
+    "why": "Pages without links are hard for visitors to find and look unimportant to search engines.",
+    "fix": "Link to the page from a related page or a menu, or remove it from the sitemap if it is no longer wanted."
+  },
+  "sitemap.non_indexable": {
+    "name": "Page in the sitemap that cannot be indexed",
+    "what": "The sitemap lists a page that fails, redirects, is blocked, is marked noindex or names another page as canonical.",
+    "why": "A sitemap should only list pages that belong in search results. Others waste crawling and make the sitemap less trusted.",
+    "fix": "List only final, indexable addresses: replace redirected ones with their targets and remove the rest."
+  }
+}

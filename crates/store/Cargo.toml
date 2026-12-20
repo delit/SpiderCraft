@@ -1,0 +1,11 @@
+[package]
+name = "spidercraft-store"
+version.workspace = true
+edition = "2024"
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow = "1.0.105"
+flate2 = "1.1.11"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
