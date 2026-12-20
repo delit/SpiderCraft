@@ -424,7 +424,7 @@ fn top_findings(app: &mut App, ui: &mut Ui, seen: &Seen) {
     ui.spacing_mut().item_spacing.y = normal;
 }
 
-/// How the addresses answered as a ring, then what was crawled and how deep, as bars.
+/// How the addresses answered as a ring, then how deep they are, as bars.
 fn bars(app: &mut App, ui: &mut Ui, seen: &Seen) {
     let o = &seen.o;
     heading(ui, tr("Response codes"));
@@ -432,11 +432,6 @@ fn bars(app: &mut App, ui: &mut Ui, seen: &Seen) {
     if let Some(c) = charts::ring(ui, "answer-ring", &parts, tr("Addresses")) {
         app.actions
             .push(Action::Show(View::Responses, Filter::Class(c)));
-    }
-    heading(ui, tr("What was crawled"));
-    if let Some(c) = charts::contents(ui, o) {
-        app.actions
-            .push(Action::Show(View::All, Filter::Content(c)));
     }
     heading(ui, tr("Clicks from the start address"));
     charts::depth(ui, o);
@@ -472,11 +467,11 @@ fn segment_ring(app: &mut App, ui: &mut Ui, seen: &Seen) {
     }
 }
 
-/// The segments, what the crawl is made of, and how many pages search engines can index, as rings.
+/// The segments, what was crawled, and how many pages search engines can index, as rings.
 fn rings(app: &mut App, ui: &mut Ui, seen: &Seen) {
     let o = &seen.o;
     segment_ring(app, ui, seen);
-    heading(ui, tr("What the crawl is made of"));
+    heading(ui, tr("What was crawled"));
     let parts = charts::content_parts(ui, o);
     if let Some(c) = charts::ring(ui, "content-ring", &parts, tr("Addresses")) {
         app.actions

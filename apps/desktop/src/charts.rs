@@ -86,30 +86,6 @@ fn bar(
     clicked
 }
 
-/// Addresses per kind of content; returns the one clicked.
-pub fn contents(ui: &mut Ui, o: &Overview) -> Option<Content> {
-    let p = theme::palette(ui);
-    let all = o.count(|_| true);
-    let mut clicked = None;
-    for c in Content::ALL {
-        let n = o.count(|t| t.content == c);
-        if n > 0
-            && bar(
-                ui,
-                views::content_name(c),
-                130.0,
-                &[(n, p.accent)],
-                all,
-                &percent(n, all),
-                true,
-            )
-        {
-            clicked = Some(c);
-        }
-    }
-    clicked
-}
-
 /// Internal addresses per number of clicks from the start, coloured by how they answered.
 pub fn depth(ui: &mut Ui, o: &Overview) {
     const SHOWN: u32 = 15;

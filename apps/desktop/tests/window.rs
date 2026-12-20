@@ -1073,7 +1073,7 @@ fn colours_and_assistants_in_the_settings() {
     w.h.set_size(vec2(1360.0, 1900.0));
     w.steps(3);
     w.picture("1-rings");
-    assert!(w.h.query_by_label("What the crawl is made of").is_some());
+    assert!(w.h.query_by_label("What was crawled").is_some());
     w.h.set_size(vec2(1360.0, 860.0));
     w.steps(3);
     // A WCAG level is explained like a check, with the checks it holds.
