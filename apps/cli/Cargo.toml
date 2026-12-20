@@ -9,10 +9,10 @@ publish.workspace = true
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive", "env"] }
 serde_json = "1.0.157"
-spidercraft-core = { version = "0.3.0", path = "../../crates/core" }
-spidercraft-export = { version = "0.3.0", path = "../../crates/export" }
-spidercraft-mcp = { version = "0.3.0", path = "../../crates/mcp" }
-spidercraft-store = { version = "0.3.0", path = "../../crates/store" }
+spidercraft-core = { version = "0.4.0", path = "../../crates/core" }
+spidercraft-export = { version = "0.4.0", path = "../../crates/export" }
+spidercraft-mcp = { version = "0.4.0", path = "../../crates/mcp" }
+spidercraft-store = { version = "0.4.0", path = "../../crates/store" }
 tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "signal", "time"] }
 url = "2.5.9"
 

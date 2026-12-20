@@ -77,8 +77,9 @@ programs for Apple silicon (`aarch64-apple-darwin`) and for Intel (`x86_64-apple
 - puts the app and a link to the Applications folder in `SpiderCraft-<version>-macos-universal.dmg`,
   checks the DMG with `hdiutil verify` and writes `SHA256SUMS-macos.txt`.
 
-The job then starts the command-line version, also as Intel through Rosetta, and opens the window
-for 20 seconds. The DMG is added to the same draft release as the Windows files.
+The job then starts the command-line version, also as Intel through Rosetta, opens the window for
+20 seconds and takes a picture of the screen, kept with the run. A last job puts the files of both
+jobs in one draft release.
 
 Without a Developer ID signature and Apple's notarization, macOS refuses to open an app that was
 downloaded: open it the first time with right-click → **Open**, or on macOS 15 and later under
@@ -124,4 +125,4 @@ README says how to open an unsigned program.
 - The MSI builds on the owner's computer but has not been installed or uninstalled there yet
   (`docs/STATUS.md`). The release workflow has not run, as the project has no GitHub repository yet.
 - No signing (above).
-- The Mac DMG has not been built or tried on a Mac yet (D-139).
+- The Mac DMG is built and started on GitHub's Mac, but not yet tried by hand on a Mac (D-139).

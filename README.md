@@ -12,7 +12,7 @@
 
 <p align="center">
   <img alt="Status: early alpha" src="https://img.shields.io/badge/status-early%20alpha-orange">
-  <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-2f6f99">
+  <img alt="Platform: Windows and macOS" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-2f6f99">
   <img alt="Written in Rust" src="https://img.shields.io/badge/written%20in-Rust-b7410e">
   <img alt="Licence: MIT or Apache-2.0" src="https://img.shields.io/badge/licence-MIT%20%2F%20Apache--2.0-blue">
 </p>
@@ -136,10 +136,16 @@ Brazilian Portuguese, Swedish, Turkish, Japanese and Korean.
 
 ## Getting started
 
-1. Download SpiderCraft from **Releases**. There is an installer (`.msi`) and a portable `.zip`.
-   Check the download against `SHA256SUMS.txt` if you like.
-2. Open SpiderCraft. The app is not signed yet, so Windows may warn about an unknown publisher.
-   Choose **More info → Run anyway**.
+1. Download SpiderCraft from **Releases**.
+   - **Windows:** an installer (`.msi`) or a portable `.zip`.
+   - **macOS 11 or later:** a `.dmg` for both Apple silicon and Intel Macs. Open it and drag
+     SpiderCraft to Applications.
+
+   Check the download against `SHA256SUMS.txt` or `SHA256SUMS-macos.txt` if you like.
+2. Open SpiderCraft. The app is not signed yet:
+   - On Windows, SmartScreen may warn about an unknown publisher. Choose **More info → Run anyway**.
+   - On a Mac, macOS stops it the first time. Right-click the app and choose **Open**, or on
+     macOS 15 and later open **System Settings → Privacy & Security** and choose **Open Anyway**.
 3. Write the website's address at the top and press **Start**. You can pause or stop at any time.
 4. The summary fills in while the crawl runs. Choose a view on the left, or a finding on the right,
    to see the addresses it concerns and how to fix it. Click an address to see its details below,
@@ -179,7 +185,8 @@ and reports are described in [`docs/CLI.md`](docs/CLI.md).
 
 ## Building from source
 
-You need the [Rust toolchain](https://rustup.rs) and, on Windows, the Visual Studio C++ build tools.
+You need the [Rust toolchain](https://rustup.rs) and, on Windows, the Visual Studio C++ build tools,
+or on a Mac, Xcode's command-line tools (`xcode-select --install`).
 
 ```sh
 cargo build --release
@@ -216,10 +223,10 @@ target/release/spidercraft-cli crawl http://127.0.0.1:8080/checks/ --out my-craw
 
 ## Status and roadmap
 
-SpiderCraft is in **early alpha**. The desktop app and the command-line version work on Windows.
-The installer and the portable version are built by GitHub Actions
-([`docs/RELEASING.md`](docs/RELEASING.md)). macOS and Android are planned but not yet built or
-tested. See [`docs/STATUS.md`](docs/STATUS.md) for where the work stands.
+SpiderCraft is in **early alpha**. The desktop app and the command-line version work on Windows
+and macOS. The Windows installer, the portable version and the Mac DMG are built by GitHub Actions
+([`docs/RELEASING.md`](docs/RELEASING.md)). The Mac version is new and has been tried less than the
+Windows one. Android is planned but not yet built. See [`docs/STATUS.md`](docs/STATUS.md) for where the work stands.
 
 ## Documentation
 

@@ -10,8 +10,8 @@ description = "Lets AI assistants use SpiderCraft through the Model Context Prot
 anyhow = "1.0.105"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
-spidercraft-core = { version = "0.3.0", path = "../core" }
-spidercraft-export = { version = "0.3.0", path = "../export" }
-spidercraft-store = { version = "0.3.0", path = "../store" }
+spidercraft-core = { version = "0.4.0", path = "../core" }
+spidercraft-export = { version = "0.4.0", path = "../export" }
+spidercraft-store = { version = "0.4.0", path = "../store" }
 tokio = { version = "1.54.2", features = ["rt-multi-thread"] }
 url = "2.5.9"

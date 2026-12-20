@@ -19,8 +19,6 @@ jobs:
   windows:
     name: Windows installer and portable ZIP
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -49,21 +47,10 @@ jobs:
             target/package/*.zip
             target/package/*.msi
             target/package/SHA256SUMS.txt
-      - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          draft: true
-          files: |
-            target/package/*.zip
-            target/package/*.msi
-            target/package/SHA256SUMS.txt
 
   macos:
     name: macOS universal DMG
     runs-on: macos-latest
-    permissions:
-      contents: write
     env:
       # The oldest macOS the app is built for; Info.plist says the same.
       MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -101,6 +88,8 @@ jobs:
           "$dir/spidercraft" & pid=$!
           sleep 20
           kill -0 "$pid"
+          # A picture of the screen, to see that the window is drawn (not part of the release).
+          screencapture -x target/macos-window.png || true
           kill "$pid"
       - uses: actions/upload-artifact@v4
         with:
@@ -108,11 +97,27 @@ jobs:
           path: |
             target/package/*.dmg
             target/package/SHA256SUMS-macos.txt
-      - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-window-picture
+          path: target/macos-window.png
+          if-no-files-found: ignore
+
+  # One draft release with the files of both jobs; two jobs that each make one could make two.
+  publish:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: spidercraft-*
+          path: files
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
         with:
           draft: true
-          files: |
-            target/package/*.dmg
-            target/package/SHA256SUMS-macos.txt
+          files: files/*

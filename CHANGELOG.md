@@ -2,6 +2,16 @@
 
 All notable changes to SpiderCraft. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.4.0 — 2026-12-20
+
+SpiderCraft for Mac.
+
+- A universal DMG for macOS 11 or later, for both Apple silicon and Intel Macs, with the app and the
+  command-line version. It is made on GitHub's Mac with the tools that come with macOS, and signed
+  ad hoc until it is notarized (`docs/RELEASING.md`, `docs/DECISIONS.md` D-139).
+- On a Mac, shortcuts use and name the Command key, and Japanese and Korean letters come from the
+  Mac's own fonts.
+
 ## 0.3.0 — 2026-12-20
 
 AI readiness, nine languages and better image previews.
