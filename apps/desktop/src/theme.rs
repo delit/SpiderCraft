@@ -140,20 +140,62 @@ pub fn priority_color(p: &Palette, priority: &str) -> Color32 {
     }
 }
 
+/// Where the computer keeps its fonts, the interface fonts to use from there (none on a Mac,
+/// where the built-in ones are kept), and the fonts with Japanese and Korean letters, the first
+/// found of each. The fonts are read from the system, not shipped with the program.
+struct SystemFonts {
+    folder: std::path::PathBuf,
+    interface: &'static [(&'static str, &'static str)],
+    japanese: &'static [&'static str],
+    korean: &'static [&'static str],
+}
+
+fn system_fonts() -> Option<SystemFonts> {
+    if cfg!(target_os = "macos") {
+        return Some(SystemFonts {
+            folder: "/System/Library/Fonts".into(),
+            interface: &[],
+            japanese: &[
+                "\u{30d2}\u{30e9}\u{30ae}\u{30ce}\u{89d2}\u{30b4}\u{30b7}\u{30c3}\u{30af} W3.ttc",
+                "Supplemental/Arial Unicode.ttf",
+            ],
+            korean: &[
+                "AppleSDGothicNeo.ttc",
+                "Supplemental/AppleGothic.ttf",
+                "Supplemental/Arial Unicode.ttf",
+            ],
+        });
+    }
+    let windows = std::env::var_os("WINDIR")?;
+    Some(SystemFonts {
+        folder: std::path::PathBuf::from(windows).join("Fonts"),
+        interface: &[
+            ("ui", "segoeui.ttf"),
+            ("ui-bold", "seguisb.ttf"),
+            ("code", "consola.ttf"),
+        ],
+        japanese: &["YuGothM.ttc", "msgothic.ttc"],
+        korean: &["malgun.ttf"],
+    })
+}
+
 /// Use the computer's own interface font where we know where it is. The built-in fonts stay as
-/// a fallback. The font is read from the system, not shipped with the program.
-fn fonts() -> Option<FontDefinitions> {
-    let folder = std::env::var_os("WINDIR").map(|w| std::path::PathBuf::from(w).join("Fonts"))?;
+/// a fallback. True if a bold font was found too.
+fn fonts() -> Option<(FontDefinitions, bool)> {
+    let system = system_fonts()?;
+    let folder = &system.folder;
     let mut fonts = FontDefinitions::default();
-    for (name, file, family) in [
-        ("ui", "segoeui.ttf", FontFamily::Proportional),
-        ("ui-bold", "seguisb.ttf", FontFamily::Name("bold".into())),
-        ("code", "consola.ttf", FontFamily::Monospace),
-    ] {
+    for (name, file) in system.interface {
+        let family = match *name {
+            "ui" => FontFamily::Proportional,
+            "ui-bold" => FontFamily::Name("bold".into()),
+            _ => FontFamily::Monospace,
+        };
+        // All or none: a mix of the computer's fonts and the built-in ones looks wrong.
         let data = std::fs::read(folder.join(file)).ok()?;
         fonts
             .font_data
-            .insert(name.into(), Arc::new(FontData::from_owned(data)));
+            .insert((*name).into(), Arc::new(FontData::from_owned(data)));
         let fallback = fonts
             .families
             .get(&FontFamily::Proportional)
@@ -163,15 +205,15 @@ fn fonts() -> Option<FontDefinitions> {
             .families
             .entry(family)
             .or_insert(fallback)
-            .insert(0, name.into());
+            .insert(0, (*name).into());
     }
+    let bold = fonts
+        .families
+        .contains_key(&FontFamily::Name("bold".into()));
     // Japanese and Korean letters are not in the interface font. The first font found for
     // each comes after the others, so it is only used for the letters they lack: in the
     // interface in those languages, and on crawled pages in any language.
-    for (name, files) in [
-        ("japanese", &["YuGothM.ttc", "msgothic.ttc"][..]),
-        ("korean", &["malgun.ttf"][..]),
-    ] {
+    for (name, files) in [("japanese", system.japanese), ("korean", system.korean)] {
         let Some(data) = files
             .iter()
             .find_map(|f| std::fs::read(folder.join(f)).ok())
@@ -185,7 +227,7 @@ fn fonts() -> Option<FontDefinitions> {
             family.push(name.into());
         }
     }
-    Some(fonts)
+    Some((fonts, bold))
 }
 
 fn visuals(p: &Palette, dark: bool) -> Visuals {
@@ -230,9 +272,9 @@ fn visuals(p: &Palette, dark: bool) -> Visuals {
 
 pub fn install(ctx: &egui::Context) {
     let bold = match fonts() {
-        Some(f) => {
+        Some((f, bold)) => {
             ctx.set_fonts(f);
-            true
+            bold
         }
         None => false,
     };

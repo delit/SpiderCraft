@@ -118,9 +118,35 @@ fn translations(lang: rules::Lang) -> &'static Texts {
 
 /// The text in the current language.
 pub fn tr(text: &'static str) -> &'static str {
-    translations(current())
+    let text = translations(current())
         .get(text)
-        .map_or(text, String::as_str)
+        .map_or(text, String::as_str);
+    if cfg!(target_os = "macos") {
+        mac_keys(text)
+    } else {
+        text
+    }
+}
+
+/// On a Mac the shortcuts are held with Command, not Control, so the texts that name the key
+/// say so. Each such text is changed once and kept.
+fn mac_keys(text: &'static str) -> &'static str {
+    if !text.contains("Ctrl") && !text.contains("Strg") {
+        return text;
+    }
+    static CHANGED: std::sync::Mutex<std::collections::BTreeMap<&'static str, &'static str>> =
+        std::sync::Mutex::new(std::collections::BTreeMap::new());
+    let mut changed = CHANGED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    changed
+        .entry(text)
+        .or_insert_with(|| Box::leak(command_keys(text).into_boxed_str()))
+}
+
+/// A text with the Control key named as the Command key.
+fn command_keys(text: &str) -> String {
+    text.replace("Ctrl", "Cmd").replace("Strg", "Cmd")
 }
 
 /// Put values into a text: `fill(tr("{n} pages"), &[("n", "5")])`.
@@ -217,6 +243,18 @@ pub fn local_file_time(t: std::time::SystemTime) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_mac_names_the_command_key() {
+        assert_eq!(
+            super::command_keys("Speichern (Strg+E). Ctrl und Plus"),
+            "Speichern (Cmd+E). Cmd und Plus"
+        );
+        assert_eq!(
+            super::command_keys("Nothing to change"),
+            "Nothing to change"
+        );
+    }
+
     use super::*;
     use std::collections::BTreeSet;
 

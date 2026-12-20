@@ -5,6 +5,15 @@
 //   node tools/package.mjs --msi      also the installer, with WiX Toolset 4 or later on the PATH
 //   --local-test                      allow programs built on this computer (never to be shared)
 //
+// On a Mac, after building both kinds of Mac (Apple silicon and Intel):
+//
+//   cargo build --release --locked --target aarch64-apple-darwin -p spidercraft-desktop -p spidercraft-cli
+//   cargo build --release --locked --target x86_64-apple-darwin -p spidercraft-desktop -p spidercraft-cli
+//   node tools/package.mjs --macos    SpiderCraft.app in a universal DMG, and SHA256SUMS-macos.txt
+//
+// The Mac programs are joined into one with lipo, the icon is made with sips and iconutil, the app
+// is signed ad hoc with codesign and the DMG is made with hdiutil: all come with macOS.
+//
 // Everything goes to target/package/. The third-party notices are made from `cargo metadata` and
 // the licence files the dependencies ship with; nothing is downloaded.
 
@@ -18,6 +27,8 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 process.chdir(root);
 const wantMsi = process.argv.includes('--msi');
+const mac = process.argv.includes('--macos');
+const MAC_TARGETS = ['aarch64-apple-darwin', 'x86_64-apple-darwin'];
 
 function fail(message) {
   console.error(`package: ${message}`);
@@ -36,10 +47,14 @@ const version = /\[workspace\.package\][^[]*?version\s*=\s*"([^"]+)"/s.exec(
 )?.[1];
 if (!version) fail('no version in Cargo.toml');
 
-const programs = ['spidercraft.exe', 'spidercraft-cli.exe'];
-for (const p of programs) {
-  if (!fs.existsSync(path.join('target/release', p))) {
-    fail(`target/release/${p} is missing: build the release first`);
+const programs = mac ? ['spidercraft', 'spidercraft-cli'] : ['spidercraft.exe', 'spidercraft-cli.exe'];
+// Where each program is built: one folder on Windows, one for each kind of Mac.
+const builds = mac ? MAC_TARGETS.map((t) => path.join('target', t, 'release')) : ['target/release'];
+for (const dir of builds) {
+  for (const p of programs) {
+    if (!fs.existsSync(path.join(dir, p))) {
+      fail(`${dir}/${p} is missing: build the release first`);
+    }
   }
 }
 
@@ -49,10 +64,14 @@ for (const p of programs) {
 const localTest = process.argv.includes('--local-test');
 if (!process.env.CI) {
   const home = os.homedir();
-  const named = programs.filter((p) => {
-    const bytes = fs.readFileSync(path.join('target/release', p));
-    return [home, home.replace(/\\/g, '/')].some((h) => bytes.includes(Buffer.from(h)));
-  });
+  const named = builds.flatMap((dir) =>
+    programs
+      .filter((p) => {
+        const bytes = fs.readFileSync(path.join(dir, p));
+        return [home, home.replace(/\\/g, '/')].some((h) => bytes.includes(Buffer.from(h)));
+      })
+      .map((p) => path.join(dir, p)),
+  );
   if (named.length && !localTest) {
     fail(
       `${named.join(' and ')} contain the path of your user folder. Make release files on GitHub,\n` +
@@ -64,7 +83,11 @@ if (!process.env.CI) {
 // --- Third-party notices -------------------------------------------------------------------
 function notices() {
   const meta = JSON.parse(
-    run('cargo', ['metadata', '--format-version', '1', '--locked', '--filter-platform', 'x86_64-pc-windows-msvc']),
+    run('cargo', [
+      'metadata', '--format-version', '1', '--locked',
+      // The libraries are the same for both kinds of Mac.
+      '--filter-platform', mac ? MAC_TARGETS[0] : 'x86_64-pc-windows-msvc',
+    ]),
   );
   const byId = new Map(meta.packages.map((p) => [p.id, p]));
   const nodes = new Map(meta.resolve.nodes.map((n) => [n.id, n]));
@@ -117,11 +140,102 @@ function notices() {
   for (const [text, names] of texts) {
     parts.push('='.repeat(100), ...names.sort(), '-'.repeat(100), text, '');
   }
-  return { text: parts.join('\r\n'), count: list.length };
+  return { text: parts.join(mac ? '\n' : '\r\n'), count: list.length };
+}
+
+const out = path.join('target', 'package');
+
+// The Mac files have their own list, as both are put in the same release.
+function checksums(made, file = 'SHA256SUMS.txt') {
+  const sums = made.map((f) => {
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(out, f))).digest('hex');
+    return `${hash}  ${f}`;
+  });
+  fs.writeFileSync(path.join(out, file), sums.join('\n') + '\n');
+  for (const s of sums) console.log(s);
+  console.log(`in ${out}`);
+}
+
+// --- macOS: SpiderCraft.app in a DMG ---------------------------------------------------------
+if (mac) {
+  if (process.platform !== 'darwin') fail('--macos needs a Mac: lipo, iconutil and hdiutil come with macOS');
+  const name = `SpiderCraft-${version}-macos-universal${localTest ? '-LOCAL-TEST-do-not-share' : ''}`;
+  const stage = path.join(out, name);
+  const app = path.join(stage, 'SpiderCraft.app');
+  const contents = path.join(app, 'Contents');
+  fs.rmSync(out, { recursive: true, force: true });
+  for (const d of ['MacOS', 'Resources']) fs.mkdirSync(path.join(contents, d), { recursive: true });
+
+  // One program for both kinds of Mac.
+  for (const p of programs) {
+    const into = path.join(contents, 'MacOS', p);
+    run('lipo', ['-create', '-output', into, ...builds.map((dir) => path.join(dir, p))]);
+    const archs = run('lipo', ['-archs', into]).trim().split(/\s+/).sort().join(' ');
+    if (archs !== 'arm64 x86_64') fail(`${p} holds ${archs}, not arm64 and x86_64`);
+  }
+
+  // The icon, in the sizes macOS asks for, from the same picture as on Windows.
+  const iconset = path.join(out, 'SpiderCraft.iconset');
+  fs.mkdirSync(iconset);
+  for (const n of [16, 32, 128, 256, 512]) {
+    for (const [scale, size] of [['', n], ['@2x', n * 2]]) {
+      run('sips', ['-z', String(size), String(size), 'apps/desktop/assets/icon.png',
+        '--out', path.join(iconset, `icon_${n}x${n}${scale}.png`)]);
+    }
+  }
+  run('iconutil', ['-c', 'icns', iconset, '-o', path.join(contents, 'Resources', 'SpiderCraft.icns')]);
+  fs.rmSync(iconset, { recursive: true });
+
+  const plist = {
+    CFBundleDevelopmentRegion: 'en',
+    CFBundleDisplayName: 'SpiderCraft',
+    CFBundleExecutable: 'spidercraft',
+    CFBundleIconFile: 'SpiderCraft',
+    CFBundleIdentifier: 'io.github.delit.spidercraft',
+    CFBundleInfoDictionaryVersion: '6.0',
+    CFBundleName: 'SpiderCraft',
+    CFBundlePackageType: 'APPL',
+    CFBundleShortVersionString: version,
+    CFBundleVersion: version,
+    LSApplicationCategoryType: 'public.app-category.developer-tools',
+    LSMinimumSystemVersion: '11.0',
+    NSHighResolutionCapable: true,
+    NSHumanReadableCopyright: 'MIT or Apache-2.0',
+  };
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const entries = Object.entries(plist).map(([k, v]) =>
+    `\t<key>${k}</key>\n\t${v === true ? '<true/>' : `<string>${esc(v)}</string>`}`);
+  fs.writeFileSync(path.join(contents, 'Info.plist'), [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+    '<plist version="1.0">', '<dict>', ...entries, '</dict>', '</plist>', '',
+  ].join('\n'));
+  run('plutil', ['-lint', path.join(contents, 'Info.plist')]);
+  fs.writeFileSync(path.join(contents, 'PkgInfo'), 'APPL????');
+
+  const { text, count } = notices();
+  fs.writeFileSync(path.join(contents, 'Resources', 'THIRD-PARTY-NOTICES.txt'), text);
+  console.log(`notices: ${count} packages`);
+  for (const f of ['README.md', 'LICENSE-MIT', 'LICENSE-APACHE']) {
+    fs.copyFileSync(f, path.join(contents, 'Resources', f));
+  }
+
+  // Not signed with a developer certificate yet (docs/RELEASING.md), but every program on Apple
+  // silicon must carry a signature, and the joined ones and the bundle need a fresh one.
+  run('codesign', ['--force', '--deep', '--sign', '-', '--timestamp=none', app]);
+  run('codesign', ['--verify', '--deep', '--strict', app]);
+
+  // The DMG: the app and a link to the Applications folder to drag it to.
+  fs.symlinkSync('/Applications', path.join(stage, 'Applications'));
+  const dmg = `${name}.dmg`;
+  run('hdiutil', ['create', '-volname', 'SpiderCraft', '-srcfolder', stage, '-fs', 'HFS+',
+    '-format', 'UDZO', '-ov', path.join(out, dmg)]);
+  run('hdiutil', ['verify', path.join(out, dmg)]);
+  checksums([dmg], 'SHA256SUMS-macos.txt');
+  process.exit(0);
 }
 
 // --- The portable folder and ZIP ----------------------------------------------------------
-const out = path.join('target', 'package');
 const name = `SpiderCraft-${version}-windows-x64${localTest ? '-LOCAL-TEST-do-not-share' : ''}`;
 const folder = path.join(out, name);
 fs.rmSync(out, { recursive: true, force: true });
@@ -158,10 +272,4 @@ if (wantMsi) {
 }
 
 // --- Checksums -----------------------------------------------------------------------------
-const sums = made.map((f) => {
-  const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(out, f))).digest('hex');
-  return `${hash}  ${f}`;
-});
-fs.writeFileSync(path.join(out, 'SHA256SUMS.txt'), sums.join('\n') + '\n');
-for (const s of sums) console.log(s);
-console.log(`in ${out}`);
+checksums(made);

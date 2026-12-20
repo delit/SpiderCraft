@@ -1,7 +1,7 @@
 # Releasing SpiderCraft
 
 Phase 4: an installer and a portable version for Windows, made on GitHub, with checksums.
-macOS is left out on the owner's decision; Android comes in phase 5.
+macOS gets a universal DMG for Apple silicon and Intel Macs (D-139); Android comes in phase 5.
 
 ## What a release contains
 
@@ -62,6 +62,43 @@ On a Windows computer, or a fresh Windows Sandbox, without SpiderCraft:
    and `spidercraft-cli` is no longer found in a new terminal.
 6. Unpack the ZIP into a folder of its own and open `spidercraft.exe`; delete the folder afterwards.
 
+## macOS
+
+The `macos` job of the release workflow runs on GitHub's Mac: it runs the tests, builds both
+programs for Apple silicon (`aarch64-apple-darwin`) and for Intel (`x86_64-apple-darwin`), and runs
+`node tools/package.mjs --macos`, which
+
+- joins each pair into one universal program with `lipo` and checks that both halves are there,
+- makes `SpiderCraft.app` with `Info.plist` (macOS 11 or later), the icon made from
+  `apps/desktop/assets/icon.png` with `sips` and `iconutil`, the README, the licences and the
+  third-party notices; `spidercraft-cli` lies beside the app in `Contents/MacOS`,
+- signs the app ad hoc (`codesign --sign -`), as every program on Apple silicon must carry a
+  signature, and checks the signature,
+- puts the app and a link to the Applications folder in `SpiderCraft-<version>-macos-universal.dmg`,
+  checks the DMG with `hdiutil verify` and writes `SHA256SUMS-macos.txt`.
+
+The job then starts the command-line version, also as Intel through Rosetta, and opens the window
+for 20 seconds. The DMG is added to the same draft release as the Windows files.
+
+Without a Developer ID signature and Apple's notarization, macOS refuses to open an app that was
+downloaded: open it the first time with right-click → **Open**, or on macOS 15 and later under
+**System Settings → Privacy & Security → Open Anyway**. Notarization needs the Apple Developer
+Program (USD 99 a year) and is done with `xcrun notarytool` from the workflow, with the keys in
+GitHub's encrypted secrets.
+
+On a Mac it can be tried locally with `--local-test` added, as on Windows. From Windows the code can
+be checked for both kinds of Mac (`cargo check --target aarch64-apple-darwin`, with `zig cc` as the
+C compiler for SQLite and the TLS library), but not linked: that needs Apple's SDK, which may only
+be used on a Mac.
+
+### Checking a Mac release
+
+1. `shasum -a 256 SpiderCraft-*.dmg` matches `SHA256SUMS-macos.txt`.
+2. Open the DMG and drag SpiderCraft to Applications. Open it (see above); the icon is the spider.
+3. Crawl a website; switch the language to Japanese and Korean and check that the letters show.
+4. Export a table: Numbers or Excel opens it. Reveal a stored crawl in Finder.
+5. Do it on an Apple silicon Mac and on an Intel Mac (or with Rosetta).
+
 ## Signing
 
 The files are not signed yet. Windows SmartScreen therefore warns that the publisher is unknown,
@@ -87,3 +124,4 @@ README says how to open an unsigned program.
 - The MSI builds on the owner's computer but has not been installed or uninstalled there yet
   (`docs/STATUS.md`). The release workflow has not run, as the project has no GitHub repository yet.
 - No signing (above).
+- The Mac DMG has not been built or tried on a Mac yet (D-139).

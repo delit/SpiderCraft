@@ -1,7 +1,7 @@
 # Release files for Windows: the installer (MSI), the portable ZIP and their SHA-256 checksums.
 # Runs when a version tag such as v0.1.0 is pushed, or by hand (then the files are only kept as a
 # build artifact). Not run yet: the project has no git remote. See docs/RELEASING.md.
-# macOS is left out on the owner's decision; Android comes in phase 5.
+# macOS: a universal DMG for Apple silicon and Intel Macs (D-139). Android comes in phase 5.
 name: Release
 
 on:
@@ -58,3 +58,61 @@ jobs:
             target/package/*.zip
             target/package/*.msi
             target/package/SHA256SUMS.txt
+
+  macos:
+    name: macOS universal DMG
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    env:
+      # The oldest macOS the app is built for; Info.plist says the same.
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The tag matches the version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "v$version" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} but Cargo.toml says $version"; exit 1; }
+      - name: Tests
+        # The window tests compare pictures drawn with Windows fonts, so only the app's own tests run.
+        run: |
+          cargo test --workspace --locked --exclude spidercraft-desktop
+          cargo test --locked -p spidercraft-desktop --lib
+      - name: Build for Apple silicon
+        run: cargo build --release --locked --target aarch64-apple-darwin -p spidercraft-desktop -p spidercraft-cli
+      - name: Build for Intel
+        run: cargo build --release --locked --target x86_64-apple-darwin -p spidercraft-desktop -p spidercraft-cli
+      - name: Package
+        run: node tools/package.mjs --macos
+      - name: The app starts
+        run: |
+          dir=$(echo target/package/SpiderCraft-*-macos-universal/SpiderCraft.app/Contents/MacOS)
+          "$dir/spidercraft-cli" --version
+          # The Intel half too, where Rosetta is there to run it.
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then arch -x86_64 "$dir/spidercraft-cli" --version; fi
+          # The window opens and stays open.
+          "$dir/spidercraft" & pid=$!
+          sleep 20
+          kill -0 "$pid"
+          kill "$pid"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spidercraft-macos
+          path: |
+            target/package/*.dmg
+            target/package/SHA256SUMS-macos.txt
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            target/package/*.dmg
+            target/package/SHA256SUMS-macos.txt

@@ -517,3 +517,9 @@ the phase that introduced it, then *accepted*. The owner approved Phase 0 by sta
   `crates/rules/texts/<code>.json` hold the translations, and tests require every text in every
   language with the same placeholders and HTML tags. Japanese and Korean use the fonts that come
   with Windows. *(owner asked)*
+- **D-139** — 2026-12-20 — macOS after all, on the owner's word: a universal DMG (Apple silicon and
+  Intel in one program, macOS 11 or later), made by the `macos` job of the release workflow on
+  GitHub's Mac with the tools that come with macOS. Signed ad hoc until a Developer ID and
+  notarization are chosen (USD 99 a year). Shortcuts are named with Cmd on a Mac; Japanese and Korean
+  letters come from the Mac's own fonts (Hiragino, Apple SD Gothic Neo), the interface keeps the
+  built-in font there. Replaces the part of D-130 that left macOS out. *(owner asked)*
