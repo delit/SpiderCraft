@@ -2,6 +2,33 @@
 
 All notable changes to SpiderCraft. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.3.0 — 2026-12-20
+
+AI readiness, nine languages and better image previews.
+
+- A new view, **AI readiness**, shows whether AI services such as ChatGPT, Claude and Perplexity
+  can read the website and cite it: which of twelve AI crawlers robots.txt lets in, whether they
+  look for answers, fetch for a user or collect text for training, and whether the website has an
+  llms.txt. A click on one of its checks lists the addresses.
+- Ten new checks: AI search crawlers and AI fetchers for users blocked by robots.txt, AI training
+  crawlers blocked, a server that turns AI crawlers away, pages that show nothing without
+  JavaScript, `noai` directives, a missing or malformed llms.txt, structured data that lacks the
+  fields its type needs (such as an article without an author or dates), and a website that
+  describes no organization or person behind it (`docs/DECISIONS.md` D-137).
+- Optionally, the start page can be asked for once as a web browser and once as each AI crawler,
+  to see whether a firewall turns them away. It is off unless turned on under **Settings →
+  robots.txt and nofollow**, since the requests carry the crawlers' names, and it runs beside the
+  crawl so that a slow website doesn't hold it up.
+- With robots.txt set to **Ignore**, robots.txt is not read for the AI checks either.
+- The app and the explanations of all checks are in nine languages: English (US), German, Spanish,
+  French, Brazilian Portuguese, Swedish, Turkish, Japanese and Korean, picked under **Settings** with
+  a flag each, or the computer's language. Numbers are written as in each language, and CSV files
+  use semicolons where numbers have a decimal comma. The texts are kept in JSON files that are easy
+  to edit (`docs/TRANSLATIONS.md`, D-138).
+- Hover an image's address in any list to see the image. GIF and WebP are shown too. Right-click
+  it to see its type, size and file size, or to download it.
+- The summary card of high-priority findings is now called **Serious problems**.
+
 ## 0.2.0 — 2026-12-20
 
 A new summary, a health score and SVG previews.

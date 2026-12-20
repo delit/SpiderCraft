@@ -87,8 +87,11 @@ impl FileType {
 impl Delimiter {
     pub fn byte(self, lang: Lang) -> u8 {
         match (self, lang) {
-            (Delimiter::Comma, _) | (Delimiter::ByLanguage, Lang::En) => b',',
-            (Delimiter::Semicolon, _) | (Delimiter::ByLanguage, Lang::Sv) => b';',
+            (Delimiter::Comma, _) => b',',
+            (Delimiter::Semicolon, _) => b';',
+            // Where the decimal sign is a comma, spreadsheets expect semicolons.
+            (Delimiter::ByLanguage, lang) if lang.decimal_comma() => b';',
+            (Delimiter::ByLanguage, _) => b',',
             (Delimiter::Tab, _) => b'\t',
         }
     }

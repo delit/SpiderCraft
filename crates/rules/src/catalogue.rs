@@ -1,5 +1,5 @@
 //! The list of checks: stable id, default type and priority. Names and explanations live in
-//! `texts/en.json` and `texts/sv.json`, so they can be edited and translated without code.
+//! `texts/<language>.json`, so they can be edited and translated without code.
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -174,9 +174,19 @@ pub const CHECKS: &[CheckDef] = &[
     def("structured.missing", O, L),
     def("structured.invalid_json", I, M),
     def("structured.no_type", W, L),
+    def("structured.incomplete", O, M),
+    def("structured.no_organization", O, M),
     def("sitemap.none", O, L),
     def("sitemap.unlinked", W, M),
     def("sitemap.non_indexable", I, M),
+    def("ai.search_bot_blocked", I, H),
+    def("ai.user_bot_blocked", W, L),
+    def("ai.firewall_blocked", W, H),
+    def("ai.js_only_content", W, H),
+    def("ai.noai_directive", W, M),
+    def("ai.training_bot_blocked", W, L),
+    def("ai.llms_txt_missing", O, L),
+    def("ai.llms_txt_invalid", W, L),
     def("a11y.image_alt", I, M),
     def("a11y.area_alt", I, M),
     def("a11y.input_image_alt", I, M),
@@ -381,10 +391,71 @@ pub fn find(id: &str) -> Option<&'static CheckDef> {
     CHECKS.iter().find(|c| c.id == id)
 }
 
+/// A language of the texts. English is the original; the others are translations in
+/// `texts/<code>.json`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lang {
     En,
+    De,
+    Es,
+    Fr,
+    Ja,
+    Ko,
+    Pt,
     Sv,
+    Tr,
+}
+
+impl Lang {
+    pub const ALL: [Lang; 9] = [
+        Lang::En,
+        Lang::De,
+        Lang::Es,
+        Lang::Fr,
+        Lang::Ja,
+        Lang::Ko,
+        Lang::Pt,
+        Lang::Sv,
+        Lang::Tr,
+    ];
+
+    /// The language code, also the name of its text files.
+    pub fn code(self) -> &'static str {
+        match self {
+            Lang::En => "en",
+            Lang::De => "de",
+            Lang::Es => "es",
+            Lang::Fr => "fr",
+            Lang::Ja => "ja",
+            Lang::Ko => "ko",
+            Lang::Pt => "pt",
+            Lang::Sv => "sv",
+            Lang::Tr => "tr",
+        }
+    }
+
+    /// The language whose code starts `locale`, such as `sv-SE` or `pt_BR`.
+    pub fn from_locale(locale: &str) -> Option<Lang> {
+        let code = locale.get(..2)?.to_ascii_lowercase();
+        Lang::ALL.into_iter().find(|l| l.code() == code)
+    }
+
+    /// Whether numbers are written with a decimal comma, as in 1,5.
+    pub fn decimal_comma(self) -> bool {
+        matches!(
+            self,
+            Lang::De | Lang::Es | Lang::Fr | Lang::Pt | Lang::Sv | Lang::Tr
+        )
+    }
+
+    /// What separates thousands, as in 12 345.
+    pub fn thousands(self) -> char {
+        match self {
+            Lang::En | Lang::Ja | Lang::Ko => ',',
+            Lang::De | Lang::Es | Lang::Pt | Lang::Tr => '.',
+            Lang::Fr | Lang::Sv => '\u{a0}',
+        }
+    }
 }
 
 /// Name and plain-language explanation of a check.
@@ -403,16 +474,23 @@ pub struct CheckText {
 type Texts = HashMap<String, CheckText>;
 
 fn texts(lang: Lang) -> &'static Texts {
-    static EN: OnceLock<Texts> = OnceLock::new();
-    static SV: OnceLock<Texts> = OnceLock::new();
-    match lang {
-        Lang::En => EN.get_or_init(|| {
-            serde_json::from_str(include_str!("../texts/en.json")).expect("texts/en.json is valid")
-        }),
-        Lang::Sv => SV.get_or_init(|| {
-            serde_json::from_str(include_str!("../texts/sv.json")).expect("texts/sv.json is valid")
-        }),
-    }
+    static TEXTS: [OnceLock<Texts>; 9] = [const { OnceLock::new() }; 9];
+    let source = match lang {
+        Lang::En => include_str!("../texts/en.json"),
+        Lang::De => include_str!("../texts/de.json"),
+        Lang::Es => include_str!("../texts/es.json"),
+        Lang::Fr => include_str!("../texts/fr.json"),
+        Lang::Ja => include_str!("../texts/ja.json"),
+        Lang::Ko => include_str!("../texts/ko.json"),
+        Lang::Pt => include_str!("../texts/pt.json"),
+        Lang::Sv => include_str!("../texts/sv.json"),
+        Lang::Tr => include_str!("../texts/tr.json"),
+    };
+    let i = Lang::ALL.iter().position(|l| *l == lang).unwrap_or(0);
+    TEXTS[i].get_or_init(|| {
+        serde_json::from_str(source)
+            .unwrap_or_else(|e| panic!("texts/{}.json is not valid: {e}", lang.code()))
+    })
 }
 
 pub fn text(id: &str, lang: Lang) -> Option<&'static CheckText> {
@@ -423,6 +501,27 @@ pub fn text(id: &str, lang: Lang) -> Option<&'static CheckText> {
 mod tests {
     use super::*;
     use std::collections::HashSet;
+
+    /// The HTML tags a text mentions, such as `<head>`, in order.
+    fn regex_lite_tags(text: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut rest = text;
+        while let Some(i) = rest.find('<') {
+            rest = &rest[i + 1..];
+            let name: String = rest
+                .chars()
+                .take_while(|c| *c == '/' || c.is_ascii_alphanumeric())
+                .collect();
+            if name
+                .trim_start_matches('/')
+                .starts_with(|c: char| c.is_ascii_alphabetic())
+            {
+                out.push(name);
+            }
+        }
+        out.sort();
+        out
+    }
 
     #[test]
     fn every_accessibility_check_has_a_level() {
@@ -437,10 +536,10 @@ mod tests {
     }
 
     #[test]
-    fn ids_are_unique_and_every_check_is_explained_in_both_languages() {
+    fn ids_are_unique_and_every_check_is_explained_in_every_language() {
         let ids: HashSet<_> = CHECKS.iter().map(|c| c.id).collect();
         assert_eq!(ids.len(), CHECKS.len());
-        for lang in [Lang::En, Lang::Sv] {
+        for lang in Lang::ALL {
             for id in &ids {
                 let t = text(id, lang).unwrap_or_else(|| panic!("{id} has no {lang:?} text"));
                 for part in [&t.name, &t.what, &t.why, &t.fix] {
@@ -451,9 +550,21 @@ mod tests {
                 assert!(ids.contains(id.as_str()), "{lang:?} text for unknown {id}");
             }
         }
+        let tags = regex_lite_tags;
         for id in ids {
-            let (en, sv) = (text(id, Lang::En).unwrap(), text(id, Lang::Sv).unwrap());
-            assert_ne!(en.what, sv.what, "{id} is not translated");
+            let en = text(id, Lang::En).unwrap();
+            for lang in Lang::ALL.into_iter().filter(|l| *l != Lang::En) {
+                let other = text(id, lang).unwrap();
+                assert_ne!(en.what, other.what, "{id} is not translated to {lang:?}");
+                for (a, b) in [
+                    (&en.name, &other.name),
+                    (&en.what, &other.what),
+                    (&en.why, &other.why),
+                    (&en.fix, &other.fix),
+                ] {
+                    assert_eq!(tags(a), tags(b), "{id} {lang:?} has other HTML tags");
+                }
+            }
         }
     }
 }

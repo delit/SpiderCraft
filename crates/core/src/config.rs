@@ -177,6 +177,11 @@ pub struct RobotsConfig {
     pub mode: RobotsMode,
     /// Product token used to pick the robots.txt group (case-insensitive).
     pub user_agent_token: String,
+    /// At the start of a crawl, also ask for the start page as each AI crawler and as a web
+    /// browser, to see whether the server turns AI crawlers away. One request each. Off unless
+    /// chosen: the requests carry the crawlers' names, and a firewall that checks where crawlers
+    /// come from may take them for fake crawlers.
+    pub try_ai_crawlers: bool,
 }
 
 impl Default for RobotsConfig {
@@ -184,6 +189,7 @@ impl Default for RobotsConfig {
         RobotsConfig {
             mode: RobotsMode::Respect,
             user_agent_token: "SpiderCraft".into(),
+            try_ai_crawlers: false,
         }
     }
 }

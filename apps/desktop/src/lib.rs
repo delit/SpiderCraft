@@ -1,5 +1,6 @@
 //! The SpiderCraft desktop app. The window is a library so that tests can click through it.
 
+mod ai_view;
 pub mod app;
 mod appearance;
 pub mod assistant;

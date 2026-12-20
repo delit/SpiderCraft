@@ -39,6 +39,49 @@ pub struct StructuredFact {
     pub types: Vec<String>,
     /// What is wrong with it, if anything.
     pub problem: Option<String>,
+    /// Each type that lacks fields that AI services and search engines rely on, with them,
+    /// such as `Article: author, dateModified`. Only read in JSON-LD.
+    #[serde(default)]
+    pub missing: Vec<String>,
+    /// It describes who stands behind the website (an organization or a person), also inside
+    /// another item, such as the publisher of an article.
+    #[serde(default)]
+    pub entity: bool,
+}
+
+/// Types that say who stands behind a website.
+pub fn is_entity_type(t: &str) -> bool {
+    matches!(
+        t,
+        "Organization"
+            | "Corporation"
+            | "NGO"
+            | "EducationalOrganization"
+            | "NewsMediaOrganization"
+            | "OnlineStore"
+            | "LocalBusiness"
+            | "Restaurant"
+            | "Store"
+            | "Hotel"
+            | "ProfessionalService"
+            | "MedicalBusiness"
+            | "Person"
+    )
+}
+
+/// Some item in the value, at any depth, is an organization or a person.
+fn names_entity(v: &Value, depth: usize) -> bool {
+    if depth > 8 {
+        return false;
+    }
+    match v {
+        Value::Object(o) => {
+            types_of(v).iter().any(|t| is_entity_type(t))
+                || o.values().any(|x| names_entity(x, depth + 1))
+        }
+        Value::Array(a) => a.iter().any(|x| names_entity(x, depth + 1)),
+        _ => false,
+    }
 }
 
 struct Sels {
@@ -156,9 +199,93 @@ fn json_ld(text: &str) -> StructuredFact {
         if types.is_empty() && fact.problem.is_none() {
             fact.problem = Some("an item has no @type".into());
         }
+        if let Some(gap) = missing_fields(item, &types) {
+            fact.missing.push(gap);
+        }
         fact.types.extend(types);
     }
+    fact.missing.truncate(MAX_KEPT);
+    fact.entity = names_entity(&value, 0);
     fact
+}
+
+/// The fields each common type needs to say what it is about, who stands behind it and when.
+/// `a|b` means either. Mostly those Google asks for, plus authorship and dates.
+const NEEDED: &[(&[&str], &[&str])] = &[
+    (
+        &[
+            "Article",
+            "NewsArticle",
+            "BlogPosting",
+            "TechArticle",
+            "Report",
+            "ScholarlyArticle",
+        ],
+        &["headline", "author", "datePublished", "dateModified"],
+    ),
+    (
+        &[
+            "Organization",
+            "Corporation",
+            "NGO",
+            "EducationalOrganization",
+            "NewsMediaOrganization",
+            "OnlineStore",
+        ],
+        &["name", "url", "logo"],
+    ),
+    (
+        &[
+            "LocalBusiness",
+            "Restaurant",
+            "Store",
+            "Hotel",
+            "Dentist",
+            "MedicalBusiness",
+            "ProfessionalService",
+        ],
+        &["name", "address"],
+    ),
+    (&["Person"], &["name"]),
+    (&["WebSite"], &["name", "url"]),
+    (&["Product"], &["name", "offers|review|aggregateRating"]),
+    (&["FAQPage"], &["mainEntity"]),
+    (&["HowTo"], &["name", "step"]),
+    (&["Recipe"], &["name", "image"]),
+    (&["Event"], &["name", "startDate", "location"]),
+    (&["BreadcrumbList"], &["itemListElement"]),
+    (&["VideoObject"], &["name", "thumbnailUrl", "uploadDate"]),
+    (
+        &["JobPosting"],
+        &["title", "datePosted", "description", "hiringOrganization"],
+    ),
+    (&["Review"], &["itemReviewed", "author"]),
+];
+
+/// The needed fields an item lacks, as `Type: a, b`; `None` when it has them or its type
+/// isn't one of those known.
+fn missing_fields(item: &Value, types: &[String]) -> Option<String> {
+    let has = |key: &str| {
+        item.get(key).is_some_and(|v| match v {
+            Value::Null => false,
+            Value::String(s) => !s.trim().is_empty(),
+            Value::Array(a) => !a.is_empty(),
+            Value::Object(o) => !o.is_empty(),
+            _ => true,
+        })
+    };
+    let (name, needed) = types.iter().find_map(|t| {
+        NEEDED
+            .iter()
+            .find(|(names, _)| names.contains(&t.as_str()))
+            .map(|(_, needed)| (t, *needed))
+    })?;
+    let lacking: Vec<String> = needed
+        .iter()
+        .filter(|n| !n.split('|').any(&has))
+        .map(|n| n.replace('|', " or "))
+        .collect();
+    (!lacking.is_empty()).then(|| format!("{name}: {}", lacking.join(", ")))
 }
 
 pub(crate) fn structured(doc: &Html) -> Vec<StructuredFact> {
@@ -180,12 +307,16 @@ pub(crate) fn structured(doc: &Html) -> Vec<StructuredFact> {
             .attr("itemtype")
             .map(|t| t.split_ascii_whitespace().map(short_type).collect())
             .unwrap_or_default();
+        let entity = types.iter().any(|t| is_entity_type(t))
+            || nested_entity(item, &s.microdata, "itemtype");
         out.push(StructuredFact {
             format: "microdata".into(),
             problem: types
                 .is_empty()
                 .then(|| "an itemscope without an itemtype".into()),
             types,
+            missing: Vec::new(),
+            entity,
         });
     }
     for item in doc.select(&s.rdfa) {
@@ -203,14 +334,26 @@ pub(crate) fn structured(doc: &Html) -> Vec<StructuredFact> {
             .split_ascii_whitespace()
             .map(short_type)
             .collect();
+        let entity =
+            types.iter().any(|t| is_entity_type(t)) || nested_entity(item, &s.rdfa, "typeof");
         out.push(StructuredFact {
             format: "rdfa".into(),
             problem: types.is_empty().then(|| "an empty typeof".into()),
             types,
+            missing: Vec::new(),
+            entity,
         });
     }
     out.truncate(MAX_KEPT);
     out
+}
+
+/// An item inside this one, found by `sel`, has an organization or a person as its type.
+fn nested_entity(item: ElementRef, sel: &Selector, attr: &str) -> bool {
+    item.select(sel)
+        .filter_map(|e| e.value().attr(attr))
+        .flat_map(str::split_ascii_whitespace)
+        .any(|t| is_entity_type(&short_type(t)))
 }
 
 /// `https://schema.org/Article` becomes `Article`.
@@ -298,5 +441,19 @@ mod tests {
             f.structured[2].problem.as_deref(),
             Some("an item has no @type")
         );
+    }
+
+    #[test]
+    fn an_organization_inside_another_item_is_noticed() {
+        let entity = |html: &str| facts(html).structured.iter().any(|d| d.entity);
+        assert!(entity(
+            r#"<script type="application/ld+json">{"@type":"Article","headline":"x","publisher":{"@type":"Organization","name":"Org"}}</script>"#
+        ));
+        assert!(entity(
+            r#"<div itemscope itemtype="https://schema.org/Article"><div itemprop="author" itemscope itemtype="https://schema.org/Person"></div></div>"#
+        ));
+        assert!(!entity(
+            r#"<script type="application/ld+json">{"@type":"WebPage","name":"x"}</script>"#
+        ));
     }
 }

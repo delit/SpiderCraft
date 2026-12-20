@@ -1,9 +1,10 @@
-//! A small preview of an image while the pointer is over its address in the lower pane.
+//! A small preview of an image while the pointer is over its address, in the list of
+//! addresses or in the lower pane, and saving a picture where the user asks.
 //!
-//! The image is fetched only then, kept in memory only while the pointer stays, and never
-//! written to disk or to the crawl. Only PNG, JPEG and SVG are decoded, with limits on size,
-//! since the bytes come from the website and are untrusted; an SVG may not read anything outside
-//! itself.
+//! For a preview the image is fetched only then, kept in memory only while the pointer stays,
+//! and never written to disk or to the crawl. Only PNG, JPEG, GIF, WebP and SVG are decoded, with
+//! limits on size, since the bytes come from the website and are untrusted; an animated picture
+//! shows its first frame, and an SVG may not read anything outside itself.
 
 use crate::app::{App, Event};
 use crate::i18n::{fill, tr};
@@ -55,6 +56,10 @@ pub enum Shown {
 pub struct Hover {
     /// The address under the pointer, while its preview is shown.
     pub url: Option<String>,
+    /// The image address under the pointer this frame, wherever it is drawn. Collected while
+    /// the window is drawn and handed to [`want`] once, so that one place doesn't forget what
+    /// another shows.
+    pub wanted: Option<String>,
     pub shown: Option<Shown>,
     ask: u64,
 }
@@ -74,6 +79,11 @@ impl Hover {
             Some(Shown::Ready { width, height, .. }) => Some((*width, *height)),
             _ => None,
         }
+    }
+
+    /// The size in pixels of this address's picture, if it has been fetched for a preview.
+    pub fn size_of(&self, url: &str) -> Option<(u32, u32)> {
+        self.ready().filter(|_| self.url.as_deref() == Some(url))
     }
 }
 
@@ -154,6 +164,96 @@ fn checks(ui: &Ui, rect: egui::Rect) {
     }
 }
 
+/// Whether an address is a picture, going by its kind or by the end of its name.
+pub fn is_picture(url: &str, content_type: Option<&str>) -> bool {
+    if let Some(kind) = content_type {
+        return kind.trim().to_ascii_lowercase().starts_with("image/");
+    }
+    let path = url
+        .split(['?', '#'])
+        .next()
+        .unwrap_or(url)
+        .to_ascii_lowercase();
+    [
+        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif", ".ico", ".bmp",
+    ]
+    .iter()
+    .any(|end| path.ends_with(end))
+}
+
+/// The crawl's own settings, so that pictures are asked for as the crawl asked for pages.
+fn config_of(app: &App) -> CrawlConfig {
+    app.open
+        .as_ref()
+        .and_then(|o| CrawlConfig::from_json(&o.snapshot.info.config_json).ok())
+        .unwrap_or_default()
+}
+
+/// A file name for saving a picture: the last part of its address, made safe.
+fn file_name(url: &str) -> String {
+    let last = Url::parse(url)
+        .ok()
+        .and_then(|u| {
+            u.path_segments()
+                .and_then(|mut s| s.next_back().map(str::to_string))
+        })
+        .unwrap_or_default();
+    let last = percent_decode(&last);
+    let safe: String = last
+        .chars()
+        .map(|c| match c {
+            '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*' => '_',
+            c if c.is_control() => '_',
+            c => c,
+        })
+        .collect();
+    let safe = safe.trim().trim_matches('.').to_string();
+    if safe.is_empty() {
+        "picture".into()
+    } else {
+        safe
+    }
+}
+
+fn percent_decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        let hex = |b: u8| (b as char).to_digit(16);
+        if bytes[i] == b'%'
+            && let (Some(Some(a)), Some(Some(b))) = (
+                bytes.get(i + 1).map(|b| hex(*b)),
+                bytes.get(i + 2).map(|b| hex(*b)),
+            )
+        {
+            out.push((a * 16 + b) as u8);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Ask where to save a picture, then fetch it and write it there as it came.
+pub fn download(app: &mut App, url: String) {
+    let config = config_of(app);
+    let dialog = rfd::AsyncFileDialog::new()
+        .set_file_name(file_name(&url))
+        .save_file();
+    app.jobs.with_file(dialog, move |path| {
+        let fetched = tokio::runtime::Handle::current().block_on(fetch_picture(&config, &url));
+        let result = fetched.and_then(|bytes| {
+            std::fs::write(&path, bytes)
+                .map(|()| path)
+                .map_err(|e| e.to_string())
+        });
+        Event::PictureSaved(result)
+    });
+}
+
 /// Start fetching the image under the pointer, or forget the one that no longer is.
 pub fn want(app: &mut App, hovered: Option<String>) {
     let Some(url) = hovered else {
@@ -172,11 +272,7 @@ pub fn want(app: &mut App, hovered: Option<String>) {
     hover.url = Some(url.clone());
     hover.shown = Some(Shown::Loading);
     let ask = hover.ask;
-    let config = app
-        .open
-        .as_ref()
-        .and_then(|o| CrawlConfig::from_json(&o.snapshot.info.config_json).ok())
-        .unwrap_or_default();
+    let config = config_of(app);
     app.jobs.fetch(async move {
         let result = load(&config, &url).await;
         Event::Picture(Loaded { ask, result })
@@ -191,19 +287,28 @@ fn extras_for<'a>(e: &RequestExtras<'a>) -> RequestExtras<'a> {
 }
 
 async fn load(config: &CrawlConfig, url: &str) -> Result<Decoded, String> {
+    let bytes = fetch_picture(config, url).await?;
+    tokio::task::spawn_blocking(move || decode(&bytes))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// The bytes of a picture, following redirects.
+async fn fetch_picture(config: &CrawlConfig, url: &str) -> Result<Vec<u8>, String> {
     let address = Url::parse(url).map_err(|e| e.to_string())?;
     if !matches!(address.scheme(), "http" | "https") {
         return Err(tr("No preview for this kind of address.").into());
     }
     let mut config = config.clone();
-    // Ask for kinds that can be shown; servers that pick a format then send PNG, JPEG or SVG.
+    // Ask for kinds that can be shown; servers that pick a format then send one of them.
     config
         .request
         .headers
         .retain(|k, _| !k.eq_ignore_ascii_case("accept"));
     config.request.headers.insert(
         "accept".into(),
-        "image/jpeg,image/png;q=0.9,image/svg+xml;q=0.8,image/*;q=0.5".into(),
+        "image/webp,image/jpeg,image/png;q=0.9,image/gif;q=0.9,image/svg+xml;q=0.8,image/*;q=0.5"
+            .into(),
     );
     let client = fetch::build_client(&config).map_err(|e| format!("{e:#}"))?;
     let extras = RequestExtras {
@@ -240,21 +345,23 @@ async fn load(config: &CrawlConfig, url: &str) -> Result<Decoded, String> {
         ));
     }
     if got.truncated {
-        return Err(tr("The picture is too large for a preview.").into());
+        return Err(fill(
+            tr("The picture is larger than {size}."),
+            &[("size", &crate::i18n::size(MAX_BYTES))],
+        ));
     }
-    tokio::task::spawn_blocking(move || decode(&got.body))
-        .await
-        .map_err(|e| e.to_string())?
+    Ok(got.body)
 }
 
-/// Decode PNG, JPEG or SVG bytes into a small image.
+/// Decode PNG, JPEG, GIF, WebP or SVG bytes into a small image.
 pub fn decode(bytes: &[u8]) -> Result<Decoded, String> {
     if is_svg(bytes) {
         return decode_svg(bytes);
     }
     let no_preview = || tr("No preview for this kind of picture.").to_string();
     let format = image::guess_format(bytes).map_err(|_| no_preview())?;
-    if !matches!(format, image::ImageFormat::Png | image::ImageFormat::Jpeg) {
+    use image::ImageFormat::{Gif, Jpeg, Png, WebP};
+    if !matches!(format, Png | Jpeg | Gif | WebP) {
         return Err(no_preview());
     }
     let mut reader = image::ImageReader::with_format(std::io::Cursor::new(bytes), format);
@@ -358,10 +465,10 @@ pub fn take(app: &mut App, loaded: Loaded) {
 
 #[cfg(test)]
 mod tests {
-    use super::decode;
+    use super::{decode, file_name, is_picture};
 
     #[test]
-    fn only_png_jpeg_and_svg_are_read() {
+    fn png_jpeg_gif_webp_and_svg_are_read() {
         let mut png = Vec::new();
         image::RgbaImage::new(600, 300)
             .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
@@ -376,7 +483,17 @@ mod tests {
         let d = decode(&big).unwrap();
         assert_eq!((d.width, d.height), (3000, 1500));
         assert_eq!(d.image.resolution(), [840, 420], "made small");
+        for format in [image::ImageFormat::Gif, image::ImageFormat::WebP] {
+            let mut bytes = Vec::new();
+            image::RgbaImage::from_pixel(30, 20, image::Rgba([0, 200, 0, 255]))
+                .write_to(&mut std::io::Cursor::new(&mut bytes), format)
+                .unwrap();
+            let d = decode(&bytes).unwrap_or_else(|e| panic!("{format:?}: {e}"));
+            assert_eq!((d.width, d.height), (30, 20), "{format:?}");
+            assert_eq!(d.image.pixels()[0].g(), 200, "{format:?}");
+        }
         assert!(decode(b"GIF89a....").is_err());
+        assert!(decode(b"BM......").is_err(), "other kinds are not read");
         assert!(decode(b"\x89PNG\r\n\x1a\nbroken").is_err());
     }
 
@@ -411,5 +528,15 @@ mod tests {
         let _ = std::fs::remove_file(path);
         assert!(decode(b"<svg").is_err());
         assert!(decode(b"<html><body>no</body></html>").is_err());
+    }
+
+    #[test]
+    fn pictures_are_known_and_named_safely() {
+        assert!(is_picture("https://a.se/x.webp?v=2", None));
+        assert!(is_picture("https://a.se/x", Some("image/gif")));
+        assert!(!is_picture("https://a.se/x.png", Some("text/html")));
+        assert_eq!(file_name("https://a.se/bilder/h%C3%A4st.webp"), "häst.webp");
+        assert_eq!(file_name("https://a.se/a%2F..%5Cb.png"), "a_.._b.png");
+        assert_eq!(file_name("https://a.se/"), "picture");
     }
 }

@@ -1,5 +1,5 @@
-//! Interface texts. The English text in the code is the key; `texts/sv.json` holds the
-//! translations. A test checks that every text used in the code has one.
+//! Interface texts. The English text in the code is the key; `texts/<language>.json` holds
+//! the translations. A test checks that every text used in the code has one in every language.
 
 use serde::{Deserialize, Serialize};
 use spidercraft_core::rules;
@@ -10,23 +10,69 @@ use std::sync::OnceLock;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum Language {
-    /// Swedish on a Swedish computer, otherwise English.
+    /// The computer's language when there are texts for it, otherwise English.
     #[default]
     System,
+    German,
     English,
+    Spanish,
+    French,
+    Portuguese,
     Swedish,
+    Turkish,
+    Japanese,
+    Korean,
 }
 
 impl Language {
     pub fn resolve(self) -> rules::Lang {
         static SYSTEM: OnceLock<rules::Lang> = OnceLock::new();
         match self {
+            Language::German => rules::Lang::De,
             Language::English => rules::Lang::En,
+            Language::Spanish => rules::Lang::Es,
+            Language::French => rules::Lang::Fr,
+            Language::Portuguese => rules::Lang::Pt,
             Language::Swedish => rules::Lang::Sv,
-            Language::System => *SYSTEM.get_or_init(|| match sys_locale::get_locale() {
-                Some(l) if l.to_ascii_lowercase().starts_with("sv") => rules::Lang::Sv,
-                _ => rules::Lang::En,
+            Language::Turkish => rules::Lang::Tr,
+            Language::Japanese => rules::Lang::Ja,
+            Language::Korean => rules::Lang::Ko,
+            Language::System => *SYSTEM.get_or_init(|| {
+                sys_locale::get_locale()
+                    .and_then(|l| rules::Lang::from_locale(&l))
+                    .unwrap_or(rules::Lang::En)
             }),
+        }
+    }
+
+    /// The choices in the order they are shown: the computer's language first, then by the
+    /// language's own name in alphabetical order.
+    pub const SHOWN: [Language; 10] = [
+        Language::System,
+        Language::German,
+        Language::English,
+        Language::Spanish,
+        Language::French,
+        Language::Portuguese,
+        Language::Swedish,
+        Language::Turkish,
+        Language::Japanese,
+        Language::Korean,
+    ];
+
+    /// The language's name in itself; never translated.
+    pub fn native_name(self) -> &'static str {
+        match self {
+            Language::System => "",
+            Language::German => "Deutsch",
+            Language::English => "English",
+            Language::Spanish => "Español",
+            Language::French => "Français",
+            Language::Portuguese => "Português (Brasil)",
+            Language::Swedish => "Svenska",
+            Language::Turkish => "Türkçe",
+            Language::Japanese => "日本語",
+            Language::Korean => "한국어",
         }
     }
 }
@@ -44,19 +90,37 @@ pub fn current() -> rules::Lang {
     CURRENT.get()
 }
 
-fn swedish() -> &'static HashMap<String, String> {
-    static SV: OnceLock<HashMap<String, String>> = OnceLock::new();
-    SV.get_or_init(|| {
-        serde_json::from_str(include_str!("../texts/sv.json")).expect("texts/sv.json is valid")
+type Texts = HashMap<String, String>;
+
+/// The translations of a language; empty for English, the language of the code.
+fn translations(lang: rules::Lang) -> &'static Texts {
+    static TEXTS: [OnceLock<Texts>; 9] = [const { OnceLock::new() }; 9];
+    let source = match lang {
+        rules::Lang::En => return TEXTS[0].get_or_init(Texts::new),
+        rules::Lang::De => include_str!("../texts/de.json"),
+        rules::Lang::Es => include_str!("../texts/es.json"),
+        rules::Lang::Fr => include_str!("../texts/fr.json"),
+        rules::Lang::Ja => include_str!("../texts/ja.json"),
+        rules::Lang::Ko => include_str!("../texts/ko.json"),
+        rules::Lang::Pt => include_str!("../texts/pt.json"),
+        rules::Lang::Sv => include_str!("../texts/sv.json"),
+        rules::Lang::Tr => include_str!("../texts/tr.json"),
+    };
+    let i = rules::Lang::ALL
+        .iter()
+        .position(|l| *l == lang)
+        .unwrap_or(0);
+    TEXTS[i].get_or_init(|| {
+        serde_json::from_str(source)
+            .unwrap_or_else(|e| panic!("texts/{}.json is not valid: {e}", lang.code()))
     })
 }
 
 /// The text in the current language.
 pub fn tr(text: &'static str) -> &'static str {
-    match current() {
-        rules::Lang::En => text,
-        rules::Lang::Sv => swedish().get(text).map_or(text, String::as_str),
-    }
+    translations(current())
+        .get(text)
+        .map_or(text, String::as_str)
 }
 
 /// Put values into a text: `fill(tr("{n} pages"), &[("n", "5")])`.
@@ -71,10 +135,7 @@ pub fn fill(text: &str, values: &[(&str, &str)]) -> String {
 /// A whole number with thousands separated the way the current language does it.
 pub fn number(n: u64) -> String {
     let digits = n.to_string();
-    let separator = match current() {
-        rules::Lang::En => ',',
-        rules::Lang::Sv => '\u{a0}',
-    };
+    let separator = current().thousands();
     let mut out = String::new();
     for (i, c) in digits.chars().enumerate() {
         if i > 0 && (digits.len() - i).is_multiple_of(3) {
@@ -88,9 +149,10 @@ pub fn number(n: u64) -> String {
 /// A number with `places` decimals.
 pub fn decimal(v: f64, places: usize) -> String {
     let s = format!("{v:.places$}");
-    match current() {
-        rules::Lang::En => s,
-        rules::Lang::Sv => s.replace('.', ","),
+    if current().decimal_comma() {
+        s.replace('.', ",")
+    } else {
+        s
     }
 }
 
@@ -192,17 +254,27 @@ mod tests {
     #[test]
     fn every_text_is_translated_and_none_is_left_over() {
         let used = used();
-        let have: BTreeSet<String> = swedish().keys().cloned().collect();
-        let missing: Vec<_> = used.difference(&have).collect();
-        let unused: Vec<_> = have.difference(&used).collect();
-        assert!(missing.is_empty(), "no translation: {missing:#?}");
-        assert!(unused.is_empty(), "not used in the code: {unused:#?}");
         let names = regex::Regex::new(r"\{\w+\}").unwrap();
-        for (en, sv) in swedish() {
-            let of =
-                |t| -> BTreeSet<_> { names.find_iter(t).map(|m| m.as_str().to_string()).collect() };
-            assert_eq!(of(en), of(sv), "different values in: {en}");
-            assert!(!sv.trim().is_empty(), "empty: {en}");
+        let of = |t: &str| -> BTreeSet<_> {
+            names.find_iter(t).map(|m| m.as_str().to_string()).collect()
+        };
+        for lang in rules::Lang::ALL
+            .into_iter()
+            .filter(|l| *l != rules::Lang::En)
+        {
+            let texts = translations(lang);
+            let have: BTreeSet<String> = texts.keys().cloned().collect();
+            let missing: Vec<_> = used.difference(&have).collect();
+            let unused: Vec<_> = have.difference(&used).collect();
+            assert!(missing.is_empty(), "{lang:?}: no translation: {missing:#?}");
+            assert!(
+                unused.is_empty(),
+                "{lang:?}: not used in the code: {unused:#?}"
+            );
+            for (en, other) in texts {
+                assert_eq!(of(en), of(other), "{lang:?}: different values in: {en}");
+                assert!(!other.trim().is_empty(), "{lang:?}: empty: {en}");
+            }
         }
     }
 
@@ -223,6 +295,13 @@ mod tests {
             ("12\u{a0}345", "2,5 MB")
         );
         assert_eq!(duration(3_725.4), "1:02:05");
+        set_current(rules::Lang::De);
+        assert_eq!(
+            (number(12_345).as_str(), size(2_500_000).as_str()),
+            ("12.345", "2,5 MB")
+        );
+        set_current(rules::Lang::Ja);
+        assert_eq!(number(12_345), "12,345");
         set_current(rules::Lang::En);
     }
 }

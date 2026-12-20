@@ -7,6 +7,7 @@
 mod access;
 mod facts;
 mod pixel;
+pub mod robots;
 mod search;
 mod social;
 mod structure;
@@ -20,7 +21,7 @@ pub use pixel::{DESCRIPTION_FONT_PX, TITLE_FONT_PX, text_width_px};
 pub use search::{
     MAX_KEPT, MAX_SEARCHES, Match, SearchHits, SearchPlace, SearchRule, Searches, search_html,
 };
-pub use social::{HreflangFact, ShareTag, StructuredFact};
+pub use social::{HreflangFact, ShareTag, StructuredFact, is_entity_type};
 pub use structure::{StructureFacts, scan_structure};
 
 use encoding_rs::Encoding;

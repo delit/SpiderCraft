@@ -34,7 +34,7 @@ impl Picture {
     pub fn help(self) -> &'static str {
         match self {
             Picture::Folders => tr(
-                "The website's folders as a tree. The size of a dot tells how many addresses it holds, its colour how the worst of them answered.",
+                "The website's folders as a tree. The size of a dot tells how many addresses it holds, its color how the worst of them answered.",
             ),
             Picture::Links => tr(
                 "Every page as a dot and every link as a line. Pages that are linked to often are larger; the start address has a ring.",

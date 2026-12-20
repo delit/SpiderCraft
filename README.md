@@ -33,13 +33,17 @@
 SpiderCraft is a desktop app for anyone who looks after a website. Give it an address and it
 follows every link, the way a search engine does. It records what it finds on each page, such as
 titles, headings, links, images, response codes, redirects, canonicals, robots directives, security
-headers, structured data and more. Then it runs **181 checks** on the result.
+headers, structured data and more. Then it runs **191 checks** on the result, and shows how ready
+the website is for AI services such as ChatGPT, Claude and Perplexity.
 
 Each finding is ranked by priority and comes with three short answers: **what it is**, **why it
 matters** and **how to fix it**. The summary sums it all up in panels that fit any window size: a
 **site health score** from 0 to 100, what to fix first, the broken addresses with the most links,
 response codes, response times, titles and descriptions, and how each figure has changed since the
 last crawl. Everything runs on your own computer, and crawls are kept as files on your disk.
+
+The app and every explanation are available in nine languages: English, German, Spanish, French,
+Brazilian Portuguese, Swedish, Turkish, Japanese and Korean.
 
 ## Features
 
@@ -54,8 +58,8 @@ last crawl. Everything runs on your own computer, and crawls are kept as files o
     <td width="25%" valign="top">
       <img src="docs/images/icons/findings.svg" width="48" height="48" alt=""><br>
       <strong>Find what is broken</strong><br>
-      Broken links, redirect chains, duplicates, missing tags, security headers and accessibility,
-      ranked by priority.
+      Broken links, redirect chains, duplicates, missing tags, security headers, accessibility and
+      AI readiness, ranked by priority.
     </td>
     <td width="25%" valign="top">
       <img src="docs/images/icons/explain.svg" width="48" height="48" alt=""><br>
@@ -66,16 +70,16 @@ last crawl. Everything runs on your own computer, and crawls are kept as files o
     <td width="25%" valign="top">
       <img src="docs/images/icons/inspect.svg" width="48" height="48" alt=""><br>
       <strong>Inspect every address</strong><br>
-      Its inlinks, outlinks, images with previews (SVG too), response headers, search preview and
-      source.
+      Its inlinks, outlinks, images with previews (SVG, GIF and WebP too), response headers, search
+      preview and source.
     </td>
   </tr>
   <tr>
     <td width="25%" valign="top">
       <img src="docs/images/icons/map.svg" width="48" height="48" alt=""><br>
       <strong>See the whole site</strong><br>
-      A folder tree and an interactive link map. Sitemaps, hreflang, Open Graph and structured data
-      are checked too.
+      A folder tree and an interactive link map. Sitemaps, hreflang, Open Graph, structured data and
+      llms.txt are checked too.
     </td>
     <td width="25%" valign="top">
       <img src="docs/images/icons/compare.svg" width="48" height="48" alt=""><br>
@@ -115,6 +119,14 @@ last crawl. Everything runs on your own computer, and crawls are kept as files o
     <td align="center">The whole site as a link map</td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/images/ai-readiness.png" alt="AI readiness: which AI crawlers robots.txt lets in, how the server answered each, llms.txt and the checks for AI and GEO"></td>
+    <td width="50%"><img src="docs/images/languages.png" alt="The language setting: nine languages, each with its flag"></td>
+  </tr>
+  <tr>
+    <td align="center">Can ChatGPT, Claude and Perplexity read and cite the website?</td>
+    <td align="center">Nine languages, or the computer's own</td>
+  </tr>
+  <tr>
     <td colspan="2"><img src="docs/images/settings.png" alt="The settings: speed, limits, include and exclude rules, login and more"></td>
   </tr>
   <tr>
@@ -137,6 +149,13 @@ last crawl. Everything runs on your own computer, and crawls are kept as files o
 
 To look for words or phrases, write them under **Settings → Words and phrases** before you press
 Start. The view with the same name then shows which pages contain them, how often and where.
+
+To see whether AI services can read the website, open **AI readiness** on the left after a crawl.
+It shows which AI crawlers robots.txt lets in and lists the checks for AI and GEO. To also see
+whether a firewall turns AI crawlers away, turn on **Try the start page as each AI crawler** under
+**Settings → robots.txt and nofollow**. Only do that on your own websites.
+
+To change the language, open **Settings → Language and files**.
 
 To let an AI assistant crawl and read results for you, open **Settings → AI assistants (MCP)**, copy
 the text and paste it into the assistant's settings for MCP servers.
@@ -189,7 +208,7 @@ target/release/spidercraft-cli crawl http://127.0.0.1:8080/checks/ --out my-craw
 | `apps/cli` | The command-line version |
 | `crates/core` | The crawler: fetching, robots.txt, speed limits and sitemaps |
 | `crates/parse` | Reading HTML: links, headings, structured data, Open Graph and accessibility |
-| `crates/rules` | The 181 checks and their explanations |
+| `crates/rules` | The 191 checks and their explanations, in nine languages |
 | `crates/store` | Stored crawls (SQLite), search and audit |
 | `crates/export` | Excel, CSV and XML sitemap export |
 | `crates/mcp` | The MCP server for AI assistants |

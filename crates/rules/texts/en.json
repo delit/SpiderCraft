@@ -81,13 +81,13 @@
     "name": "Title very short",
     "what": "The title uses little of the room available in search results.",
     "why": "A few more words could tell people what they will find and match more searches.",
-    "fix": "Add something that describes the page, such as the topic, place or organisation."
+    "fix": "Add something that describes the page, such as the topic, place or organization."
   },
   "title.same_as_h1": {
     "name": "Title identical to the main heading",
     "what": "The page title and the first H1 heading have the same text.",
     "why": "Nothing is wrong, but two different wordings give you two chances to describe the page.",
-    "fix": "Consider adding context to the title, for example the name of your organisation."
+    "fix": "Consider adding context to the title, for example the name of your organization."
   },
   "title.outside_head": {
     "name": "Title outside the head",
@@ -182,7 +182,7 @@
   "h2.multiple": {
     "name": "Several subheadings",
     "what": "The page has more than one H2.",
-    "why": "This is normal and usually good. It is listed so you can review how the page is organised.",
+    "why": "This is normal and usually good. It is listed so you can review how the page is organized.",
     "fix": "Nothing needs fixing if each H2 starts a section of its own. Switch the check off if you don't need the list."
   },
   "h2.too_long": {
@@ -453,7 +453,7 @@
     "name": "Very many external links",
     "what": "The page has more links to other sites than the set limit.",
     "why": "It can look like a link collection. It can also be a sign of spam in comments or a hacked page.",
-    "fix": "Check that you recognise the links, and remove those that do not help the reader."
+    "fix": "Check that you recognize the links, and remove those that do not help the reader."
   },
   "link.empty_anchor": {
     "name": "Link without text",
@@ -1067,6 +1067,18 @@
     "why": "Without a type, search engines do not know which rules apply, and the item is ignored.",
     "fix": "Give each item a schema.org type, such as Article, Product or Organization."
   },
+  "structured.incomplete": {
+    "name": "Structured data lacks fields",
+    "what": "A JSON-LD item lacks fields that its type needs, such as an article without an author or dates. The detail lists the type and the missing fields.",
+    "why": "Search engines and AI services use these fields to tell what the page is, who wrote it and how fresh it is. Without them, the markup may give no rich results and the page is a weaker source.",
+    "fix": "Add the missing fields to the JSON-LD block, with the same values as on the page."
+  },
+  "structured.no_organization": {
+    "name": "No organization or person described",
+    "what": "No page on the website describes who is behind it with structured data: there is no Organization, LocalBusiness or Person item.",
+    "why": "AI services and search engines connect content to the one who publishes it. An organization described with its name, logo and profiles makes the website easier to recognize and cite.",
+    "fix": "Add an Organization (or LocalBusiness or Person) item in JSON-LD on the start page, with name, url, logo and sameAs links to the official profiles."
+  },
   "sitemap.none": {
     "name": "No sitemap found",
     "what": "robots.txt names no sitemap, and there is none at /sitemap.xml, or it could not be read.",
@@ -1084,5 +1096,53 @@
     "what": "The sitemap lists a page that fails, redirects, is blocked, is marked noindex or names another page as canonical.",
     "why": "A sitemap should only list pages that belong in search results. Others waste crawling and make the sitemap less trusted.",
     "fix": "List only final, indexable addresses: replace redirected ones with their targets and remove the rest."
+  },
+  "ai.search_bot_blocked": {
+    "name": "AI search crawler blocked",
+    "what": "robots.txt stops one or more of the crawlers that AI services use to find and fetch pages for their answers, such as OAI-SearchBot, Claude-SearchBot or PerplexityBot. The detail shows which crawlers and which rule.",
+    "why": "Pages these crawlers may not read cannot be shown or cited in the answers of ChatGPT, Claude or Perplexity. Often an old rule or a template blocks them by mistake.",
+    "fix": "If the pages should be visible in AI answers, allow these crawlers in robots.txt. Blocking the crawlers that collect text for training is a separate choice and doesn't require blocking these."
+  },
+  "ai.user_bot_blocked": {
+    "name": "AI fetcher for users blocked",
+    "what": "robots.txt stops one or more of the fetchers that AI services use when someone asks them about a page, such as ChatGPT-User, Claude-User or Perplexity-User. The detail shows which fetchers and which rule.",
+    "why": "These fetchers only open a page when a person asks the AI service about it. Blocked, the service can't read the page for that person. They don't decide what is shown in AI search, so it matters less than blocking the search crawlers.",
+    "fix": "If people should be able to ask AI services about the pages, allow these fetchers in robots.txt."
+  },
+  "ai.firewall_blocked": {
+    "name": "Server turns away AI crawlers",
+    "what": "SpiderCraft asked for the start page as each AI crawler and as a web browser. The browser got the page, but some crawlers got an error, a robot check or no answer. The detail shows which. The test only uses the crawlers' names: a server that checks where a crawler comes from may turn away the test but let the real crawler in.",
+    "why": "A firewall, CDN or bot protection can turn away AI crawlers even when robots.txt lets them in. The website is then missing from AI answers without it showing anywhere else.",
+    "fix": "Look at the bot settings of the firewall or CDN, such as Cloudflare, and let in the AI crawlers that should read the website. Their owners publish the addresses they crawl from, so the real crawlers can be verified."
+  },
+  "ai.js_only_content": {
+    "name": "Content needs JavaScript",
+    "what": "The page's HTML has almost no text but the marks of a page that JavaScript fills in, such as an empty #root element. The detail shows the signs found.",
+    "why": "Most AI crawlers read only the HTML the server sends and don't run JavaScript. To them the page is empty and cannot be cited. Search engines also read such pages later and less reliably.",
+    "fix": "Send the content in the HTML: render the pages on the server (SSR) or build them in advance (static generation or prerendering)."
+  },
+  "ai.noai_directive": {
+    "name": "AI use refused (noai)",
+    "what": "A robots meta tag or X-Robots-Tag header has noai or noimageai, which asks AI services not to use the page or its images.",
+    "why": "These directives are not a standard and few AI services follow them, but where they are followed the page is left out. If they come from a template, they are a mistake.",
+    "fix": "Remove noai and noimageai if AI services may use the page. To decide which AI crawlers may read the website, use robots.txt instead."
+  },
+  "ai.training_bot_blocked": {
+    "name": "AI training crawlers blocked",
+    "what": "robots.txt stops crawlers that collect text to train AI models, such as GPTBot, ClaudeBot, Google-Extended or CCBot. The detail lists them.",
+    "why": "That is a valid choice and doesn't keep the website out of AI search. But it may be a mistake, and what the models learn shapes how AI services describe a brand.",
+    "fix": "Decide on purpose which crawlers may use the content for training, and make robots.txt say so. The crawlers for AI search have names of their own."
+  },
+  "ai.llms_txt_missing": {
+    "name": "No llms.txt",
+    "what": "The website has no /llms.txt, a proposed file that gives AI services a short guide in Markdown to the website's most important pages.",
+    "why": "It is a proposal, not a standard, and no large AI service has said that it uses it. It costs little to add, and some AI tools and developer services read it.",
+    "fix": "Publish /llms.txt with a # heading with the website's name, a short summary and lists of links to the most important pages."
+  },
+  "ai.llms_txt_invalid": {
+    "name": "llms.txt doesn't follow the format",
+    "what": "/llms.txt exists but doesn't follow the proposed format: it is a web page, it is empty, it lacks the # heading or it has no links. The detail shows which.",
+    "why": "A tool that reads llms.txt expects Markdown with a heading and links. A web page or loose text gives it nothing to use.",
+    "fix": "Serve the file as plain text (text/plain or text/markdown), starting with # and the website's name, followed by a short summary and lists of links."
   }
 }

@@ -18,8 +18,8 @@ use anyhow::{Context, Result, anyhow, bail};
 use spidercraft_parse::{self as parse, ExtractOptions, FoundLink, LinkKind, PageFacts};
 use spidercraft_rules::AuditSummary;
 use spidercraft_store::{
-    CrawlInfo, CrawlState, LinkRow, PageRow, ResponseRow, ResumeState, SitemapFile, Store, WriteOp,
-    now_rfc3339,
+    BotProbe, CrawlInfo, CrawlState, LinkRow, PageRow, ResponseRow, ResumeState, SiteFile,
+    SitemapFile, Store, WriteOp, now_rfc3339,
 };
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
@@ -437,6 +437,10 @@ impl Crawler {
         // The sitemaps are read once, when the crawl first runs; a resumed crawl has them.
         let mut sitemaps_from = (info.mode == "spider" && state_store.sitemap_files()?.is_empty())
             .then(|| sched.rules.normalise_input(roots[0].clone()));
+        // So are robots.txt and llms.txt for the AI checks, with the answers to AI crawlers.
+        let mut ai_from = (info.mode == "spider" && state_store.site_files()?.is_empty())
+            .then(|| sched.rules.normalise_input(roots[0].clone()));
+        let mut ai_task: Option<tokio::task::JoinHandle<Vec<WriteOp>>> = None;
 
         let started = Instant::now();
         let mut recent: VecDeque<Instant> = VecDeque::new();
@@ -492,6 +496,19 @@ impl Crawler {
                 }
                 writer.send(std::mem::take(&mut ops))?;
             }
+            // Read beside the crawl, so that a slow website doesn't hold it up.
+            if run_state == RunState::Running
+                && let Some(start) = ai_from.take()
+            {
+                let sh = shared.clone();
+                ai_task = Some(tokio::spawn(async move { sh.read_for_ai(&start).await }));
+            }
+            if ai_task.as_ref().is_some_and(|t| t.is_finished())
+                && let Some(task) = ai_task.take()
+                && let Ok(read) = task.await
+            {
+                writer.send(read)?;
+            }
             if run_state == RunState::Running {
                 while in_flight.len() < cfg.speed.concurrency {
                     let Some(item) = sched.queue.pop_front() else {
@@ -502,7 +519,11 @@ impl Crawler {
                 }
             }
 
-            if in_flight.is_empty() && sched.queue.is_empty() && delayed.is_empty() {
+            if in_flight.is_empty()
+                && sched.queue.is_empty()
+                && delayed.is_empty()
+                && ai_task.is_none()
+            {
                 break;
             }
 
@@ -573,8 +594,12 @@ impl Crawler {
             });
         }
 
-        // Abandon in-flight work on stop; those URLs stay queued in the database.
+        // Abandon in-flight work on stop; those URLs stay queued in the database. What was read
+        // for AI services is read again when the crawl goes on.
         in_flight.abort_all();
+        if let Some(task) = ai_task.take() {
+            task.abort();
+        }
         writer.send(std::mem::take(&mut ops))?;
         let store = writer.close().await?;
         drop(store);
@@ -1196,6 +1221,107 @@ impl Shared {
             out.push(read);
         }
         out
+    }
+
+    /// Read robots.txt (unless it is to be ignored) and llms.txt as they are, and, when that is
+    /// turned on, ask for the start page as a web browser and as each AI crawler that robots.txt
+    /// lets read it. Only reads; nothing is crawled.
+    async fn read_for_ai(&self, start: &Url) -> Vec<WriteOp> {
+        use spidercraft_rules::ai;
+        let mut ops = Vec::new();
+        let mut robots = None;
+        for (kind, path) in [("robots", "/robots.txt"), ("llms", "/llms.txt")] {
+            // "Ignore" promises that robots.txt isn't even read.
+            if kind == "robots" && self.cfg.robots.mode == RobotsMode::Ignore {
+                continue;
+            }
+            let mut url = start.clone();
+            url.set_path(path);
+            url.set_query(None);
+            url.set_fragment(None);
+            self.throttle.wait_turn(&host_label(&url)).await;
+            let fetched = fetch::fetch(
+                &self.robots_client,
+                &url,
+                MAX_ROBOTS_BYTES as u64,
+                RequestExtras {
+                    cookie: None,
+                    basic_auth: self.auth_for(&url),
+                },
+            )
+            .await;
+            let file = match fetched {
+                Ok(f) => {
+                    let ok = (200..300).contains(&f.status);
+                    SiteFile {
+                        url: url.to_string(),
+                        kind: kind.into(),
+                        status: Some(f.status),
+                        body: ok.then(|| String::from_utf8_lossy(&f.body).into_owned()),
+                        content_type: f.header("content-type").map(str::to_string),
+                        note: f.truncated.then(|| "only the start was read".into()),
+                    }
+                }
+                Err(e) => SiteFile {
+                    url: url.to_string(),
+                    kind: kind.into(),
+                    note: Some(format!("{}: {}", e.kind.as_str(), e.detail)),
+                    ..Default::default()
+                },
+            };
+            if kind == "robots" {
+                robots = Some(ai::RobotsRules::of(&file));
+            }
+            ops.push(WriteOp::SiteFile(file));
+        }
+        if !self.cfg.robots.try_ai_crawlers {
+            return ops;
+        }
+        let path = ai::path_and_query(start);
+        let mut agents = vec![(ai::BROWSER, ai::BROWSER_AGENT)];
+        agents.extend(ai::BOTS.iter().enumerate().filter_map(|(i, b)| {
+            // A crawler robots.txt keeps out is not asked for as; its answer would say nothing.
+            let allowed = robots
+                .as_ref()
+                .is_none_or(|r| !r.access(i, &path).blocked());
+            Some((b.token, b.user_agent.filter(|_| allowed)?))
+        }));
+        for (name, agent) in agents {
+            let Ok(client) = fetch::build_agent_client(&self.cfg, agent) else {
+                continue;
+            };
+            self.throttle.wait_turn(&host_label(start)).await;
+            let fetched = fetch::fetch(
+                &client,
+                start,
+                self.cfg.limits.max_page_bytes,
+                RequestExtras {
+                    cookie: None,
+                    basic_auth: self.auth_for(start),
+                },
+            )
+            .await;
+            let mut probe = BotProbe {
+                bot: name.into(),
+                url: start.to_string(),
+                ..Default::default()
+            };
+            match fetched {
+                Ok(f) => {
+                    probe.status = Some(f.status);
+                    probe.bytes = Some(f.body.len() as u64);
+                    probe.challenge = ai::is_challenge(&f.body);
+                }
+                Err(e) => probe.note = Some(format!("{}: {}", e.kind.as_str(), e.detail)),
+            }
+            // When a browser gets nothing either, the crawlers' answers would say nothing.
+            let failed = probe.status.is_none_or(|s| s >= 400);
+            ops.push(WriteOp::BotProbe(probe));
+            if name == ai::BROWSER && failed {
+                break;
+            }
+        }
+        ops
     }
 
     fn auth_for(&self, url: &Url) -> Option<(&str, &str)> {

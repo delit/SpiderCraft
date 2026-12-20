@@ -1,0 +1,1148 @@
+{
+  "response.no_response": {
+    "name": "Sin respuesta del servidor",
+    "what": "La URL nunca dio una respuesta HTTP: no se pudo resolver el nombre, falló la conexión o se agotó el tiempo.",
+    "why": "Visitantes y buscadores no obtienen nada de esta URL.",
+    "fix": "Abre la URL en un navegador. Si tampoco funciona allí, revisa el servidor, el DNS y el certificado. Si funciona, puede que el servidor sea lento o bloquee rastreadores; vuelve a rastrear a menor velocidad."
+  },
+  "response.redirect_3xx": {
+    "name": "URL que redirige",
+    "what": "La URL envía a los visitantes a otra URL.",
+    "why": "Las redirecciones están bien para páginas trasladadas, pero cada una añade espera, y tus propios enlaces deberían apuntar directamente a la página final.",
+    "fix": "Cambia los enlaces de tu sitio a la URL final. Mantén la redirección para los enlaces antiguos de otros sitios."
+  },
+  "response.client_error": {
+    "name": "Página no encontrada o rechazada (4xx)",
+    "what": "El servidor respondió con un error del rango 400, como 404 Not Found o 403 Forbidden.",
+    "why": "Quien sigue el enlace llega a un callejón sin salida, y los buscadores eliminan la página.",
+    "fix": "Corrige o quita los enlaces a la URL. Si la página se ha trasladado, redirige la URL antigua al sustituto más cercano."
+  },
+  "response.server_error": {
+    "name": "Error del servidor (5xx)",
+    "what": "El servidor falló al procesar la solicitud, incluso tras un reintento.",
+    "why": "La página no se puede usar, y los buscadores ralentizan el rastreo cuando encuentran muchos errores así.",
+    "fix": "Consulta el registro de errores del servidor a la hora del rastreo. Si los errores solo aparecen al rastrear, puede que el servidor esté sobrecargado."
+  },
+  "response.blocked_robots": {
+    "name": "Bloqueada por robots.txt",
+    "what": "Una regla de robots.txt indica a los rastreadores que no soliciten esta URL. El detalle muestra qué regla.",
+    "why": "Los buscadores no pueden leer la página y sus enlaces no se siguen. La URL sola puede seguir apareciendo en los resultados.",
+    "fix": "Si la página debe encontrarse, quita o acota la regla. Si debe quedar fuera de los resultados, permite el rastreo y usa noindex."
+  },
+  "response.refresh_redirect": {
+    "name": "Redirección por refresh",
+    "what": "La página envía a los visitantes a otra con una instrucción refresh en lugar de una redirección normal del servidor.",
+    "why": "Es más lenta, puede confundir a los lectores de pantalla y al botón Atrás, y los buscadores la interpretan con menos fiabilidad.",
+    "fix": "Sustitúyela por una redirección 301 (permanente) o 302 (temporal) en el servidor."
+  },
+  "response.redirect_chain": {
+    "name": "Cadena de redirecciones",
+    "what": "Hacen falta dos o más redirecciones para llegar de esta URL a la página final.",
+    "why": "Cada paso añade tiempo de carga, y los rastreadores abandonan las cadenas largas.",
+    "fix": "Redirige la primera URL directamente a la última y actualiza los enlaces a la URL final."
+  },
+  "response.redirect_loop": {
+    "name": "Bucle de redirecciones",
+    "what": "Las redirecciones vuelven a una URL ya visitada, así que nunca se llega a la página final.",
+    "why": "Nadie puede abrir la página; los navegadores muestran un error.",
+    "fix": "Revisa las reglas de redirección de las URL del detalle y quita la que apunta hacia atrás."
+  },
+  "response.external_error": {
+    "name": "Enlace roto a otro sitio",
+    "what": "Una URL de otro sitio web a la que enlazas devolvió un error o no respondió.",
+    "why": "Los enlaces rotos molestan a los visitantes y dan una imagen de descuido.",
+    "fix": "Abre el enlace tú primero, porque algunos sitios rechazan rastreadores pero funcionan en el navegador. Si está roto, actualízalo o quítalo."
+  },
+  "title.missing": {
+    "name": "Falta el title",
+    "what": "La página no tiene title, o está vacío.",
+    "why": "El title suele ser el titular en los resultados de búsqueda y el texto de la pestaña del navegador. Sin él, los buscadores se inventan uno.",
+    "fix": "Añade un title que diga de qué trata esta página en concreto."
+  },
+  "title.duplicate": {
+    "name": "Title igual en varias páginas",
+    "what": "Al menos otra página tiene exactamente el mismo title.",
+    "why": "Ni las personas ni los buscadores pueden distinguir las páginas en una lista de resultados.",
+    "fix": "Da a cada página su propio title. Si las páginas son realmente iguales, fusiónalas o apunta a una con un canonical."
+  },
+  "title.multiple": {
+    "name": "Más de un title",
+    "what": "El código de la página contiene varios elementos title.",
+    "why": "Solo se usa uno, y no puedes estar seguro de que sea el que querías.",
+    "fix": "Deja un solo title. Los duplicados suelen venir de un tema y un plugin que añaden cada uno el suyo."
+  },
+  "title.too_long": {
+    "name": "Title demasiado largo",
+    "what": "El title es más largo de lo que suele caber en los resultados de búsqueda. El ancho en píxeles es una estimación.",
+    "why": "Es probable que se corte el final, quizá con las palabras más importantes.",
+    "fix": "Acórtalo o asegúrate de que las palabras clave vayan primero."
+  },
+  "title.too_short": {
+    "name": "Title muy corto",
+    "what": "El title aprovecha poco el espacio disponible en los resultados de búsqueda.",
+    "why": "Unas palabras más podrían decir qué se encontrará y coincidir con más búsquedas.",
+    "fix": "Añade algo que describa la página, como el tema, el lugar o la organización."
+  },
+  "title.same_as_h1": {
+    "name": "Title idéntico al encabezado principal",
+    "what": "El title y el primer encabezado H1 tienen el mismo texto.",
+    "why": "No es un error, pero dos redacciones distintas te dan dos oportunidades de describir la página.",
+    "fix": "Plantéate añadir contexto al title, por ejemplo el nombre de tu organización."
+  },
+  "title.outside_head": {
+    "name": "Title fuera del head",
+    "what": "El title acaba en la parte visible de la página en lugar de en la sección head.",
+    "why": "Los buscadores pueden ignorarlo. A menudo algo anterior en el head lo ha cerrado antes de tiempo.",
+    "fix": "Mueve el title al head. Si ya está allí, busca antes un elemento que no deba estar en el head."
+  },
+  "description.missing": {
+    "name": "Falta la meta description",
+    "what": "La página no tiene meta description, o está vacía.",
+    "why": "Los buscadores eligen entonces un fragmento de la página, que puede no ser la mejor invitación a hacer clic.",
+    "fix": "Escribe una o dos frases que resuman la página. Empieza por tus páginas más importantes."
+  },
+  "description.duplicate": {
+    "name": "Meta description igual en varias páginas",
+    "what": "Al menos otra página tiene exactamente la misma meta description.",
+    "why": "El texto no ayuda a elegir entre las páginas.",
+    "fix": "Escribe una para cada página, o quita la compartida y deja que los buscadores elijan el texto."
+  },
+  "description.multiple": {
+    "name": "Más de una meta description",
+    "what": "El código de la página contiene varias meta descriptions.",
+    "why": "Los buscadores pueden usar cualquiera, o unirlas.",
+    "fix": "Deja una. Comprueba si un tema y un plugin añaden cada uno la suya."
+  },
+  "description.too_long": {
+    "name": "Meta description demasiado larga",
+    "what": "La meta description es más larga de lo que suelen mostrar los resultados de búsqueda. El ancho en píxeles es una estimación.",
+    "why": "Es probable que se corte el final.",
+    "fix": "Acórtala o pon primero el mensaje principal."
+  },
+  "description.too_short": {
+    "name": "Meta description muy corta",
+    "what": "La meta description aprovecha poco el espacio disponible.",
+    "why": "Un texto más completo puede dar más motivos para elegir tu página.",
+    "fix": "Añade qué aprenderá o podrá hacer el visitante en la página."
+  },
+  "description.outside_head": {
+    "name": "Meta description fuera del head",
+    "what": "La meta description acaba en el body de la página en lugar de en la sección head.",
+    "why": "Los buscadores solo la esperan en el head y pueden ignorarla.",
+    "fix": "Muévela al head. Si ya está allí, busca antes un elemento que no deba estar en el head."
+  },
+  "h1.missing": {
+    "name": "Falta el encabezado principal (H1)",
+    "what": "La página no tiene un encabezado H1 con texto.",
+    "why": "El encabezado principal indica a lectores, lectores de pantalla y buscadores de qué trata la página.",
+    "fix": "Añade un H1 al principio del contenido. El texto que solo parece un encabezado debe marcarse como tal."
+  },
+  "h1.duplicate": {
+    "name": "Encabezado principal igual en varias páginas",
+    "what": "Al menos otra página tiene exactamente el mismo primer H1.",
+    "why": "A los visitantes les puede costar saber en qué página están.",
+    "fix": "Da a cada página su propio encabezado. Si el H1 es tu logotipo o el nombre del sitio, usa el H1 para el tema de la página."
+  },
+  "h1.multiple": {
+    "name": "Varios encabezados principales",
+    "what": "La página tiene más de un H1.",
+    "why": "HTML lo permite, pero un encabezado principal claro hace la estructura más fácil de seguir.",
+    "fix": "Conserva el H1 que describe toda la página y convierte los demás en H2."
+  },
+  "h1.too_long": {
+    "name": "Encabezado principal demasiado largo",
+    "what": "Un H1 supera el límite fijado.",
+    "why": "Los encabezados largos cuestan de leer de un vistazo, sobre todo en el móvil.",
+    "fix": "Acorta el encabezado y pasa el resto a una introducción."
+  },
+  "h1.non_sequential": {
+    "name": "El H1 no es el primer encabezado",
+    "what": "El primer encabezado del código no es un H1.",
+    "why": "Los encabezados muestran cómo está construida una página. Quienes usan lector de pantalla saltan a menudo entre ellos y esperan primero el principal.",
+    "fix": "Pon el H1 antes que los demás encabezados y deja que los niveles sigan en orden: H2 bajo H1, H3 bajo H2, etc. Los encabezados de menús y banners pueden ser texto normal."
+  },
+  "h1.alt_text_only": {
+    "name": "El encabezado principal es solo una imagen",
+    "what": "El H1 contiene una imagen y nada de texto; su único texto es el texto alternativo de la imagen.",
+    "why": "El texto real es una señal más clara y funciona aunque la imagen no cargue.",
+    "fix": "Escribe el encabezado como texto. Si la imagen es un logotipo, sácala del H1."
+  },
+  "h2.missing": {
+    "name": "Sin subencabezados (H2)",
+    "what": "La página no tiene un encabezado H2 con texto.",
+    "why": "Los subencabezados ayudan a leer en diagonal y muestran cómo se divide el contenido.",
+    "fix": "Añade encabezados H2 a los textos largos. Las páginas cortas pueden no necesitarlos."
+  },
+  "h2.duplicate": {
+    "name": "Primer subencabezado igual en varias páginas",
+    "what": "Al menos otra página tiene exactamente el mismo primer H2.",
+    "why": "Suele ser un bloque repetido, como un cuadro de newsletter, antes del contenido propio de la página.",
+    "fix": "Haz que el primer H2 describa el contenido de esta página. Los bloques repetidos pueden ir después o usar un nivel inferior."
+  },
+  "h2.multiple": {
+    "name": "Varios subencabezados",
+    "what": "La página tiene más de un H2.",
+    "why": "Es normal y suele ser bueno. Se lista para que revises cómo está organizada la página.",
+    "fix": "No hay nada que corregir si cada H2 inicia una sección propia. Desactiva la comprobación si no necesitas la lista."
+  },
+  "h2.too_long": {
+    "name": "Subencabezado demasiado largo",
+    "what": "Un H2 supera el límite fijado.",
+    "why": "Los subencabezados funcionan mejor cuando se leen de un vistazo.",
+    "fix": "Acórtalo. Una frase o un párrafo entero no deberían marcarse como encabezado."
+  },
+  "h2.non_sequential": {
+    "name": "Nivel de encabezado omitido tras el H1",
+    "what": "Al encabezado principal le sigue un H3 o inferior antes de cualquier H2.",
+    "why": "Parece que falta una sección, lo que dificulta seguir la página con un lector de pantalla.",
+    "fix": "Elige el nivel por la estructura, no por el tamaño: H2 justo bajo H1, H3 bajo H2. Ajusta el tamaño con estilos."
+  },
+  "h3.missing": {
+    "name": "Sin encabezados H3",
+    "what": "La página no tiene un encabezado H3 con texto.",
+    "why": "Los H3 dividen una sección bajo un H2 en partes más pequeñas. Muchas páginas no los necesitan; la lista te ayuda a ver la profundidad de la estructura.",
+    "fix": "Añade H3 donde una sección tenga partes propias. Las páginas cortas no necesitan nada."
+  },
+  "h3.duplicate": {
+    "name": "Primer H3 igual en varias páginas",
+    "what": "Al menos otra página tiene exactamente el mismo primer H3.",
+    "why": "Suele ser un bloque repetido, como datos de contacto o un cuadro de suscripción, más que el contenido propio de la página.",
+    "fix": "Haz que el primer H3 describa esta página, o da a los bloques repetidos un nivel inferior o ningún encabezado."
+  },
+  "h3.too_long": {
+    "name": "H3 demasiado largo",
+    "what": "Un H3 supera el límite fijado.",
+    "why": "Los encabezados son más útiles cuando se leen de un vistazo.",
+    "fix": "Acórtalo y no marques frases enteras como encabezados."
+  },
+  "h3.non_sequential": {
+    "name": "Nivel de encabezado omitido tras el H2",
+    "what": "A un H2 le sigue un H4 o inferior antes de cualquier H3.",
+    "why": "Un nivel omitido parece una parte que falta de la sección, así que la página es más difícil de seguir con un lector de pantalla.",
+    "fix": "Pon un H3 entre el H2 y el H4, o convierte el H4 en H3. Elige los niveles por estructura y el tamaño con estilos."
+  },
+  "h4.missing": {
+    "name": "Sin encabezados H4",
+    "what": "La página no tiene un encabezado H4 con texto.",
+    "why": "Los H4 dividen una sección bajo un H3 en partes más pequeñas. Muchas páginas no los necesitan; la lista te ayuda a ver la profundidad de la estructura.",
+    "fix": "Añade H4 donde una sección tenga partes propias. Las páginas cortas no necesitan nada."
+  },
+  "h4.duplicate": {
+    "name": "Primer H4 igual en varias páginas",
+    "what": "Al menos otra página tiene exactamente el mismo primer H4.",
+    "why": "Suele ser un bloque repetido, como datos de contacto o un cuadro de suscripción, más que el contenido propio de la página.",
+    "fix": "Haz que el primer H4 describa esta página, o da a los bloques repetidos un nivel inferior o ningún encabezado."
+  },
+  "h4.too_long": {
+    "name": "H4 demasiado largo",
+    "what": "Un H4 supera el límite fijado.",
+    "why": "Los encabezados son más útiles cuando se leen de un vistazo.",
+    "fix": "Acórtalo y no marques frases enteras como encabezados."
+  },
+  "h4.non_sequential": {
+    "name": "Nivel de encabezado omitido tras el H3",
+    "what": "A un H3 le sigue un H5 o inferior antes de cualquier H4.",
+    "why": "Un nivel omitido parece una parte que falta de la sección, así que la página es más difícil de seguir con un lector de pantalla.",
+    "fix": "Pon un H4 entre el H3 y el H5, o convierte el H5 en H4. Elige los niveles por estructura y el tamaño con estilos."
+  },
+  "url.too_long": {
+    "name": "URL larga",
+    "what": "La URL supera el límite fijado.",
+    "why": "Las URL largas cuestan de leer, compartir y recordar.",
+    "fix": "Usa nombres más cortos para las páginas nuevas. Cambiar una URL existente rara vez compensa; si lo haces, redirige la antigua."
+  },
+  "url.non_ascii": {
+    "name": "Caracteres especiales en la URL",
+    "what": "La URL contiene caracteres fuera del alfabeto latino básico, como ñ, á o ü.",
+    "why": "Al copiar la URL se convierten en códigos como %C3%B1, lo que se ve extraño y puede fallar en sistemas antiguos.",
+    "fix": "En las páginas nuevas, sustitúyelos por letras simples, como n, a y u."
+  },
+  "url.underscores": {
+    "name": "Guiones bajos en la URL",
+    "what": "La ruta contiene el carácter _.",
+    "why": "Los buscadores recomiendan guiones, que interpretan como espacios entre palabras.",
+    "fix": "Usa guiones en las páginas nuevas. Las URL existentes pueden quedarse como están."
+  },
+  "url.uppercase": {
+    "name": "Mayúsculas en la URL",
+    "what": "La ruta contiene letras mayúsculas.",
+    "why": "En muchos servidores /About y /about son URL distintas, así que pueden aparecer copias o enlaces rotos.",
+    "fix": "Usa minúsculas en las páginas nuevas y redirige las demás grafías a ellas."
+  },
+  "url.space": {
+    "name": "Espacio en la URL",
+    "what": "La URL contiene un espacio, escrito como %20.",
+    "why": "El enlace puede cortarse en el espacio cuando alguien lo pega en un mensaje.",
+    "fix": "Usa guiones en lugar de espacios y redirige la URL antigua."
+  },
+  "url.multiple_slashes": {
+    "name": "Barra doble en la URL",
+    "what": "La ruta tiene dos o más barras seguidas.",
+    "why": "Suele ser un error al construir los enlaces, y la misma página puede existir en dos URL.",
+    "fix": "Corrige la plantilla o el enlace que añade la barra de más y redirige la URL errónea."
+  },
+  "url.repeated_segment": {
+    "name": "Parte repetida en la URL",
+    "what": "El mismo nombre de carpeta aparece más de una vez en la ruta. Se ignoran los números.",
+    "why": "Puede ser señal de enlaces relativos erróneos que crean URL nuevas sin fin.",
+    "fix": "Comprueba desde dónde se enlaza la URL. Si los enlaces están mal construidos, empiézalos con una barra."
+  },
+  "url.parameters": {
+    "name": "URL con parámetros",
+    "what": "La URL tiene una parte tras un signo de interrogación.",
+    "why": "Ordenar y filtrar puede crear muchas URL con casi el mismo contenido.",
+    "fix": "Asegúrate de que las variantes tengan un canonical a la página principal. Los parámetros que de verdad cambian el contenido están bien."
+  },
+  "url.tracking_parameters": {
+    "name": "Código de seguimiento en una URL interna",
+    "what": "La URL contiene un parámetro pensado para medir campañas, como utm_source.",
+    "why": "En los enlaces internos crea copias de páginas y sobrescribe en tus estadísticas de dónde vino realmente el visitante.",
+    "fix": "Quita el código de seguimiento de los enlaces dentro de tu propio sitio."
+  },
+  "content.exact_duplicate": {
+    "name": "Páginas idénticas",
+    "what": "Al menos otra URL entrega exactamente el mismo código.",
+    "why": "Los buscadores eligen una, quizá no la que quieres, y las demás compiten con ella.",
+    "fix": "Conserva una URL y redirige las demás a ella, o añade un canonical."
+  },
+  "content.low_word_count": {
+    "name": "Poco texto",
+    "what": "El contenido tiene menos palabras que el límite fijado. No se cuentan menús ni pies de página.",
+    "why": "Una página con contenido escaso puede no responder a la pregunta del visitante. Pero una página corta también puede ser justo lo adecuado.",
+    "fix": "Pregúntate si la página cumple su función. Añade lo que falte o fusiónala con una página relacionada."
+  },
+  "content.lorem_ipsum": {
+    "name": "Texto de relleno",
+    "what": "La página contiene texto de relleno del tipo lorem ipsum.",
+    "why": "Muestra que la página se publicó antes de estar terminada.",
+    "fix": "Sustituye el relleno por texto real o despublica la página."
+  },
+  "content.soft_404": {
+    "name": "Parece una página de error pero responde OK",
+    "what": "El texto dice que la página no se encontró, pero el servidor informa de que todo va bien (200).",
+    "why": "Los buscadores pueden indexar la página de error, y los enlaces rotos pasan desapercibidos.",
+    "fix": "Haz que el servidor responda 404 o 410 para las páginas que no existen."
+  },
+  "image.too_large": {
+    "name": "Archivo de imagen grande",
+    "what": "El archivo de imagen supera el límite fijado.",
+    "why": "Las imágenes pesadas son la causa más común de páginas lentas, sobre todo en redes móviles.",
+    "fix": "Escala la imagen al tamaño en que se muestra y guárdala en un formato moderno como WebP o AVIF."
+  },
+  "image.alt_missing": {
+    "name": "Imagen sin atributo alt",
+    "what": "La imagen no tiene ningún atributo alt.",
+    "why": "Los lectores de pantalla pueden leer el nombre del archivo en su lugar, y los buscadores no reciben descripción.",
+    "fix": "Describe brevemente la imagen en el alt. Si es solo decoración, usa un alt vacío (alt=\"\")."
+  },
+  "image.alt_empty": {
+    "name": "Imagen con texto alternativo vacío",
+    "what": "La imagen tiene alt=\"\", lo que indica a los lectores de pantalla que la omitan.",
+    "why": "Es correcto para la decoración, pero no para imágenes que transmiten información.",
+    "fix": "Revisa la lista y describe las imágenes que significan algo. Deja el resto."
+  },
+  "image.alt_too_long": {
+    "name": "Texto alternativo largo",
+    "what": "El texto alternativo supera el límite fijado.",
+    "why": "Los lectores de pantalla lo leen de una vez, sin posibilidad de saltar partes.",
+    "fix": "Limita el texto alternativo a una frase y pon las explicaciones largas en el texto de la página."
+  },
+  "image.missing_dimensions": {
+    "name": "Imagen sin tamaño",
+    "what": "La imagen no tiene atributo width o height.",
+    "why": "El navegador no puede reservarle espacio, así que el contenido puede saltar mientras carga la página.",
+    "fix": "Indica width y height en el código. Si el tamaño se fija en tu hoja de estilos con una proporción fija, puedes ignorarlo."
+  },
+  "canonical.missing": {
+    "name": "Sin canonical",
+    "what": "La página no indica cuál es su URL principal.",
+    "why": "Si la página es accesible desde varias URL, los buscadores tienen que adivinar cuál mostrar.",
+    "fix": "Añade un canonical a la propia URL de la página, o a la versión principal si es una copia."
+  },
+  "canonical.multiple": {
+    "name": "Varios canonicals",
+    "what": "La página indica su URL principal más de una vez.",
+    "why": "Los buscadores pueden ignorarlos todos.",
+    "fix": "Deja uno. Revisa el código, la cabecera HTTP y cualquier plugin de SEO."
+  },
+  "canonical.conflicting": {
+    "name": "Canonicals contradictorios",
+    "what": "La página tiene varios canonicals que apuntan a URL distintas.",
+    "why": "Las instrucciones se contradicen, así que los buscadores deciden por su cuenta.",
+    "fix": "Decide cuál es la URL principal y quita las demás."
+  },
+  "canonical.relative": {
+    "name": "URL incompleta en el canonical",
+    "what": "El canonical no contiene la URL completa con https:// y dominio.",
+    "why": "Funciona, pero si el sitio responde en varios dominios, cada copia apunta a sí misma.",
+    "fix": "Escribe la URL completa."
+  },
+  "canonical.fragment": {
+    "name": "Canonical con una parte #",
+    "what": "La URL canónica contiene un # y el texto que lo sigue.",
+    "why": "La parte tras # solo apunta a un lugar de la página y los buscadores la ignoran. Sugiere que la URL se construyó mal.",
+    "fix": "Quita el # y todo lo que va detrás."
+  },
+  "canonical.outside_head": {
+    "name": "Canonical fuera del head",
+    "what": "El canonical acaba en el body de la página en lugar de en la sección head.",
+    "why": "Los buscadores ignoran deliberadamente los canonicals allí.",
+    "fix": "Muévelo al head. Si ya está allí, busca antes un elemento que no deba estar en el head."
+  },
+  "canonical.non_indexable_target": {
+    "name": "El canonical apunta a una página no indexable",
+    "what": "La URL indicada como principal redirige, devuelve un error, está bloqueada o tiene noindex.",
+    "why": "Pides a los buscadores que muestren una página que no pueden mostrar, así que ambas pueden desaparecer.",
+    "fix": "Haz que el canonical apunte a una página que funcione y pueda indexarse."
+  },
+  "canonical.unlinked": {
+    "name": "Página principal sin enlaces",
+    "what": "La URL se indica como canonical, pero ningún enlace normal del sitio lleva a ella.",
+    "why": "Los enlaces muestran qué páginas importan. Los buscadores pueden dudar de que sea realmente la principal.",
+    "fix": "Enlaza la URL principal en menús y textos en lugar de sus variantes."
+  },
+  "directive.noindex": {
+    "name": "Noindex",
+    "what": "La página pide a los buscadores que no la muestren en los resultados.",
+    "why": "Es correcto para algunas páginas, pero grave si es un resto del desarrollo.",
+    "fix": "Revisa la lista y quita noindex de las páginas que deban encontrarse."
+  },
+  "directive.nofollow": {
+    "name": "Nofollow para toda la página",
+    "what": "La página pide a los buscadores que no sigan ninguno de sus enlaces.",
+    "why": "Las páginas enlazadas solo desde aquí pueden no descubrirse nunca.",
+    "fix": "Quítalo salvo que tengas un motivo claro. Si hace falta, marca enlaces concretos."
+  },
+  "directive.none": {
+    "name": "Instrucción robots «none»",
+    "what": "El valor none equivale a noindex y nofollow juntos.",
+    "why": "La página queda fuera de los resultados y sus enlaces no se siguen. La palabra se malinterpreta fácilmente como «sin restricciones».",
+    "fix": "Quítalo si la página debe encontrarse. Si no, escribe noindex, nofollow para que el significado quede claro."
+  },
+  "directive.other": {
+    "name": "Otras instrucciones robots",
+    "what": "La página limita cómo pueden mostrarla los buscadores, por ejemplo la longitud del fragmento o el uso de imágenes.",
+    "why": "Las instrucciones afectan a cómo se ve la página en los resultados.",
+    "fix": "Comprueba que los límites sean intencionados."
+  },
+  "directive.outside_head": {
+    "name": "Instrucción robots fuera del head",
+    "what": "Una meta etiqueta robots acaba en el body de la página en lugar de en la sección head.",
+    "why": "Los buscadores pueden tratarla de otra forma, así que no puedes fiarte de ella.",
+    "fix": "Muévela al head. Si ya está allí, busca antes un elemento que no deba estar en el head."
+  },
+  "link.deep_page": {
+    "name": "Página lejos de la página de inicio",
+    "what": "Hacen falta más clics que el límite fijado para llegar aquí desde donde empezó el rastreo.",
+    "why": "Las páginas muy profundas las encuentran menos visitantes y se rastrean con menos frecuencia.",
+    "fix": "Enlaza las páginas importantes desde la página de inicio, los menús o páginas de resumen."
+  },
+  "link.no_internal_outlinks": {
+    "name": "Callejón sin salida",
+    "what": "La página no tiene enlaces a otras páginas del sitio.",
+    "why": "Los visitantes solo pueden volver atrás. Este rastreo no ve los enlaces creados con JavaScript, así que revisa la página si parece correcta.",
+    "fix": "Añade un menú o enlaces a páginas relacionadas."
+  },
+  "link.many_internal_outlinks": {
+    "name": "Muchísimos enlaces internos",
+    "what": "La página tiene más enlaces al mismo sitio que el límite fijado.",
+    "why": "Los enlaces importantes se pierden entre los demás.",
+    "fix": "Divide las listas largas en varias páginas y reduce los menús grandes."
+  },
+  "link.many_external_outlinks": {
+    "name": "Muchísimos enlaces externos",
+    "what": "La página tiene más enlaces a otros sitios que el límite fijado.",
+    "why": "Puede parecer una colección de enlaces. También puede ser señal de spam en comentarios o de una página hackeada.",
+    "fix": "Comprueba que reconoces los enlaces y quita los que no ayudan al lector."
+  },
+  "link.empty_anchor": {
+    "name": "Enlace sin texto",
+    "what": "Un enlace interno no tiene texto, ni imagen con texto alternativo, ni etiqueta oculta (aria-label o title).",
+    "why": "Los lectores de pantalla no pueden decir adónde lleva, y los buscadores tampoco reciben pistas.",
+    "fix": "Añade un texto ancla. Si el enlace es un icono, da a la imagen un texto alternativo."
+  },
+  "link.non_descriptive_anchor": {
+    "name": "Texto ancla poco descriptivo",
+    "what": "Un enlace interno tiene un texto como «haz clic aquí» o «leer más».",
+    "why": "El texto no dice adónde lleva el enlace, lo que importa a quienes listan los enlaces con un lector de pantalla.",
+    "fix": "Haz que el texto ancla nombre el destino, por ejemplo «Horario de apertura»."
+  },
+  "link.internal_nofollow": {
+    "name": "Enlace interno con nofollow",
+    "what": "Un enlace a tu propio sitio está marcado como nofollow.",
+    "why": "Estás diciendo a los buscadores que no confíen en tu propia página, y puede que no se descubra.",
+    "fix": "Quita nofollow de los enlaces dentro del sitio."
+  },
+  "link.localhost": {
+    "name": "Enlace a un equipo local",
+    "what": "La página enlaza a localhost o a una URL similar que solo existe en el equipo del desarrollador.",
+    "why": "El enlace no funciona para nadie más.",
+    "fix": "Sustitúyelo por la URL pública. Busca más casos iguales en el sitio."
+  },
+  "security.http_url": {
+    "name": "Página sin cifrado (HTTP)",
+    "what": "La página se entrega por http:// en lugar de https://.",
+    "why": "Otros en la red pueden leer y modificar el contenido, y los navegadores marcan la página como no segura.",
+    "fix": "Obtén un certificado, redirige todas las URL http a https y actualiza los enlaces internos."
+  },
+  "security.mixed_content": {
+    "name": "Archivos inseguros en una página segura (contenido mixto)",
+    "what": "Una página cifrada carga imágenes, scripts, estilos o frames por http sin cifrar.",
+    "why": "Los navegadores bloquean muchos de esos archivos, así que la página puede verse rota.",
+    "fix": "Cambia las URL a https."
+  },
+  "security.insecure_form": {
+    "name": "Formulario sin cifrado",
+    "what": "Un formulario se envía por http, o está en una página cargada por http.",
+    "why": "Lo que escriben los visitantes puede leerse o modificarse por el camino. Los navegadores les avisan.",
+    "fix": "Usa https tanto para la página como para la URL a la que se envía el formulario."
+  },
+  "security.unsafe_blank_target": {
+    "name": "Enlace en pestaña nueva sin protección",
+    "what": "Un enlace a otro sitio se abre en una pestaña nueva sin rel=\"noopener\".",
+    "why": "En navegadores antiguos, el otro sitio puede controlar tu pestaña. Los navegadores modernos se protegen por sí mismos.",
+    "fix": "Añade rel=\"noopener\" a los enlaces con target=\"_blank\"."
+  },
+  "security.protocol_relative": {
+    "name": "URL sin http ni https",
+    "what": "Una URL de enlace o archivo empieza por // y toma el protocolo de la página.",
+    "why": "En una página sin cifrar, el archivo también se obtiene sin cifrar. La técnica ya no tiene ninguna ventaja.",
+    "fix": "Escribe https:// al principio."
+  },
+  "security.missing_hsts": {
+    "name": "Falta HSTS",
+    "what": "La respuesta no tiene cabecera Strict-Transport-Security.",
+    "why": "La cabecera hace que los navegadores usen siempre https, incluso cuando alguien escribe la URL sin él.",
+    "fix": "Añade la cabecera en el servidor. Empieza con un tiempo corto y amplíalo cuando sepas que todo funciona por https."
+  },
+  "security.missing_csp": {
+    "name": "Falta la Content Security Policy",
+    "what": "La página no tiene Content-Security-Policy.",
+    "why": "La política limita qué scripts pueden ejecutarse y reduce el daño si alguien consigue inyectar código.",
+    "fix": "Elabora una política con quien desarrolla el sitio. Pruébala primero en modo report-only, porque un error puede detener partes de la página."
+  },
+  "security.missing_nosniff": {
+    "name": "Falta la protección contra la detección de tipo",
+    "what": "A la respuesta le falta la cabecera X-Content-Type-Options: nosniff.",
+    "why": "Sin ella, un navegador puede adivinar el tipo de un archivo y ejecutar algo que no debía ser un script.",
+    "fix": "Añade la cabecera en el servidor para todas las respuestas."
+  },
+  "security.missing_frame_options": {
+    "name": "Otros sitios pueden enmarcar la página",
+    "what": "Ni X-Frame-Options ni frame-ancestors en la Content-Security-Policy limitan quién puede mostrar la página en un frame.",
+    "why": "Otro sitio puede colocar tu página bajo la suya y engañar a los visitantes para que hagan clic.",
+    "fix": "Añade X-Frame-Options: SAMEORIGIN o frame-ancestors 'self'. Haz una excepción si la página está pensada para incrustarse."
+  },
+  "security.weak_referrer_policy": {
+    "name": "Referrer-Policy ausente o débil",
+    "what": "La página no indica una política que impida enviar URL completas a otros sitios.",
+    "why": "Las URL pueden contener información personal o interna. Los navegadores modernos tienen un valor seguro por defecto, los antiguos no.",
+    "fix": "Añade Referrer-Policy: strict-origin-when-cross-origin."
+  },
+  "security.bad_content_type": {
+    "name": "Tipo de archivo incorrecto o ausente",
+    "what": "La cabecera Content-Type falta, no es válida o no coincide con lo que contiene el archivo.",
+    "why": "Los navegadores pueden mostrar mal el archivo o negarse a usarlo, y los buscadores pueden omitirlo.",
+    "fix": "Indica el tipo correcto en el servidor, por ejemplo text/html para páginas e image/png para imágenes PNG."
+  },
+  "validation.invalid_head_element": {
+    "name": "Elemento que no pertenece al head",
+    "what": "La sección head contiene algo que no está permitido allí. El detalle muestra qué y dónde.",
+    "why": "El navegador cierra el head en ese punto. Los titles, meta descriptions y canonicals posteriores pueden ignorarse.",
+    "fix": "Mueve el elemento al body. Los códigos de seguimiento y los plugins son causas habituales."
+  },
+  "validation.missing_head": {
+    "name": "Sin etiqueta head",
+    "what": "El código no tiene etiqueta <head>.",
+    "why": "HTML lo permite, pero dificulta encontrar fallos en el head y suele indicar una plantilla rota.",
+    "fix": "Pon el title, las meta etiquetas y los enlaces dentro de <head>…</head>."
+  },
+  "validation.multiple_head": {
+    "name": "Más de una etiqueta head",
+    "what": "El código tiene varias etiquetas <head>.",
+    "why": "Solo cuenta la primera. Lo que haya en las demás puede acabar en el lugar equivocado.",
+    "fix": "Únelas en una. Revisa las plantillas que incluyen otras páginas completas."
+  },
+  "validation.missing_body": {
+    "name": "Sin etiqueta body",
+    "what": "El código no tiene etiqueta <body>.",
+    "why": "HTML lo permite, pero suele indicar que la página se cortó o que una plantilla está incompleta.",
+    "fix": "Pon el contenido de la página dentro de <body>…</body>."
+  },
+  "validation.multiple_body": {
+    "name": "Más de una etiqueta body",
+    "what": "El código tiene varias etiquetas <body>.",
+    "why": "Los navegadores las fusionan, y el resultado puede no ser el que querías.",
+    "fix": "Deja una. La causa suele ser una página entera pegada dentro de otra."
+  },
+  "validation.element_order": {
+    "name": "Partes de la página en orden incorrecto",
+    "what": "Antes de la etiqueta <html> o <head> hay algo que no debería estar ahí.",
+    "why": "El navegador mueve el contenido, y partes del head pueden ignorarse.",
+    "fix": "El orden debe ser <html>, <head>, <body>. Busca código o texto que se escriba antes de la plantilla."
+  },
+  "validation.document_too_large": {
+    "name": "Página muy grande",
+    "what": "Solo el código HTML supera el límite fijado, sin contar las imágenes.",
+    "why": "La página tarda en cargar, y los buscadores pueden dejar de leer antes del final.",
+    "fix": "Divide el contenido en varias páginas y pasa las imágenes, estilos y datos incrustados a archivos propios."
+  },
+  "a11y.image_alt": {
+    "name": "Imagen sin alternativa textual",
+    "what": "Una imagen no tiene atributo alt ni otro nombre.",
+    "why": "Quien no puede ver la imagen no recibe nada, o escucha el nombre del archivo.",
+    "fix": "Dale un texto alternativo que diga qué muestra la imagen, o alt=\"\" si es solo decoración."
+  },
+  "a11y.area_alt": {
+    "name": "Zona de imagen clicable sin texto",
+    "what": "Una zona enlazada de un mapa de imagen no tiene texto alternativo.",
+    "why": "Un lector de pantalla no puede decir adónde lleva la zona.",
+    "fix": "Da a cada <area> enlazada un texto alternativo que nombre su destino."
+  },
+  "a11y.input_image_alt": {
+    "name": "Botón de imagen sin texto",
+    "what": "Un <input type=\"image\"> no tiene texto alternativo.",
+    "why": "El botón se anuncia sin decir qué hace.",
+    "fix": "Añade un texto alternativo que diga qué hace el botón, como «Buscar»."
+  },
+  "a11y.object_alt": {
+    "name": "Objeto incrustado sin texto",
+    "what": "Un <object> no tiene texto dentro, ni aria-label, ni title.",
+    "why": "Lo que muestra el objeto se pierde para quien no puede verlo.",
+    "fix": "Pon una alternativa textual dentro del objeto o nómbralo con aria-label."
+  },
+  "a11y.role_img_alt": {
+    "name": "Imagen dibujada sin nombre",
+    "what": "Un elemento marcado como imagen (role=\"img\", a menudo un SVG) no tiene nombre.",
+    "why": "Se anuncia como imagen sin decir qué muestra.",
+    "fix": "Nómbralo con aria-label, aria-labelledby o un <title> dentro del SVG."
+  },
+  "a11y.button_name": {
+    "name": "Botón sin nombre",
+    "what": "Un <button> no tiene texto, texto alternativo ni etiqueta.",
+    "why": "El botón solo se anuncia como «botón», así que nadie sabe qué hace.",
+    "fix": "Pon texto en el botón, o una imagen con texto alternativo, o nómbralo con aria-label."
+  },
+  "a11y.input_button_name": {
+    "name": "Botón input sin nombre",
+    "what": "Un botón <input> no tiene valor que mostrar, o está vacío.",
+    "why": "El botón no tiene texto, ni en pantalla ni para un lector de pantalla.",
+    "fix": "Dale un valor, como value=\"Enviar\"."
+  },
+  "a11y.link_name": {
+    "name": "Enlace sin nombre",
+    "what": "Un enlace no tiene texto, ni texto alternativo, ni etiqueta.",
+    "why": "Solo se anuncia como «enlace», o con su URL.",
+    "fix": "Pon texto en el enlace, da texto alternativo a su imagen o nómbralo con aria-label."
+  },
+  "a11y.label": {
+    "name": "Campo de formulario sin etiqueta",
+    "what": "Un campo para rellenar o elegir no tiene etiqueta, title ni otro nombre.",
+    "why": "Quienes usan lector de pantalla o control por voz no saben qué introducir.",
+    "fix": "Conecta un <label> al campo con for=\"…\", o envuelve el campo con él."
+  },
+  "a11y.multiple_labels": {
+    "name": "Campo de formulario con varias etiquetas",
+    "what": "Más de un <label> pertenece al mismo campo.",
+    "why": "Los lectores de pantalla leen etiquetas distintas, o solo una.",
+    "fix": "Deja una etiqueta por campo; pon la ayuda adicional en aria-describedby."
+  },
+  "a11y.frame_title": {
+    "name": "Frame sin título",
+    "what": "Un <iframe> o <frame> no tiene title.",
+    "why": "Quien se mueve entre frames no sabe qué contiene cada uno.",
+    "fix": "Da al frame un título breve, como title=\"Mapa de la oficina\"."
+  },
+  "a11y.html_lang": {
+    "name": "Idioma de la página sin indicar",
+    "what": "El elemento <html> no tiene atributo lang.",
+    "why": "Los lectores de pantalla pronuncian el texto con la voz y las reglas equivocadas.",
+    "fix": "Añade el idioma, como <html lang=\"es\">."
+  },
+  "a11y.html_lang_valid": {
+    "name": "El idioma de la página no es un código de idioma",
+    "what": "El lang de la página no es un código de idioma válido.",
+    "why": "El texto puede leerse con una pronunciación equivocada.",
+    "fix": "Usa un código como «es», «en» o «es-MX»."
+  },
+  "a11y.lang_mismatch": {
+    "name": "Dos idiomas de página distintos",
+    "what": "El lang y el xml:lang de la página indican idiomas distintos.",
+    "why": "Los programas no pueden saber cuál es el correcto.",
+    "fix": "Haz que ambos indiquen el mismo idioma, o quita xml:lang."
+  },
+  "a11y.document_title": {
+    "name": "Página sin título",
+    "what": "La página no tiene <title>, o está vacío.",
+    "why": "El título es lo primero que dice un lector de pantalla y lo que muestran las pestañas y el historial.",
+    "fix": "Da a cada página un título breve que diga de qué trata."
+  },
+  "a11y.bypass": {
+    "name": "No hay forma de saltar al contenido",
+    "what": "La página no tiene región main, ni encabezados, ni un enlace a un lugar de la página.",
+    "why": "Quienes usan teclado o lector de pantalla deben pasar por cada enlace del menú en cada página.",
+    "fix": "Pon el contenido en <main>, usa encabezados o añade un enlace «Saltar al contenido»."
+  },
+  "a11y.blink": {
+    "name": "Texto parpadeante o en movimiento",
+    "what": "La página usa <blink> o <marquee>.",
+    "why": "El texto en movimiento cuesta de leer y no se puede detener.",
+    "fix": "Muestra el texto quieto; deja que las personas inicien cualquier movimiento."
+  },
+  "a11y.meta_refresh": {
+    "name": "La página se recarga o avanza sola",
+    "what": "Un meta refresh cambia la página tras una espera.",
+    "why": "Quien lee despacio pierde el hilo, o la página, antes de terminar.",
+    "fix": "Quita la recarga temporizada; envía las páginas trasladadas con una redirección del servidor."
+  },
+  "a11y.dl": {
+    "name": "Lista de definiciones con otro contenido",
+    "what": "Una <dl> tiene hijos distintos de <dt>, <dd> y grupos de ellos.",
+    "why": "La lista se anuncia mal, o no como lista.",
+    "fix": "Pon solo <dt> y <dd> (opcionalmente en un <div>) directamente en una <dl>."
+  },
+  "a11y.dlitem": {
+    "name": "Término o descripción fuera de una lista",
+    "what": "Un <dt> o <dd> no está dentro de una <dl>.",
+    "why": "Se pierde la relación entre término y descripción.",
+    "fix": "Pon el <dt> y el <dd> dentro de una <dl>."
+  },
+  "a11y.list": {
+    "name": "Lista con otro contenido",
+    "what": "Una <ul> u <ol> tiene hijos distintos de <li>.",
+    "why": "Los lectores de pantalla cuentan mal la lista.",
+    "fix": "Pon todo lo de una lista dentro de elementos <li>."
+  },
+  "a11y.listitem": {
+    "name": "Elemento de lista fuera de una lista",
+    "what": "Un <li> no está directamente dentro de <ul>, <ol> o <menu>.",
+    "why": "No se anuncia como parte de una lista.",
+    "fix": "Pon el <li> directamente dentro de un elemento de lista."
+  },
+  "a11y.aria_hidden_body": {
+    "name": "Toda la página oculta a los lectores de pantalla",
+    "what": "El <body> tiene aria-hidden=\"true\".",
+    "why": "Los lectores de pantalla no encuentran nada en la página.",
+    "fix": "Quita aria-hidden del <body>."
+  },
+  "a11y.aria_hidden_focus": {
+    "name": "Parte oculta que aún se puede alcanzar",
+    "what": "Algo oculto con aria-hidden=\"true\" contiene un enlace, botón o campo.",
+    "why": "Quienes usan teclado llegan a elementos sobre los que el lector de pantalla no dice nada.",
+    "fix": "Quita aria-hidden, o saca los elementos del orden de tabulación y desactívalos."
+  },
+  "a11y.aria_roles": {
+    "name": "Rol desconocido",
+    "what": "Un atributo role indica un rol que no existe.",
+    "why": "La tecnología de apoyo no sabe qué es el elemento.",
+    "fix": "Usa un rol de WAI-ARIA, o un elemento HTML nativo."
+  },
+  "a11y.aria_deprecated_role": {
+    "name": "Rol obsoleto",
+    "what": "Se usa un rol que ARIA ha declarado obsoleto.",
+    "why": "La tecnología de apoyo más reciente puede ignorarlo.",
+    "fix": "Usa el rol o el elemento HTML que lo sustituyó."
+  },
+  "a11y.aria_valid_attr": {
+    "name": "Atributo ARIA mal escrito",
+    "what": "Un atributo aria-* tiene un nombre que no existe.",
+    "why": "No hace nada, así que se pierde lo que debía decir.",
+    "fix": "Corrige la grafía, como aria-label en lugar de aria-lable."
+  },
+  "a11y.aria_valid_attr_value": {
+    "name": "Atributo ARIA con un valor incorrecto",
+    "what": "Un atributo ARIA tiene un valor no permitido, o apunta a un id que no existe.",
+    "why": "La tecnología de apoyo interpreta mal el estado o el nombre.",
+    "fix": "Usa uno de los valores permitidos, como true o false, e ids que existan."
+  },
+  "a11y.aria_required_attr": {
+    "name": "Rol sin el estado que necesita",
+    "what": "A un elemento con un rol como checkbox o slider le falta el atributo que indica su estado.",
+    "why": "Los usuarios no saben si está activado, desactivado o en qué valor.",
+    "fix": "Añade el atributo, como aria-checked o aria-valuenow, y mantenlo actualizado."
+  },
+  "a11y.aria_allowed_attr": {
+    "name": "Atributo ARIA que no corresponde al elemento",
+    "what": "Un elemento tiene un estado ARIA que su rol no admite, como aria-checked en un div simple.",
+    "why": "El estado se ignora o se anuncia de forma confusa.",
+    "fix": "Da al elemento el rol correcto o quita el atributo."
+  },
+  "a11y.aria_command_name": {
+    "name": "Botón o enlace personalizado sin nombre",
+    "what": "Un elemento con rol button, link o menuitem no tiene texto ni etiqueta.",
+    "why": "Se anuncia sin decir qué hace.",
+    "fix": "Ponle texto o nómbralo con aria-label."
+  },
+  "a11y.aria_input_field_name": {
+    "name": "Campo personalizado sin nombre",
+    "what": "Un elemento con rol de campo, como textbox o combobox, no tiene etiqueta.",
+    "why": "Los usuarios no saben qué introducir.",
+    "fix": "Nómbralo con aria-labelledby apuntando a su etiqueta visible, o con aria-label."
+  },
+  "a11y.aria_toggle_field_name": {
+    "name": "Opción personalizada sin nombre",
+    "what": "Un elemento con rol checkbox, radio, switch, option u opción de menú no tiene texto ni etiqueta.",
+    "why": "Los usuarios oyen que algo se puede elegir, pero no qué.",
+    "fix": "Ponle texto o nómbralo con aria-label."
+  },
+  "a11y.aria_meter_name": {
+    "name": "Medidor sin nombre",
+    "what": "Un elemento con rol meter no tiene etiqueta.",
+    "why": "Los usuarios oyen un valor sin saber qué mide.",
+    "fix": "Nómbralo con aria-label o aria-labelledby."
+  },
+  "a11y.aria_progressbar_name": {
+    "name": "Barra de progreso sin nombre",
+    "what": "Un elemento con rol progressbar no tiene etiqueta.",
+    "why": "Los usuarios oyen un progreso sin saber de qué.",
+    "fix": "Nómbralo con aria-label o aria-labelledby."
+  },
+  "a11y.aria_tooltip_name": {
+    "name": "Tooltip vacío",
+    "what": "Un elemento con rol tooltip no tiene texto.",
+    "why": "Falta la ayuda que debería dar.",
+    "fix": "Pon el texto de ayuda en el tooltip."
+  },
+  "a11y.duplicate_id_aria": {
+    "name": "La etiqueta apunta a un id usado dos veces",
+    "what": "Un id usado por una etiqueta o aria-labelledby aparece en más de un elemento.",
+    "why": "Puede leerse el texto equivocado como nombre.",
+    "fix": "Haz que cada id sea único en la página."
+  },
+  "a11y.nested_interactive": {
+    "name": "Control dentro de otro control",
+    "what": "Un enlace o botón contiene otro enlace, botón o campo.",
+    "why": "El interior puede no ser accesible, o ambos se leen como uno.",
+    "fix": "Coloca los controles uno al lado del otro en lugar de uno dentro de otro."
+  },
+  "a11y.server_image_map": {
+    "name": "Mapa de imagen que requiere ratón",
+    "what": "Una imagen usa ismap, así que el servidor decide según dónde se hizo clic.",
+    "why": "No se puede usar con el teclado.",
+    "fix": "Usa enlaces, o un mapa de imagen con elementos <area>."
+  },
+  "a11y.td_headers": {
+    "name": "Celda que apunta a encabezados inexistentes",
+    "what": "El atributo headers de una celda indica ids que no están en la misma tabla.",
+    "why": "La celda se lee sin sus encabezados.",
+    "fix": "Haz que headers apunte a los ids de celdas de encabezado de la misma tabla."
+  },
+  "a11y.video_caption": {
+    "name": "Vídeo sin subtítulos",
+    "what": "Un <video> no tiene pista de subtítulos y no está silenciado.",
+    "why": "Quien no puede oír se pierde lo que se dice.",
+    "fix": "Añade <track kind=\"captions\">, o comprueba que el vídeo no tenga voz."
+  },
+  "a11y.lang_valid": {
+    "name": "Parte de la página con un código de idioma incorrecto",
+    "what": "Un elemento tiene un lang que no es un código de idioma válido.",
+    "why": "Esa parte puede leerse con una pronunciación equivocada.",
+    "fix": "Usa un código como «es» o «en»."
+  },
+  "a11y.meta_viewport": {
+    "name": "El zoom está bloqueado",
+    "what": "El viewport impide el zoom (user-scalable=no, o un máximo inferior a 2).",
+    "why": "Las personas con baja visión no pueden agrandar el texto en el móvil.",
+    "fix": "Quita user-scalable=no y maximum-scale."
+  },
+  "a11y.meta_refresh_any": {
+    "name": "La página cambia tras una espera",
+    "what": "Se usa un meta refresh con espera.",
+    "why": "A muchas personas les cuesta seguir cambios que nadie pidió.",
+    "fix": "Deja que el usuario decida cuándo continuar."
+  },
+  "a11y.label_in_name": {
+    "name": "Falta el texto visible en el nombre",
+    "what": "Un enlace o botón tiene un aria-label que no incluye el texto mostrado.",
+    "why": "Quienes usan control por voz dicen lo que ven, y no pasa nada.",
+    "fix": "Empieza el aria-label con el texto visible, o quítalo."
+  },
+  "a11y.autocomplete_valid": {
+    "name": "Valor de autocompletado desconocido",
+    "what": "El atributo autocomplete de un campo tiene un valor que los navegadores no conocen.",
+    "why": "Navegadores y ayudas no pueden rellenar el campo por el usuario.",
+    "fix": "Usa un valor estándar, como name, email o postal-code."
+  },
+  "a11y.inline_spacing": {
+    "name": "Espaciado de texto bloqueado",
+    "what": "El interlineado o el espaciado entre letras o palabras se fija con !important en un atributo style.",
+    "why": "Quienes necesitan más espacio entre líneas y letras no pueden cambiarlo.",
+    "fix": "Quita !important de estas propiedades."
+  },
+  "a11y.target_size": {
+    "name": "Objetivo de clic pequeño",
+    "what": "Un enlace o botón es solo una imagen pequeña, de menos de 24 × 24 píxeles según sus atributos de tamaño.",
+    "why": "Los objetivos pequeños son difíciles de pulsar para personas con temblor o en pantallas táctiles.",
+    "fix": "Haz que la zona clicable mida al menos 24 × 24 píxeles, o deja espacio alrededor."
+  },
+  "a11y.accesskeys": {
+    "name": "Misma tecla de acceso dos veces",
+    "what": "Varios elementos comparten un accesskey.",
+    "why": "El atajo lleva solo a uno de ellos, o a ninguno.",
+    "fix": "Da a cada accesskey su propia tecla, o quítalos."
+  },
+  "a11y.aria_dialog_name": {
+    "name": "Diálogo sin nombre",
+    "what": "Un diálogo no tiene título para la tecnología de apoyo.",
+    "why": "Al abrirse, los usuarios no oyen de qué trata.",
+    "fix": "Haz que aria-labelledby apunte al encabezado del diálogo."
+  },
+  "a11y.aria_treeitem_name": {
+    "name": "Elemento de árbol sin nombre",
+    "what": "Un elemento con rol treeitem no tiene texto ni etiqueta.",
+    "why": "Los usuarios recorren un árbol de elementos sin nombre.",
+    "fix": "Pon texto en cada elemento o nómbralo con aria-label."
+  },
+  "a11y.empty_heading": {
+    "name": "Encabezado vacío",
+    "what": "Un encabezado no tiene texto.",
+    "why": "Quienes saltan entre encabezados con lector de pantalla llegan a la nada.",
+    "fix": "Escribe un texto de encabezado, o quita el encabezado vacío."
+  },
+  "a11y.empty_table_header": {
+    "name": "Encabezado de tabla vacío",
+    "what": "Un <th> no tiene texto.",
+    "why": "Las celdas de debajo se leen sin decir qué son.",
+    "fix": "Escribe un encabezado en la celda, o usa <td> si no es un encabezado."
+  },
+  "a11y.frame_title_unique": {
+    "name": "Frames con el mismo título",
+    "what": "Varios frames de la página comparten título.",
+    "why": "Los usuarios no pueden distinguir los frames.",
+    "fix": "Da a cada frame su propio título."
+  },
+  "a11y.heading_order": {
+    "name": "Nivel de encabezado omitido",
+    "what": "Un encabezado está más de un nivel por debajo del anterior, como un H2 seguido de un H4.",
+    "why": "El esquema parece incompleto.",
+    "fix": "Baja un nivel cada vez; elige el tamaño con estilos, no con el nivel."
+  },
+  "a11y.image_redundant_alt": {
+    "name": "El texto alternativo repite el texto contiguo",
+    "what": "Una imagen en un enlace o botón tiene el mismo texto alternativo que el texto de al lado.",
+    "why": "Las mismas palabras se leen dos veces.",
+    "fix": "Da a la imagen alt=\"\" cuando el texto ya lo dice."
+  },
+  "a11y.landmark_banner_top": {
+    "name": "Cabecera de página dentro de otra región",
+    "what": "Una región banner está dentro de otra región.",
+    "why": "Quien busca la cabecera de la página la encuentra en el lugar equivocado.",
+    "fix": "Pon la cabecera de la página en el nivel superior."
+  },
+  "a11y.landmark_complementary_top": {
+    "name": "Contenido complementario dentro de otra región",
+    "what": "Una región complementary está dentro de otra región.",
+    "why": "Las regiones de la página son más difíciles de entender.",
+    "fix": "Pon el contenido complementario en el nivel superior de la página."
+  },
+  "a11y.landmark_contentinfo_top": {
+    "name": "Pie de página dentro de otra región",
+    "what": "Una región contentinfo está dentro de otra región.",
+    "why": "Quien busca el pie de página lo encuentra en el lugar equivocado.",
+    "fix": "Pon el pie de página en el nivel superior."
+  },
+  "a11y.landmark_main_top": {
+    "name": "Contenido principal dentro de otra región",
+    "what": "La región main está dentro de otra región.",
+    "why": "Saltar al contenido principal lleva al lugar equivocado.",
+    "fix": "Pon <main> en el nivel superior de la página."
+  },
+  "a11y.landmark_one_banner": {
+    "name": "Más de una cabecera de página",
+    "what": "La página tiene varias regiones banner en el nivel superior.",
+    "why": "Los usuarios no saben cuál es la verdadera cabecera.",
+    "fix": "Deja una cabecera de página; usa header dentro de secciones para el resto."
+  },
+  "a11y.landmark_one_contentinfo": {
+    "name": "Más de un pie de página",
+    "what": "La página tiene varias regiones contentinfo en el nivel superior.",
+    "why": "Los usuarios no saben cuál es el verdadero pie de página.",
+    "fix": "Deja un pie de página; usa footer dentro de secciones para el resto."
+  },
+  "a11y.landmark_one_main_only": {
+    "name": "Más de una región main",
+    "what": "La página tiene varias regiones main.",
+    "why": "Saltar al contenido principal puede omitir partes de él.",
+    "fix": "Deja un único <main> visible por página."
+  },
+  "a11y.landmark_main": {
+    "name": "Sin región main",
+    "what": "La página no tiene <main> ni role=\"main\".",
+    "why": "Los usuarios no pueden saltar directamente al contenido.",
+    "fix": "Envuelve el contenido propio de la página en <main>."
+  },
+  "a11y.meta_viewport_large": {
+    "name": "Zoom limitado",
+    "what": "El viewport permite el zoom, pero menos de cinco veces.",
+    "why": "Algunas personas con baja visión necesitan ampliar más.",
+    "fix": "Quita maximum-scale, o fíjalo en 5 o más."
+  },
+  "a11y.page_has_h1": {
+    "name": "Sin encabezado principal",
+    "what": "La página no tiene encabezado H1.",
+    "why": "Quienes usan lector de pantalla suelen empezar por el H1 para encontrar el contenido.",
+    "fix": "Da a la página un H1 que diga de qué trata."
+  },
+  "a11y.scope_attr": {
+    "name": "Uso incorrecto de scope",
+    "what": "Un atributo scope está en una celda que no es <th>, o tiene un valor distinto de row, col, rowgroup o colgroup.",
+    "why": "Las celdas de encabezado pueden asociarse a datos equivocados.",
+    "fix": "Usa scope solo en <th>, con uno de los cuatro valores."
+  },
+  "a11y.skip_link": {
+    "name": "Enlace a un lugar que no existe",
+    "what": "Un enlace a un lugar de la misma página (#…) apunta a un id que no está.",
+    "why": "Un enlace «Saltar al contenido» que no lleva a ninguna parte deja atascados a quienes usan teclado.",
+    "fix": "Da al elemento de destino el id al que apunta el enlace."
+  },
+  "a11y.tabindex": {
+    "name": "Orden de tabulación propio",
+    "what": "Un elemento tiene un tabindex mayor que cero.",
+    "why": "El teclado salta por la página en un orden que no sigue lo que se ve.",
+    "fix": "Usa tabindex=\"0\" o ninguno, y ordena el código tal como se muestra."
+  },
+  "a11y.table_duplicate_name": {
+    "name": "El resumen de la tabla repite su título",
+    "what": "El summary de una tabla es igual que su caption.",
+    "why": "Las mismas palabras se leen dos veces.",
+    "fix": "Quita el summary, o haz que explique cómo está construida la tabla."
+  },
+  "hreflang.invalid_code": {
+    "name": "Código de idioma no válido",
+    "what": "Una versión de idioma está marcada con un código que no es un idioma (quizá seguido de una región) ni x-default.",
+    "why": "Los buscadores ignoran una versión de idioma con un código que no entienden, así que los visitantes pueden llegar al idioma equivocado.",
+    "fix": "Usa un código de idioma como es o en, opcionalmente con una región como es-MX o en-GB (no en-UK), o x-default."
+  },
+  "hreflang.outside_head": {
+    "name": "Versión de idioma fuera del head",
+    "what": "Un enlace a una versión de idioma (rel=\"alternate\" con hreflang) está en el body de la página.",
+    "why": "Los buscadores solo leen las versiones de idioma en el head, así que esta no hace nada.",
+    "fix": "Mueve el enlace al <head>, o envíalo como cabecera HTTP Link o en el sitemap."
+  },
+  "hreflang.no_self": {
+    "name": "Versiones de idioma que omiten la propia página",
+    "what": "La página lista sus versiones de idioma pero no se incluye a sí misma.",
+    "why": "Cada versión debe indicar todas las versiones, incluida ella misma. Si no, los buscadores pueden desconfiar del conjunto.",
+    "fix": "Añade un enlace con el código de idioma y la URL de la propia página."
+  },
+  "hreflang.no_return": {
+    "name": "Versión de idioma sin enlace de vuelta",
+    "what": "La página indica otra página como versión de idioma, pero esa página no indica esta.",
+    "why": "Los buscadores solo aceptan versiones de idioma que se enlazan mutuamente, así que ambas pueden ignorarse.",
+    "fix": "Da a cada versión de idioma la misma lista completa de versiones, en todas las páginas."
+  },
+  "hreflang.bad_target": {
+    "name": "Versión de idioma que no se puede mostrar",
+    "what": "Una versión de idioma lleva a una URL que falla, redirige o no es indexable.",
+    "why": "Los buscadores solo muestran versiones de idioma indexables; el resto del conjunto también puede ignorarse.",
+    "fix": "Apunta a la URL final y operativa de cada versión, la que indica como canonical."
+  },
+  "social.og_missing": {
+    "name": "Sin etiquetas para compartir",
+    "what": "La página no tiene etiquetas Open Graph (og:title, og:image, etc.).",
+    "why": "Cuando la página se comparte en redes sociales y apps de mensajería, tienen que adivinar su título e imagen.",
+    "fix": "Añade las meta etiquetas og:title, og:type, og:image y og:url al head de la página."
+  },
+  "social.og_incomplete": {
+    "name": "Faltan etiquetas para compartir",
+    "what": "La página tiene etiquetas Open Graph, pero no todas las de og:title, og:type, og:image y og:url.",
+    "why": "Son las cuatro que exige el protocolo Open Graph. Sin ellas, los enlaces compartidos pueden verse pobres o incorrectos.",
+    "fix": "Añade las etiquetas que faltan. Los detalles indican cuáles son."
+  },
+  "structured.missing": {
+    "name": "Sin datos estructurados",
+    "what": "La página no tiene datos estructurados: ni JSON-LD, ni microdatos, ni RDFa.",
+    "why": "Los datos estructurados indican a los buscadores de qué trata la página, como un artículo, un producto o un evento, y pueden dar resultados enriquecidos.",
+    "fix": "Describe la página con tipos de schema.org, preferiblemente como un bloque JSON-LD en el head."
+  },
+  "structured.invalid_json": {
+    "name": "JSON-LD roto",
+    "what": "Un bloque JSON-LD de la página no se puede leer como JSON.",
+    "why": "Los buscadores omiten todo el bloque, así que nada de lo que describe cuenta.",
+    "fix": "Corrige el bloque; una causa habitual es una coma tras el último elemento. Los detalles muestran dónde se detuvo la lectura."
+  },
+  "structured.no_type": {
+    "name": "Datos estructurados sin tipo",
+    "what": "Un elemento de datos estructurados no dice qué es (sin @type, itemtype ni typeof).",
+    "why": "Sin tipo, los buscadores no saben qué reglas aplicar y el elemento se ignora.",
+    "fix": "Da a cada elemento un tipo de schema.org, como Article, Product u Organization."
+  },
+  "structured.incomplete": {
+    "name": "A los datos estructurados les faltan campos",
+    "what": "A un elemento JSON-LD le faltan campos que su tipo necesita, por ejemplo un artículo sin autor o sin fechas. El detalle indica el tipo y los campos que faltan.",
+    "why": "Los buscadores y los servicios de IA usan estos campos para saber qué es la página, quién la escribió y lo actual que es. Sin ellos, el marcado puede no generar resultados enriquecidos y la página es una fuente más débil.",
+    "fix": "Añade los campos que faltan al bloque JSON-LD, con los mismos valores que en la página."
+  },
+  "structured.no_organization": {
+    "name": "No se describe ninguna organización ni persona",
+    "what": "Ninguna página del sitio web describe con datos estructurados quién está detrás: no hay ningún elemento Organization, LocalBusiness ni Person.",
+    "why": "Los servicios de IA y los buscadores asocian el contenido con quien lo publica. Una organización descrita con su nombre, logotipo y perfiles hace que el sitio web sea más fácil de reconocer y citar.",
+    "fix": "Añade un elemento Organization (o LocalBusiness o Person) en JSON-LD en la página de inicio, con name, url, logo y enlaces sameAs a los perfiles oficiales."
+  },
+  "sitemap.none": {
+    "name": "No se encontró sitemap",
+    "what": "robots.txt no indica ningún sitemap y no hay ninguno en /sitemap.xml, o no se pudo leer.",
+    "why": "Un sitemap ayuda a los buscadores a encontrar todas las páginas, también las que reciben pocos enlaces.",
+    "fix": "Publica un sitemap XML de las páginas que deben encontrarse e indícalo en robots.txt con una línea Sitemap:."
+  },
+  "sitemap.unlinked": {
+    "name": "Página del sitemap sin enlaces hacia ella",
+    "what": "El sitemap lista una URL a la que no lleva ningún enlace del sitio rastreado. El hallazgo está en el sitemap; los detalles dan la URL.",
+    "why": "Las páginas sin enlaces son difíciles de encontrar para los visitantes y parecen poco importantes para los buscadores.",
+    "fix": "Enlaza la página desde una página relacionada o un menú, o quítala del sitemap si ya no se quiere."
+  },
+  "sitemap.non_indexable": {
+    "name": "Página no indexable en el sitemap",
+    "what": "El sitemap lista una página que falla, redirige, está bloqueada, tiene noindex o indica otra página como canonical.",
+    "why": "Un sitemap solo debería listar páginas que pertenecen a los resultados de búsqueda. Las demás desperdician rastreo y restan confianza al sitemap.",
+    "fix": "Lista solo URL finales e indexables: sustituye las redirigidas por sus destinos y quita el resto."
+  },
+  "ai.search_bot_blocked": {
+    "name": "Rastreador de búsqueda con IA bloqueado",
+    "what": "robots.txt bloquea uno o varios de los rastreadores que los servicios de IA usan para encontrar y obtener páginas para sus respuestas, como OAI-SearchBot, Claude-SearchBot o PerplexityBot. El detalle indica qué rastreadores y qué regla.",
+    "why": "Las páginas que estos rastreadores no pueden leer no pueden aparecer ni citarse en las respuestas de ChatGPT, Claude o Perplexity. A menudo una regla antigua o una plantilla los bloquea por error.",
+    "fix": "Si las páginas deben verse en las respuestas de IA, permite estos rastreadores en robots.txt. Bloquear los rastreadores que recopilan texto para entrenamiento es una decisión aparte y no obliga a bloquear estos."
+  },
+  "ai.user_bot_blocked": {
+    "name": "Agente de IA para usuarios bloqueado",
+    "what": "robots.txt bloquea uno o varios de los agentes que los servicios de IA usan cuando alguien les pregunta por una página, como ChatGPT-User, Claude-User o Perplexity-User. El detalle indica qué agentes y qué regla.",
+    "why": "Estos agentes solo abren una página cuando una persona pregunta por ella al servicio de IA. Si están bloqueados, el servicio no puede leer la página para esa persona. No deciden qué aparece en la búsqueda con IA, así que pesa menos que bloquear los rastreadores de búsqueda.",
+    "fix": "Si se debe poder preguntar a los servicios de IA por las páginas, permite estos agentes en robots.txt."
+  },
+  "ai.firewall_blocked": {
+    "name": "El servidor rechaza rastreadores de IA",
+    "what": "SpiderCraft solicitó la página de inicio como cada rastreador de IA y como navegador. El navegador obtuvo la página, pero algunos rastreadores recibieron un error, una verificación antibots o ninguna respuesta. El detalle indica cuáles. La prueba solo usa los nombres de los rastreadores: un servidor que comprueba de dónde viene un rastreador puede rechazar la prueba y aun así dejar pasar al rastreador real.",
+    "why": "Un cortafuegos, una CDN o una protección antibots puede rechazar rastreadores de IA aunque robots.txt los permita. Entonces el sitio web no aparece en las respuestas de IA sin que se note en ninguna otra parte.",
+    "fix": "Revisa la configuración de bots del cortafuegos o de la CDN, como Cloudflare, y permite los rastreadores de IA que deben leer el sitio web. Sus propietarios publican las direcciones desde las que rastrean, así que se puede verificar a los rastreadores reales."
+  },
+  "ai.js_only_content": {
+    "name": "El contenido requiere JavaScript",
+    "what": "El HTML de la página casi no tiene texto, pero sí las marcas de una página que rellena JavaScript, como un elemento #root vacío. El detalle muestra las señales encontradas.",
+    "why": "La mayoría de los rastreadores de IA solo leen el HTML que envía el servidor y no ejecutan JavaScript. Para ellos la página está vacía y no se puede citar. Los buscadores también leen estas páginas más tarde y de forma menos fiable.",
+    "fix": "Envía el contenido en el HTML: renderiza las páginas en el servidor (SSR) o genéralas de antemano (generación estática o prerenderizado)."
+  },
+  "ai.noai_directive": {
+    "name": "Uso por IA rechazado (noai)",
+    "what": "Una metaetiqueta robots o un encabezado X-Robots-Tag contiene noai o noimageai, que pide a los servicios de IA que no usen la página ni sus imágenes.",
+    "why": "Estas directivas no son un estándar y pocos servicios de IA las respetan, pero donde se respetan la página queda fuera. Si vienen de una plantilla, son un error.",
+    "fix": "Quita noai y noimageai si los servicios de IA pueden usar la página. Para decidir qué rastreadores de IA pueden leer el sitio web, usa robots.txt."
+  },
+  "ai.training_bot_blocked": {
+    "name": "Rastreadores de entrenamiento de IA bloqueados",
+    "what": "robots.txt bloquea rastreadores que recopilan texto para entrenar modelos de IA, como GPTBot, ClaudeBot, Google-Extended o CCBot. El detalle los enumera.",
+    "why": "Es una decisión válida y no deja el sitio web fuera de la búsqueda con IA. Pero puede ser un error, y lo que aprenden los modelos influye en cómo los servicios de IA describen una marca.",
+    "fix": "Decide de forma consciente qué rastreadores pueden usar el contenido para entrenamiento y refléjalo en robots.txt. Los rastreadores de búsqueda con IA tienen nombres propios."
+  },
+  "ai.llms_txt_missing": {
+    "name": "Sin llms.txt",
+    "what": "El sitio web no tiene /llms.txt, un archivo propuesto que da a los servicios de IA una breve guía en Markdown de las páginas más importantes del sitio.",
+    "why": "Es una propuesta, no un estándar, y ningún gran servicio de IA ha dicho que lo use. Cuesta poco añadirlo, y algunas herramientas de IA y servicios para desarrolladores lo leen.",
+    "fix": "Publica /llms.txt con un encabezado # con el nombre del sitio web, un breve resumen y listas de enlaces a las páginas más importantes."
+  },
+  "ai.llms_txt_invalid": {
+    "name": "llms.txt no sigue el formato",
+    "what": "/llms.txt existe pero no sigue el formato propuesto: es una página web, está vacío, le falta el encabezado # o no tiene enlaces. El detalle indica cuál.",
+    "why": "Una herramienta que lee llms.txt espera Markdown con un encabezado y enlaces. Una página web o texto suelto no le aporta nada útil.",
+    "fix": "Sirve el archivo como texto plano (text/plain o text/markdown), empezando por # y el nombre del sitio web, seguido de un breve resumen y listas de enlaces."
+  }
+}

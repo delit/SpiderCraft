@@ -146,7 +146,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             ui.with_layout(wrapped, |ui| {
                 for (tab, name) in [
                     (Tab::Findings, tr("Findings")),
-                    (Tab::Pictures, tr("Visualisation")),
+                    (Tab::Pictures, tr("Visualization")),
                     (Tab::Sitemap, tr("Sitemap")),
                 ] {
                     ui.selectable_value(&mut app.side.tab, tab, name);

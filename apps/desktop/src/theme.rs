@@ -165,6 +165,26 @@ fn fonts() -> Option<FontDefinitions> {
             .or_insert(fallback)
             .insert(0, name.into());
     }
+    // Japanese and Korean letters are not in the interface font. The first font found for
+    // each comes after the others, so it is only used for the letters they lack: in the
+    // interface in those languages, and on crawled pages in any language.
+    for (name, files) in [
+        ("japanese", &["YuGothM.ttc", "msgothic.ttc"][..]),
+        ("korean", &["malgun.ttf"][..]),
+    ] {
+        let Some(data) = files
+            .iter()
+            .find_map(|f| std::fs::read(folder.join(f)).ok())
+        else {
+            continue;
+        };
+        fonts
+            .font_data
+            .insert(name.into(), Arc::new(FontData::from_owned(data)));
+        for family in fonts.families.values_mut() {
+            family.push(name.into());
+        }
+    }
     Some(fonts)
 }
 

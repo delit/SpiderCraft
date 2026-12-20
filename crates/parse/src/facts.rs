@@ -95,6 +95,11 @@ pub struct PageFacts {
     pub hreflangs: Vec<HreflangFact>,
     pub share_tags: Vec<ShareTag>,
     pub structured: Vec<StructuredFact>,
+    /// The fields structured data lacks and the signs of a page built by JavaScript were read.
+    /// False for crawls made before they were.
+    pub read_ai: bool,
+    /// Why the page seems to need JavaScript to show its content, such as an empty `#root`.
+    pub app_shell: Option<String>,
 }
 
 impl PageFacts {
@@ -166,6 +171,9 @@ struct Sels {
     img: Selector,
     form: Selector,
     body: Selector,
+    mount: Selector,
+    script: Selector,
+    noscript: Selector,
 }
 
 fn sels() -> &'static Sels {
@@ -178,6 +186,11 @@ fn sels() -> &'static Sels {
         img: sel("img"),
         form: sel("form"),
         body: sel("body"),
+        mount: sel(
+            "#root, #app, #__next, #__nuxt, #___gatsby, #svelte, app-root, [ng-version], [data-reactroot]",
+        ),
+        script: sel("script[src]"),
+        noscript: sel("noscript"),
     })
 }
 
@@ -474,7 +487,55 @@ pub(crate) fn extract(
             f.short_text = Some(cap(text));
         }
     }
+    f.read_ai = true;
+    f.app_shell = app_shell(doc, f.word_count);
     f
+}
+
+/// Below this many words, a page whose app element is empty shows nothing without JavaScript.
+const APP_SHELL_WORDS: u32 = 50;
+/// Without an empty app element, a <noscript> that asks for JavaScript only counts on a page
+/// with fewer words than this, and many scripts only on one with fewer than [`BARE_WORDS`].
+const NOSCRIPT_WORDS: u32 = 20;
+const BARE_WORDS: u32 = 5;
+
+/// Why a page with almost no text seems to be filled in by JavaScript: the empty element such
+/// apps mount in, a <noscript> that asks for JavaScript, or many scripts around next to no
+/// text. A page rendered on the server has its text inside the app element, so it isn't one.
+fn app_shell(doc: &Html, words: u32) -> Option<String> {
+    if words >= APP_SHELL_WORDS {
+        return None;
+    }
+    let s = sels();
+    let scripts = doc.select(&s.script).count();
+    let mut why = Vec::new();
+    let empty = doc
+        .select(&s.mount)
+        .find(|m| m.text().all(|t| t.trim().is_empty()));
+    if let Some(m) = empty {
+        let v = m.value();
+        why.push(match v.id() {
+            Some(id) => format!("#{id} is empty"),
+            None => format!("<{}> is empty", v.name()),
+        });
+    }
+    let asks = words < NOSCRIPT_WORDS
+        && doc.select(&s.noscript).any(|n| {
+            n.text()
+                .collect::<String>()
+                .to_ascii_lowercase()
+                .contains("javascript")
+        });
+    if asks {
+        why.push("<noscript> asks for JavaScript".into());
+    }
+    if why.is_empty() && !(scripts >= 3 && words < BARE_WORDS) {
+        return None;
+    }
+    if scripts > 0 {
+        why.push(format!("{scripts} script files"));
+    }
+    Some(why.join(", "))
 }
 
 /// Recognise a file by its first bytes. `None` means unknown, not wrong.
@@ -636,5 +697,30 @@ mod tests {
         );
         assert_eq!(parse_x_robots("max-snippet: 5").0, None);
         assert_eq!(parse_x_robots("noindex, max-snippet:5").0, None);
+    }
+
+    #[test]
+    fn a_page_built_by_javascript_is_told_from_a_short_one() {
+        let shell = |body: &str| facts(&format!("<html><body>{body}</body></html>")).app_shell;
+        let scripts =
+            "<script src=a.js></script><script src=b.js></script><script src=c.js></script>";
+        assert_eq!(
+            shell("<div id=root></div><script src=app.js></script>").as_deref(),
+            Some("#root is empty, 1 script files")
+        );
+        assert!(shell("<noscript>Please enable JavaScript.</noscript>").is_some());
+        assert!(shell(scripts).is_some());
+        // Rendered on the server: the text is inside the app element.
+        assert_eq!(
+            shell(
+                "<div id=app><h1>Log in</h1><button>Log in</button></div><script src=app.js></script>"
+            ),
+            None
+        );
+        assert_eq!(
+            shell(&format!("<p>Five words are here now.</p>{scripts}")),
+            None
+        );
+        assert_eq!(shell("<p>A short page.</p>"), None);
     }
 }

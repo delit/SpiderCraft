@@ -7,6 +7,7 @@
 
 mod audit;
 mod search;
+mod site;
 mod sitemap;
 mod view;
 
@@ -15,6 +16,7 @@ pub use audit::{
     LinkReportRow,
 };
 pub use search::{MatchRow, OnPage, PageHits, SearchCounts, SearchRow};
+pub use site::{BotProbe, SiteFile};
 pub use sitemap::SitemapFile;
 pub use view::{
     Base, Class, CodeCount, Content, Filter, Found, Highlights, LinkSide, MapEdge, MapNode,
@@ -209,6 +211,25 @@ CREATE TABLE sitemap_urls (
     sitemap TEXT NOT NULL
 );
 "#,
+    // What the crawl read for AI services. A crawl without rows here didn't look.
+    r#"
+CREATE TABLE site_files (
+    url          TEXT PRIMARY KEY,
+    kind         TEXT NOT NULL,
+    status       INTEGER,
+    body         TEXT,
+    content_type TEXT,
+    note         TEXT
+);
+CREATE TABLE bot_probes (
+    bot       TEXT NOT NULL,
+    url       TEXT NOT NULL,
+    status    INTEGER,
+    bytes     INTEGER,
+    challenge INTEGER NOT NULL DEFAULT 0,
+    note      TEXT
+);
+"#,
 ];
 
 /// Lifecycle state of a crawl, as stored.
@@ -370,6 +391,10 @@ pub enum WriteOp {
         file: SitemapFile,
         listed: Vec<String>,
     },
+    /// robots.txt or llms.txt as read for AI services.
+    SiteFile(SiteFile),
+    /// How the start page answered as a browser or an AI crawler.
+    BotProbe(BotProbe),
 }
 
 /// A queued item loaded back from disk when resuming.
@@ -765,6 +790,8 @@ impl Store {
                         frontier.execute(params![url_id, state, attempts, redirect_hops])?;
                     }
                     WriteOp::Sitemap { file, listed } => sitemap::write(&tx, file, listed)?,
+                    WriteOp::SiteFile(f) => site::write_file(&tx, f)?,
+                    WriteOp::BotProbe(p) => site::write_probe(&tx, p)?,
                 }
             }
         }

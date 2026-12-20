@@ -230,15 +230,29 @@ impl From<ReportArg> for Report {
 
 #[derive(Clone, Copy, ValueEnum)]
 enum LangArg {
+    De,
     En,
+    Es,
+    Fr,
+    Ja,
+    Ko,
+    Pt,
     Sv,
+    Tr,
 }
 
 impl From<LangArg> for Lang {
     fn from(l: LangArg) -> Self {
         match l {
+            LangArg::De => Lang::De,
             LangArg::En => Lang::En,
+            LangArg::Es => Lang::Es,
+            LangArg::Fr => Lang::Fr,
+            LangArg::Ja => Lang::Ja,
+            LangArg::Ko => Lang::Ko,
+            LangArg::Pt => Lang::Pt,
             LangArg::Sv => Lang::Sv,
+            LangArg::Tr => Lang::Tr,
         }
     }
 }
@@ -845,8 +859,9 @@ fn explain(def: &rules::CheckDef, lang: Lang) {
         return;
     };
     let [what, why, fix] = match lang {
-        Lang::En => ["What it is", "Why it matters", "How to fix it"],
         Lang::Sv => ["Vad det är", "Varför det spelar roll", "Så åtgärdar du det"],
+        // The check texts are translated; the few words of the command line are English.
+        _ => ["What it is", "Why it matters", "How to fix it"],
     };
     println!("{}  [{}]", t.name, def.id);
     println!("{what}: {}\n{why}: {}\n{fix}: {}", t.what, t.why, t.fix);

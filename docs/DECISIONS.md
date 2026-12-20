@@ -502,3 +502,18 @@ the phase that introduced it, then *accepted*. The owner approved Phase 0 by sta
   not read anything outside itself: pictures it names by path or address are left out, only those
   inside it as data are drawn, and files over 8 MB are not drawn. Text uses the computer's fonts.
   BSD-2-Clause, which resvg brings along (arrayref), is allowed in `deny.toml`. *(owner asked)*
+- **D-137** — 2026-12-20 — AI readiness. At the start of a spider crawl, robots.txt (unless robots.txt
+  is to be ignored) and llms.txt are stored as they are; the checks judge them for twelve AI crawlers
+  named in `crates/rules/src/ai.rs`, grouped as AI search, fetching for a user and training. Only
+  blocking AI search is an error; blocking training is a choice and reported with low priority.
+  llms.txt is a proposal, not a standard, so its checks are low priority, and a web page answering
+  at /llms.txt counts as no file. Asking for the start page as each AI crawler is off unless chosen,
+  since the requests carry the crawlers' names and a firewall that verifies crawlers may take them
+  for fakes; a robot check counts only when the crawler gets it and a web browser doesn't. The
+  robots.txt parser moved to `spidercraft-parse` so that the checks can use it. *(owner asked)*
+- **D-138** — 2026-12-20 — The app and the check texts are translated into German, Spanish, French,
+  Japanese, Korean, Brazilian Portuguese, Swedish and Turkish, with US English as the source. The
+  English text in the code is the key; `apps/desktop/texts/<code>.json` and
+  `crates/rules/texts/<code>.json` hold the translations, and tests require every text in every
+  language with the same placeholders and HTML tags. Japanese and Korean use the fonts that come
+  with Windows. *(owner asked)*

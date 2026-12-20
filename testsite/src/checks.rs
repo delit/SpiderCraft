@@ -148,6 +148,11 @@ const LINKED: &[&str] = &[
     "structured-none",
     "structured-broken",
     "structured-untyped",
+    "structured-incomplete",
+    "ai-search-blocked",
+    "ai-user-blocked",
+    "ai-app-shell",
+    "ai-noai",
 ];
 
 /// The addresses `/sitemap.xml` lists: a linked page, one that no link leads to and two that
@@ -787,6 +792,19 @@ pub fn respond(page: &str, uri: &Uri, port: u16) -> Response {
         "structured-untyped" => {
             d.structured = "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"name\": \"x\"}</script>\n".into();
         }
+        "structured-incomplete" => {
+            d.structured = "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Article\", \"headline\": \"x\"}</script>\n".into();
+        }
+        // robots.txt keeps PerplexityBot out of this page only.
+        "ai-search-blocked" => {}
+        // robots.txt keeps Perplexity-User, which fetches for a user, out of this page only.
+        "ai-user-blocked" => {}
+        // Almost no text, and the empty element a script-built app mounts in.
+        "ai-app-shell" => {
+            d.sentences = 0;
+            d.body = "<div id=\"root\"></div>".into();
+        }
+        "ai-noai" => d.head = "<meta name=\"robots\" content=\"noai, noimageai\">\n".into(),
         // In the sitemap only; no link leads here.
         "sitemap-orphan" => {}
 

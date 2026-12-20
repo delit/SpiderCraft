@@ -552,7 +552,19 @@ fn robots_can_be_turned_off_and_settings_are_kept() {
         .click();
     w.steps(3);
     w.picture("3c-languages");
-    assert!(w.h.query_by_label("Svenska").is_some());
+    for name in [
+        "Deutsch",
+        "English",
+        "Español",
+        "Français",
+        "Português (Brasil)",
+        "Svenska",
+        "Türkçe",
+        "日本語",
+        "한국어",
+    ] {
+        assert!(w.h.query_by_label(name).is_some(), "{name}");
+    }
     w.key(Modifiers::NONE, Key::Escape);
     w.steps(2);
     // Resting on a check explains it in plain words.
@@ -1130,7 +1142,7 @@ fn colours_and_assistants_in_the_settings() {
     w.press("Settings");
     w.press("General");
     w.press("Appearance");
-    w.h.get_by_role_and_label(Role::Slider, "Any other colour")
+    w.h.get_by_role_and_label(Role::Slider, "Any other color")
         .click();
     w.steps(2);
     for _ in 0..3 {
@@ -1321,7 +1333,7 @@ fn a_wide_window_has_the_summary_in_two_columns() {
         .iter()
         .filter(|c| c.priority == "high" && c.urls > 0)
         .count();
-    w.h.get_by_label(&format!("Types of serious problems: {high}"))
+    w.h.get_by_label(&format!("Serious problems: {high}"))
         .click();
     w.steps(3);
     assert!(w.app().prefs.show_findings && w.app().side.search.is_empty());
@@ -1592,13 +1604,13 @@ fn segments_label_filter_and_export() {
     w.key(Modifiers::NONE, Key::Escape);
     // Any colour, from a strip of every hue.
     w.h.get_all_by_role(Role::RadioButton)
-        .rfind(|n| n.accesskit_node().label().as_deref() == Some("Any other colour"))
+        .rfind(|n| n.accesskit_node().label().as_deref() == Some("Any other color"))
         .unwrap()
         .click();
     w.steps(3);
     w.picture("8-any-colour");
     assert!(
-        w.h.query_by_role_and_label(Role::Slider, "Any other colour")
+        w.h.query_by_role_and_label(Role::Slider, "Any other color")
             .is_some()
     );
     w.key(Modifiers::NONE, Key::Escape);
@@ -1612,7 +1624,8 @@ fn pictures_sitemap_and_menu_links() {
     use spidercraft_desktop::app::Action;
     use spidercraft_store::Leave;
     let port = site(10);
-    let mut w = Window::new("pictures", |_| {});
+    // The AI view shows how the server answers AI crawlers only when asked to try them.
+    let mut w = Window::new("pictures", |p| p.crawl.robots.try_ai_crawlers = true);
     let root = format!("http://127.0.0.1:{port}/");
     w.crawl(&root);
     assert!(
@@ -1848,6 +1861,73 @@ fn pictures_sitemap_and_menu_links() {
         w.h.query_all_by_label_contains("Logo").next().is_some(),
         "the alt text of the logo"
     );
+    // In the list too, a picture's address shows the picture, and a right-click tells about it.
+    // The row in the list, above the same address in the lower pane.
+    let logo = |w: &Window| {
+        w.h.query_all_by_label_contains("/images/logo.png")
+            .map(|n| n.rect())
+            .min_by(|a, b| a.top().total_cmp(&b.top()))
+            .unwrap()
+    };
+    w.h.hover_at(logo(&w).center());
+    w.steps(1);
+    std::thread::sleep(Duration::from_millis(600));
+    for _ in 0..200 {
+        if w.app().detail_state.picture.ready().is_some() {
+            break;
+        }
+        w.steps(1);
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    w.steps(2);
+    w.picture("1d-images-preview");
+    assert_eq!(w.app().detail_state.picture.ready(), Some((1, 1)));
+    assert!(w.h.query_by_label("1 × 1 pixels").is_some());
+    let at = logo(&w).center();
+    w.h.hover_at(at);
+    w.h.event(eframe::egui::Event::PointerButton {
+        pos: at,
+        button: eframe::egui::PointerButton::Secondary,
+        pressed: true,
+        modifiers: Modifiers::NONE,
+    });
+    w.h.event(eframe::egui::Event::PointerButton {
+        pos: at,
+        button: eframe::egui::PointerButton::Secondary,
+        pressed: false,
+        modifiers: Modifiers::NONE,
+    });
+    w.steps(3);
+    w.picture("1d-images-menu");
+    assert!(w.h.query_by_label("Download the picture…").is_some());
+    assert!(w.h.query_by_label("Kind: image/png").is_some());
+    w.key(Modifiers::NONE, Key::Escape);
+    w.h.hover_at(eframe::egui::pos2(5.0, 5.0));
+    w.steps(3);
+    assert!(w.app().detail_state.picture.url.is_none());
+
+    // The AI view tells which AI crawlers may read the website and how the server answered them.
+    w.app_mut().table.show(View::Ai, Filter::None);
+    w.settle();
+    w.picture("1f-ai");
+    for text in [
+        "AI crawlers",
+        "GPTBot",
+        "Claude-SearchBot",
+        "Not found (optional)",
+    ] {
+        assert!(w.h.query_by_label(text).is_some(), "{text}");
+    }
+    // robots.txt keeps GPTBot out; the test site's firewall turns Claude-SearchBot away.
+    assert!(w.h.query_by_label("Turned away (403)").is_some());
+    assert!(w.h.query_all_by_label("Blocked").next().is_some());
+    assert!(w.h.query_all_by_label("Answered 200").next().is_some());
+    // Each of its checks lists the addresses it found.
+    w.app_mut()
+        .table
+        .show(View::Ai, Filter::Check("ai.llms_txt_missing".into()));
+    w.settle();
+    assert_eq!(w.app().table.ids.len(), 1);
 
     // A view of headings lists only the pages that have one, until its "No H1" filter is chosen.
     w.app_mut().table.show(View::H1, Filter::None);
@@ -1874,7 +1954,7 @@ fn pictures_sitemap_and_menu_links() {
     assert!(without.iter().all(|has| !*has));
 
     // Pictures: a large button for each opens it in a window of its own.
-    w.press("Visualisation");
+    w.press("Visualization");
     w.picture("2-pictures");
     w.press("Link map");
     assert!(w.app().visual.window(), "a window of its own");
@@ -2122,7 +2202,7 @@ fn ten_thousand_addresses_stay_quick() {
     assert_eq!(w.app().table.ids.len(), 10_004);
 
     // The link map of a large site comes to rest, and quickly.
-    w.press("Visualisation");
+    w.press("Visualization");
     w.press("Link map");
     w.wait("the addresses", |a| {
         a.open.as_ref().unwrap().site_map.is_some()

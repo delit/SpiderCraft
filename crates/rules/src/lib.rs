@@ -3,6 +3,7 @@
 //! [`analyse`] reads a stored crawl, runs every enabled check and saves the findings. It never
 //! fetches anything, so it can be run again with other settings at any time.
 
+pub mod ai;
 mod catalogue;
 mod config;
 mod page;
@@ -312,6 +313,10 @@ pub fn analyse(db: &Path, cfg: &CheckConfig, agent: &str) -> Result<AuditSummary
     // (page, canonical target) pairs, judged once every page's indexability is known.
     let mut canonical_targets: Vec<(i64, i64)> = Vec::new();
     let mut alternates = social::Alternates::default();
+    let ai_report = ai::report(&store)?;
+    let ai_rules = ai_report.robots.as_ref().map(ai::RobotsRules::of);
+    // Whether any page was read for AI services, and whether one says who is behind the site.
+    let (mut read_ai, mut entity) = (false, false);
 
     for u in urls.iter().filter(|u| u.outcome.is_some()) {
         response(u, &mut sink);
@@ -345,6 +350,14 @@ pub fn analyse(db: &Path, cfg: &CheckConfig, agent: &str) -> Result<AuditSummary
                     indexable: reason.is_none(),
                 };
                 page::run(&ctx, cfg, &mut sink);
+                if ctx.indexable || !cfg.only_indexable {
+                    ai::page(&ctx, ai_rules.as_ref(), &mut sink);
+                }
+                read_ai |= facts.read_ai;
+                entity |= facts
+                    .structured
+                    .iter()
+                    .any(|d| d.entity || d.types.iter().any(|t| ai::is_entity(t)));
                 alternates.note(&ctx);
                 if reason.is_none() || !cfg.only_indexable {
                     let first = |p: &[spidercraft_parse::Placed]| p.first().map(|t| t.text.clone());
@@ -384,6 +397,15 @@ pub fn analyse(db: &Path, cfg: &CheckConfig, agent: &str) -> Result<AuditSummary
         failed.then(|| status_text(u))
     };
     alternates.report(why_not, &mut sink);
+    let start = urls.iter().find(|u| u.found_via == "start");
+    if let Some(start) = start {
+        if ai_report.read {
+            ai::site(&ai_report, start, &mut sink);
+        }
+        if read_ai && !entity {
+            sink.flag("structured.no_organization", start.id);
+        }
+    }
     save(&mut sink)?;
 
     for (target, pages) in store.image_usage()? {
@@ -406,6 +428,28 @@ pub fn analyse(db: &Path, cfg: &CheckConfig, agent: &str) -> Result<AuditSummary
 
     let inbound = store.inbound_counts()?;
     let mut not_run = Vec::new();
+    if !ai_report.read {
+        let why = if info.mode == "list" {
+            "a list crawl doesn't read the website's robots.txt and llms.txt"
+        } else {
+            "the crawl was made before SpiderCraft read files for AI services"
+        };
+        for id in [
+            "ai.search_bot_blocked",
+            "ai.user_bot_blocked",
+            "ai.training_bot_blocked",
+            "ai.firewall_blocked",
+            "ai.llms_txt_missing",
+            "ai.llms_txt_invalid",
+        ] {
+            not_run.push((id, why.to_string()));
+        }
+    } else if ai_report.browser.is_none() {
+        not_run.push((
+            "ai.firewall_blocked",
+            "trying the start page as AI crawlers was turned off".to_string(),
+        ));
+    }
     let is_root = |u: &AuditUrl| matches!(u.found_via.as_str(), "start" | "list");
     // "Nothing links here" is only true once the whole site has been read.
     let incomplete = if info.mode == "list" {

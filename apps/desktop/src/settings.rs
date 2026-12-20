@@ -1370,6 +1370,17 @@ fn robots(f: &mut Form, e: &mut Editor) {
         },
     );
     f.card(
+        tr("AI crawlers"),
+        tr("Whether AI services such as ChatGPT, Claude and Perplexity can read the website."),
+        |f| {
+            f.switch(
+                tr("Try the start page as each AI crawler"),
+                tr("One request each at the start of the crawl, to see whether a firewall turns AI crawlers away. The requests carry the crawlers' names, so a firewall that checks where crawlers come from may take them for fake crawlers. Only for websites you look after."),
+                &mut c.robots.try_ai_crawlers,
+            );
+        },
+    );
+    f.card(
         tr("Links marked nofollow"),
         tr("A page can ask robots not to follow some of its links."),
         |f| {
@@ -1921,7 +1932,7 @@ fn searches(f: &mut Form, e: &mut Editor) {
 fn segments_section(f: &mut Form, e: &mut Editor) {
     f.block(
         tr("Groups of addresses"),
-        tr("Give pages of one kind, such as products or the blog, a name and a colour. A segment holds the addresses that contain its text, or match its pattern; an address can be in several. They show as labels in every view and in exports, beside each finding, and in a view of their own."),
+        tr("Give pages of one kind, such as products or the blog, a name and a color. A segment holds the addresses that contain its text, or match its pattern; an address can be in several. They show as labels in every view and in exports, beside each finding, and in a view of their own."),
         |ui| {
             ui.add_space(6.0);
             let list = &mut e.segments;
@@ -2035,7 +2046,7 @@ fn one_segment(ui: &mut Ui, s: &mut Segment) -> bool {
             });
             ui.add_space(14.0);
             ui.vertical(|ui| {
-                caption(ui, tr("Colour"));
+                caption(ui, tr("Color"));
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 3.0;
                     for (hue, name) in segments::hues() {
@@ -2125,7 +2136,7 @@ fn any_colour(ui: &mut Ui, hue: &mut u16) {
     let p = theme::palette(ui);
     let own = !segments::HUES.contains(hue);
     let (rect, response) = ui.allocate_exact_size(vec2(22.0, 22.0), egui::Sense::click());
-    let about = tr("Any other colour");
+    let about = tr("Any other color");
     response.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, own, about));
     let c = rect.center();
     // A wheel of hues, with the chosen colour in the middle when it is an own one.
@@ -2579,8 +2590,8 @@ fn appearance_section(f: &mut Form, e: &mut Editor) {
         |ui| appearance::themes(ui, &mut e.theme, e.accent),
     );
     f.card_block(
-        tr("Accent colour"),
-        tr("For the main button, links, bars and what is selected. Colours with a meaning, such as red for errors, stay as they are."),
+        tr("Accent color"),
+        tr("For the main button, links, bars and what is selected. Colors with a meaning, such as red for errors, stay as they are."),
         |ui| appearance::accents(ui, &mut e.accent),
     );
     let mut percent = (e.zoom * 100.0).round() as u32;
@@ -2677,49 +2688,127 @@ fn flag(ctx: &egui::Context, l: Language) -> Option<egui::Image<'static>> {
     Some(egui::Image::from_texture((texture.id(), vec2(20.0, 13.0))).corner_radius(2))
 }
 
-/// One pixel of a flag, from four points inside it so that slanted lines are smooth.
+/// One pixel of a flag, from four points inside it so that curves and slanted lines are smooth.
 fn flag_pixel(l: Language, x: usize, y: usize, w: usize, h: usize) -> egui::Color32 {
-    use egui::Color32;
     let mut sum = [0u32; 4];
     for (dx, dy) in [(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)] {
-        // In the flag's own units: 60 by 30 for the British one, 16 by 10 for the Swedish one.
         let (u, v) = ((x as f32 + dx) / w as f32, (y as f32 + dy) / h as f32);
-        let c = match l {
-            Language::Swedish => {
-                let (x, y) = (u * 16.0, v * 10.0);
-                if (5.0..7.0).contains(&x) || (4.0..6.0).contains(&y) {
-                    Color32::from_rgb(254, 204, 2)
-                } else {
-                    Color32::from_rgb(0, 106, 167)
-                }
-            }
-            Language::English => {
-                let (x, y) = (u * 60.0, v * 30.0);
-                let (cx, cy) = ((x - 30.0).abs(), (y - 15.0).abs());
-                // The distance to each diagonal.
-                let slant = (60.0f32.powi(2) + 30.0f32.powi(2)).sqrt();
-                let d1 = (x * 30.0 - y * 60.0).abs() / slant;
-                let d2 = (x * 30.0 + y * 60.0 - 1800.0).abs() / slant;
-                if cx < 3.0 || cy < 3.0 {
-                    Color32::from_rgb(200, 16, 46)
-                } else if cx < 5.0 || cy < 5.0 {
-                    Color32::WHITE
-                } else if d1.min(d2) < 1.2 {
-                    Color32::from_rgb(200, 16, 46)
-                } else if d1.min(d2) < 3.0 {
-                    Color32::WHITE
-                } else {
-                    Color32::from_rgb(1, 33, 105)
-                }
-            }
-            Language::System => Color32::TRANSPARENT,
-        };
+        let c = flag_colour(l, u, v);
         for (s, v) in sum.iter_mut().zip(c.to_array()) {
             *s += v as u32;
         }
     }
     let [r, g, b, a] = sum.map(|s| (s / 4) as u8);
-    Color32::from_rgba_premultiplied(r, g, b, a)
+    egui::Color32::from_rgba_premultiplied(r, g, b, a)
+}
+
+/// The colour of a flag at a point, with `u` and `v` from 0 to 1 across and down. The
+/// flags are simplified to what can be seen at the size of a line of text.
+fn flag_colour(l: Language, u: f32, v: f32) -> egui::Color32 {
+    use egui::Color32;
+    let rgb = Color32::from_rgb;
+    // Distance from a point, with the flag drawn 3 by 2 so that circles stay round.
+    let dist = |cx: f32, cy: f32| ((u - cx) * 1.5).hypot(v - cy);
+    let stripes = |colours: &[Color32], t: f32| {
+        colours[((t * colours.len() as f32) as usize).min(colours.len() - 1)]
+    };
+    match l {
+        Language::System => Color32::TRANSPARENT,
+        Language::German => stripes(&[rgb(0, 0, 0), rgb(221, 0, 0), rgb(255, 206, 0)], v),
+        Language::French => stripes(&[rgb(0, 85, 164), Color32::WHITE, rgb(239, 65, 53)], u),
+        Language::Spanish => {
+            if (0.25..0.75).contains(&v) {
+                rgb(255, 196, 0)
+            } else {
+                rgb(198, 11, 30)
+            }
+        }
+        Language::English => {
+            // The United States: thirteen stripes, and stars as dots on blue.
+            if u < 0.4 && v < 7.0 / 13.0 {
+                let (sx, sy) = (u / 0.4 * 6.0, v / (7.0 / 13.0) * 5.0);
+                let (fx, fy) = (sx.fract() - 0.5, sy.fract() - 0.5);
+                if fx.hypot(fy) < 0.22 {
+                    Color32::WHITE
+                } else {
+                    rgb(10, 49, 97)
+                }
+            } else if ((v * 13.0) as usize).is_multiple_of(2) {
+                rgb(179, 25, 66)
+            } else {
+                Color32::WHITE
+            }
+        }
+        Language::Portuguese => {
+            // Brazil: a yellow diamond on green, with a blue globe.
+            let diamond = ((u - 0.5) / 0.42).abs() + ((v - 0.5) / 0.38).abs();
+            if dist(0.5, 0.5) < 0.24 {
+                rgb(0, 39, 118)
+            } else if diamond < 1.0 {
+                rgb(254, 223, 0)
+            } else {
+                rgb(0, 151, 57)
+            }
+        }
+        Language::Swedish => {
+            let (x, y) = (u * 16.0, v * 10.0);
+            if (5.0..7.0).contains(&x) || (4.0..6.0).contains(&y) {
+                rgb(254, 204, 2)
+            } else {
+                rgb(0, 106, 167)
+            }
+        }
+        Language::Turkish => {
+            // A white crescent and star on red.
+            let crescent = dist(0.36, 0.5) < 0.25 && dist(0.42, 0.5) >= 0.2;
+            let star = {
+                let (x, y) = ((u - 0.6) * 1.5, v - 0.5);
+                let r = x.hypot(y);
+                let a = y.atan2(x) + std::f32::consts::FRAC_PI_2;
+                let spike = ((a * 5.0 / std::f32::consts::TAU).fract() - 0.5).abs() * 2.0;
+                r < 0.06 + 0.07 * spike
+            };
+            if crescent || star {
+                Color32::WHITE
+            } else {
+                rgb(227, 10, 23)
+            }
+        }
+        Language::Japanese => {
+            if dist(0.5, 0.5) < 0.3 {
+                rgb(188, 0, 45)
+            } else {
+                Color32::WHITE
+            }
+        }
+        Language::Korean => {
+            // The red and blue circle, and black bars in the corners for the trigrams.
+            let (x, y) = ((u - 0.5) * 1.5, v - 0.5);
+            let r = x.hypot(y);
+            if r < 0.25 {
+                // Red above, blue below, with the curve between them.
+                let curve = if x < 0.0 {
+                    ((x + 0.125).hypot(y) < 0.125) as i32
+                } else {
+                    -(((x - 0.125).hypot(y) < 0.125) as i32)
+                };
+                let red = (y < 0.0 && curve >= 0) || curve > 0;
+                if red {
+                    rgb(205, 46, 58)
+                } else {
+                    rgb(0, 71, 160)
+                }
+            } else {
+                let corner = (u < 0.25 || u > 0.75) && (v < 0.3 || v > 0.7);
+                let along = (u - 0.5).abs() * 1.5 + (v - 0.5).abs();
+                if corner && (0.47..0.62).contains(&along) {
+                    Color32::BLACK
+                } else {
+                    Color32::WHITE
+                }
+            }
+        }
+    }
 }
 
 fn app_section(f: &mut Form, e: &mut Editor) {
@@ -2729,10 +2818,8 @@ fn app_section(f: &mut Form, e: &mut Editor) {
         |ui| {
             let name = |l: Language| match l {
                 Language::System => tr("Same as the computer"),
-                Language::English => "English",
-                Language::Swedish => "Svenska",
+                l => l.native_name(),
             };
-            // Each language with its flag in front, and a screen for the computer's own.
             // A language has its flag in front; the computer's own choice has none.
             let shown = |ui: &Ui, l: Language| -> egui::Atoms<'static> {
                 use egui::IntoAtoms as _;
@@ -2744,8 +2831,9 @@ fn app_section(f: &mut Form, e: &mut Editor) {
             egui::ComboBox::from_id_salt("language")
                 .selected_text(shown(ui, e.language))
                 .width(220.0)
+                .height(400.0)
                 .show_ui(ui, |ui| {
-                    for l in [Language::System, Language::English, Language::Swedish] {
+                    for l in Language::SHOWN {
                         let pictured = shown(ui, l);
                         ui.selectable_value(&mut e.language, l, pictured)
                             .accessible_name(name(l));
@@ -2769,7 +2857,7 @@ fn app_section(f: &mut Form, e: &mut Editor) {
             );
             f.row(
                 tr("Separator in CSV files"),
-                tr("Excel with Swedish settings expects semicolons."),
+                tr("Where numbers are written with a decimal comma, Excel expects semicolons."),
                 |ui| {
                     let all = [
                         Delimiter::ByLanguage,

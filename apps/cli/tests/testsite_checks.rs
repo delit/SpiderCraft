@@ -245,3 +245,41 @@ fn explains_checks() {
     assert!(one.contains("Så åtgärdar du det"));
     assert_eq!(cli(&["checks", "nope"]).status.code(), Some(1));
 }
+
+#[test]
+fn a_firewall_that_turns_away_an_ai_crawler_is_found_when_asked_to_try() {
+    let port = start_site();
+    let dir = temp_dir("ai");
+    let config = dir.join("ai.json");
+    std::fs::write(&config, r#"{"robots": {"try_ai_crawlers": true}}"#).unwrap();
+    let origin = format!("http://127.0.0.1:{port}");
+    let out = ok(&[
+        "crawl",
+        &format!("{origin}/checks/"),
+        "--config",
+        config.to_str().unwrap(),
+        "--max-urls",
+        "5",
+        "--progress",
+        "none",
+        "--out",
+        dir.to_str().unwrap(),
+    ]);
+    let db = out.lines().last().unwrap().trim_start_matches("Database: ");
+    let found = findings(Path::new(db));
+    // The test site's firewall turns Claude-SearchBot away; robots.txt keeps GPTBot out, so it
+    // is never tried.
+    assert_eq!(
+        found.get("ai.firewall_blocked"),
+        Some(&BTreeSet::from([format!("{origin}/checks/")]))
+    );
+    let store = Store::open(Path::new(db)).unwrap();
+    let tried: Vec<String> = store
+        .bot_probes()
+        .unwrap()
+        .into_iter()
+        .map(|p| p.bot)
+        .collect();
+    assert!(tried.contains(&"Claude-SearchBot".to_string()), "{tried:?}");
+    assert!(!tried.contains(&"GPTBot".to_string()), "{tried:?}");
+}

@@ -1067,6 +1067,18 @@
     "why": "Utan typ vet sökmotorer inte vilka regler som gäller, och posten ignoreras.",
     "fix": "Ge varje post en typ från schema.org, till exempel Article, Product eller Organization."
   },
+  "structured.incomplete": {
+    "name": "Strukturerad data saknar fält",
+    "what": "Ett JSON-LD-objekt saknar fält som dess typ behöver, till exempel en artikel utan författare eller datum. Detaljen visar typen och fälten som saknas.",
+    "why": "Sökmotorer och AI-tjänster använder fälten för att avgöra vad sidan är, vem som skrev den och hur aktuell den är. Utan dem ger märkningen kanske inga utökade sökresultat och sidan blir en svagare källa.",
+    "fix": "Lägg till fälten som saknas i JSON-LD-blocket, med samma värden som på sidan."
+  },
+  "structured.no_organization": {
+    "name": "Ingen organisation eller person beskriven",
+    "what": "Ingen sida på webbplatsen beskriver vem som står bakom den med strukturerad data: det finns inget Organization-, LocalBusiness- eller Person-objekt.",
+    "why": "AI-tjänster och sökmotorer kopplar innehåll till den som publicerar det. En organisation som beskrivs med namn, logotyp och profiler gör webbplatsen lättare att känna igen och citera.",
+    "fix": "Lägg till ett Organization-objekt (eller LocalBusiness eller Person) i JSON-LD på startsidan, med name, url, logo och sameAs-länkar till de officiella profilerna."
+  },
   "sitemap.none": {
     "name": "Ingen sitemap hittades",
     "what": "robots.txt anger ingen sitemap, och det finns ingen på /sitemap.xml, eller så gick den inte att läsa.",
@@ -1084,5 +1096,53 @@
     "what": "Sitemapen listar en sida som misslyckas, omdirigerar, är blockerad, är märkt noindex eller anger en annan sida som canonical.",
     "why": "En sitemap ska bara lista sidor som hör hemma i sökresultaten. Andra slösar på crawlningen och gör sitemapen mindre trovärdig.",
     "fix": "Lista bara slutliga, indexerbara adresser: byt omdirigerade mot deras mål och ta bort resten."
+  },
+  "ai.search_bot_blocked": {
+    "name": "AI-sökrobot blockerad",
+    "what": "robots.txt stoppar en eller flera av robotarna som AI-tjänster använder för att hitta och hämta sidor till sina svar, till exempel OAI-SearchBot, Claude-SearchBot eller PerplexityBot. Detaljen visar vilka robotar och vilken regel.",
+    "why": "Sidor som robotarna inte får läsa kan inte visas eller citeras i svaren från ChatGPT, Claude eller Perplexity. Ofta blockerar en gammal regel eller en mall dem av misstag.",
+    "fix": "Om sidorna ska synas i AI-svar, tillåt robotarna i robots.txt. Att blockera robotarna som samlar text för träning är ett separat val och kräver inte att de här blockeras."
+  },
+  "ai.user_bot_blocked": {
+    "name": "AI-hämtare för användare blockerad",
+    "what": "robots.txt stoppar en eller flera av hämtarna som AI-tjänster använder när någon frågar dem om en sida, till exempel ChatGPT-User, Claude-User eller Perplexity-User. Detaljen visar vilka hämtare och vilken regel.",
+    "why": "Hämtarna öppnar bara en sida när en person frågar AI-tjänsten om den. Blockerade kan tjänsten inte läsa sidan åt den personen. De avgör inte vad som visas i AI-sök, så det väger lättare än att blockera sökrobotarna.",
+    "fix": "Om man ska kunna fråga AI-tjänster om sidorna, tillåt hämtarna i robots.txt."
+  },
+  "ai.firewall_blocked": {
+    "name": "Servern avvisar AI-robotar",
+    "what": "SpiderCraft bad om startsidan som varje AI-robot och som en webbläsare. Webbläsaren fick sidan, men några robotar fick ett fel, en robotkontroll eller inget svar. Detaljen visar vilka. Testet använder bara robotarnas namn: en server som kontrollerar var en robot kommer ifrån kan avvisa testet men släppa in den riktiga roboten.",
+    "why": "En brandvägg, ett CDN eller ett botskydd kan avvisa AI-robotar även när robots.txt släpper in dem. Då saknas webbplatsen i AI-svar utan att det syns någon annanstans.",
+    "fix": "Se över botinställningarna i brandväggen eller CDN:et, till exempel Cloudflare, och släpp in de AI-robotar som ska läsa webbplatsen. Ägarna publicerar adresserna de crawlar från, så att de riktiga robotarna kan verifieras."
+  },
+  "ai.js_only_content": {
+    "name": "Innehållet kräver JavaScript",
+    "what": "Sidans HTML har nästan ingen text men tecken på en sida som JavaScript fyller i, till exempel ett tomt #root-element. Detaljen visar tecknen som hittades.",
+    "why": "De flesta AI-robotar läser bara den HTML som servern skickar och kör inte JavaScript. För dem är sidan tom och kan inte citeras. Sökmotorer läser också sådana sidor senare och mindre pålitligt.",
+    "fix": "Skicka innehållet i HTML:en: rendera sidorna på servern (SSR) eller bygg dem i förväg (statisk generering eller prerendering)."
+  },
+  "ai.noai_directive": {
+    "name": "AI-användning nekad (noai)",
+    "what": "En robots-metatagg eller ett X-Robots-Tag-huvud har noai eller noimageai, som ber AI-tjänster att inte använda sidan eller dess bilder.",
+    "why": "Direktiven är ingen standard och få AI-tjänster följer dem, men där de följs utelämnas sidan. Om de kommer från en mall är de ett misstag.",
+    "fix": "Ta bort noai och noimageai om AI-tjänster får använda sidan. Använd i stället robots.txt för att bestämma vilka AI-robotar som får läsa webbplatsen."
+  },
+  "ai.training_bot_blocked": {
+    "name": "AI-träningsrobotar blockerade",
+    "what": "robots.txt stoppar robotar som samlar text för att träna AI-modeller, till exempel GPTBot, ClaudeBot, Google-Extended eller CCBot. Detaljen listar dem.",
+    "why": "Det är ett giltigt val och håller inte webbplatsen borta från AI-sök. Men det kan vara ett misstag, och det modellerna lär sig påverkar hur AI-tjänster beskriver ett varumärke.",
+    "fix": "Bestäm medvetet vilka robotar som får använda innehållet för träning, och låt robots.txt säga det. Robotarna för AI-sök har egna namn."
+  },
+  "ai.llms_txt_missing": {
+    "name": "Ingen llms.txt",
+    "what": "Webbplatsen har ingen /llms.txt, en föreslagen fil som ger AI-tjänster en kort guide i Markdown till webbplatsens viktigaste sidor.",
+    "why": "Det är ett förslag, ingen standard, och ingen stor AI-tjänst har sagt att den använder filen. Den kostar lite att lägga till, och vissa AI-verktyg och utvecklartjänster läser den.",
+    "fix": "Publicera /llms.txt med en #-rubrik med webbplatsens namn, en kort sammanfattning och listor med länkar till de viktigaste sidorna."
+  },
+  "ai.llms_txt_invalid": {
+    "name": "llms.txt följer inte formatet",
+    "what": "/llms.txt finns men följer inte det föreslagna formatet: den är en webbsida, den är tom, den saknar #-rubriken eller har inga länkar. Detaljen visar vad.",
+    "why": "Ett verktyg som läser llms.txt väntar sig Markdown med en rubrik och länkar. En webbsida eller lös text ger det inget att använda.",
+    "fix": "Leverera filen som ren text (text/plain eller text/markdown) som börjar med # och webbplatsens namn, följt av en kort sammanfattning och listor med länkar."
   }
 }

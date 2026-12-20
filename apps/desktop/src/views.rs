@@ -35,6 +35,7 @@ pub enum View {
     Validation,
     Sharing,
     Structured,
+    Ai,
     Segments,
     Accessibility,
     /// What changed since an earlier crawl of the same website. Last in the list.
@@ -42,7 +43,7 @@ pub enum View {
 }
 
 impl View {
-    pub const ALL: [View; 27] = [
+    pub const ALL: [View; 28] = [
         View::Summary,
         View::All,
         View::Internal,
@@ -67,6 +68,7 @@ impl View {
         View::Validation,
         View::Sharing,
         View::Structured,
+        View::Ai,
         View::Segments,
         View::Accessibility,
         View::Changes,
@@ -96,6 +98,7 @@ impl View {
             View::Hreflang => "hreflang",
             View::Sharing => "sharing",
             View::Structured => "structured",
+            View::Ai => "ai",
             View::Links => "links",
             View::Security => "security",
             View::Validation => "validation",
@@ -128,6 +131,7 @@ impl View {
             View::Hreflang => tr("Language versions"),
             View::Sharing => tr("Sharing (Open Graph)"),
             View::Structured => tr("Structured data"),
+            View::Ai => tr("AI readiness"),
             View::Links => tr("Links"),
             View::Security => tr("Security"),
             View::Validation => tr("HTML structure"),
@@ -147,6 +151,12 @@ impl View {
             View::Sitemaps => Base::Sitemap,
             _ => Base::Pages,
         }
+    }
+
+    /// The view shows a page of its own with this filter: the AI view is an overview until one
+    /// of its checks is chosen.
+    pub fn is_overview(self, filter: &Filter) -> bool {
+        !self.lists_addresses() || (self == View::Ai && *filter == Filter::None)
     }
 
     /// The view is a list of addresses, not a page of its own like the summary.
@@ -184,6 +194,7 @@ impl View {
             View::Hreflang => "hreflang",
             View::Sharing => "social",
             View::Structured => "structured",
+            View::Ai => "ai",
             View::Links => "link",
             View::Security => "security",
             View::Validation => "validation",
@@ -272,6 +283,7 @@ impl View {
                 Title,
                 ResponseMs,
             ],
+            View::Ai => vec![Address, Status, Indexable, Title, H1, WordCount, ResponseMs],
             View::Summary | View::All | View::Internal | View::Changes => vec![
                 Address,
                 Status,

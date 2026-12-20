@@ -80,6 +80,8 @@ pub struct Snapshot {
     pub highlights: [Highlights; 2],
     /// The health score, when the checks have run.
     pub health: Option<crate::insights::Health>,
+    /// What the crawl read for AI services, judged.
+    pub ai: spidercraft_core::rules::ai::Report,
 }
 
 pub struct Detail {
@@ -258,6 +260,7 @@ fn answer(s: &Store, segs: &Arc<Matcher>, request: Request) -> anyhow::Result<Re
                 info,
                 audit: s.audit_info()?,
                 health: crate::insights::health_of(s)?,
+                ai: spidercraft_core::rules::ai::report(s)?,
                 overview: s.overview()?,
                 checks: s.check_summary()?,
                 source_saved: pages > 0 && pages == saved,

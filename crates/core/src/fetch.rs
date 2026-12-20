@@ -109,6 +109,26 @@ pub fn build_robots_client(cfg: &CrawlConfig) -> Result<reqwest::Client> {
         .context("building robots.txt client")
 }
 
+/// A client that presents itself with another user agent, such as an AI crawler's, to see
+/// how the server answers it. Follows redirects like the robots.txt client, and waits at most
+/// [`AGENT_TIMEOUT_SECS`]: a slow answer says enough.
+pub fn build_agent_client(cfg: &CrawlConfig, user_agent: &str) -> Result<reqwest::Client> {
+    let secs = cfg.limits.timeout_secs.min(AGENT_TIMEOUT_SECS);
+    reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::limited(5))
+        .user_agent(user_agent)
+        .timeout(Duration::from_secs(secs))
+        .connect_timeout(Duration::from_secs(secs))
+        .gzip(true)
+        .brotli(true)
+        .deflate(true)
+        .build()
+        .context("building HTTP client")
+}
+
+/// The longest wait for an answer when asking as another user agent.
+pub const AGENT_TIMEOUT_SECS: u64 = 8;
+
 pub struct RequestExtras<'a> {
     pub cookie: Option<&'a str>,
     pub basic_auth: Option<(&'a str, &'a str)>,

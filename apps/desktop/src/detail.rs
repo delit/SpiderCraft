@@ -241,7 +241,9 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             Tab::Headers => headers(ui, d),
             Tab::Source => source(ui, d, &open.source, *exporting, detail_state, actions),
         }
-        crate::picture::want(app, hovered);
+        if hovered.is_some() {
+            app.detail_state.picture.wanted = hovered;
+        }
     });
     app.prefs.show_details = open != flip;
 }
@@ -612,6 +614,12 @@ fn link_menu(ui: &mut Ui, l: &LinkReportRow, side: Side, actions: &mut Vec<Actio
         }
         if ui.add(menu_entry(MenuSign::Show, show)).clicked() {
             actions.push(Action::GoTo(url.clone()));
+        }
+        if i == 0 && side == Side::Images {
+            let save = menu_entry(MenuSign::Download, tr("Download the picture…"));
+            if ui.add(save).clicked() {
+                actions.push(Action::DownloadPicture(url.clone()));
+            }
         }
     }
 }

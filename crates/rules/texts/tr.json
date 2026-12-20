@@ -1,0 +1,1148 @@
+{
+  "response.no_response": {
+    "name": "Sunucudan yanıt yok",
+    "what": "URL hiç HTTP yanıtı vermedi: ad çözümlenemedi, bağlantı başarısız oldu ya da zaman aşımı yaşandı.",
+    "why": "Ziyaretçiler ve arama motorları bu URL'den hiçbir şey alamaz.",
+    "fix": "URL'yi bir tarayıcıda açın. Orada da başarısız olursa sunucuyu, DNS'i ve sertifikayı kontrol edin. Çalışıyorsa sunucu yavaş olabilir veya tarayıcı botlarını engelliyor olabilir; daha düşük hızla yeniden tarayın."
+  },
+  "response.redirect_3xx": {
+    "name": "Yönlendiren URL",
+    "what": "URL ziyaretçileri başka bir URL'ye gönderiyor.",
+    "why": "Yönlendirmeler taşınan sayfalar için uygundur ama her biri bekleme süresi ekler; kendi linkleriniz doğrudan son sayfayı göstermelidir.",
+    "fix": "Sitenizdeki linkleri son URL ile değiştirin. Başka yerlerden gelen eski linkler için yönlendirmeyi koruyun."
+  },
+  "response.client_error": {
+    "name": "Sayfa bulunamadı veya reddedildi (4xx)",
+    "what": "Sunucu 404 Not Found veya 403 Forbidden gibi 400 aralığında bir hatayla yanıt verdi.",
+    "why": "Linki izleyenler çıkmaz sokağa düşer ve arama motorları sayfayı kaldırır.",
+    "fix": "URL'ye giden linkleri düzeltin veya kaldırın. Sayfa taşındıysa eski URL'yi en yakın karşılığına yönlendirin."
+  },
+  "response.server_error": {
+    "name": "Sunucu hatası (5xx)",
+    "what": "Sunucu, yeniden denemeden sonra bile isteği işlerken başarısız oldu.",
+    "why": "Sayfa kullanılamaz ve arama motorları bu tür çok sayıda hatayla karşılaşınca taramayı yavaşlatır.",
+    "fix": "Tarama zamanına ait sunucu hata günlüğüne bakın. Hatalar yalnızca tarama sırasında çıkıyorsa sunucu aşırı yükleniyor olabilir."
+  },
+  "response.blocked_robots": {
+    "name": "robots.txt tarafından engellendi",
+    "what": "robots.txt'deki bir kural tarayıcı botlarına bu URL'yi almamalarını söylüyor. Ayrıntı hangi kural olduğunu gösterir.",
+    "why": "Arama motorları sayfayı okuyamaz ve sayfadaki linkler izlenmez. URL tek başına yine de sonuçlarda görünebilir.",
+    "fix": "Sayfanın bulunması gerekiyorsa kuralı kaldırın veya daraltın. Sonuçların dışında kalması gerekiyorsa taramaya izin verip noindex kullanın."
+  },
+  "response.refresh_redirect": {
+    "name": "Refresh ile yönlendirme",
+    "what": "Sayfa, normal bir sunucu yönlendirmesi yerine refresh talimatıyla ziyaretçileri başka yere gönderiyor.",
+    "why": "Daha yavaştır, ekran okuyucuları ve Geri düğmesini karıştırabilir, arama motorları da daha az güvenilir yorumlar.",
+    "fix": "Sunucuda 301 (kalıcı) veya 302 (geçici) yönlendirmeyle değiştirin."
+  },
+  "response.redirect_chain": {
+    "name": "Yönlendirme zinciri",
+    "what": "Bu URL'den son sayfaya ulaşmak için iki veya daha fazla yönlendirme gerekiyor.",
+    "why": "Her adım yükleme süresi ekler ve tarayıcı botları uzun zincirlerden vazgeçer.",
+    "fix": "İlk URL'yi doğrudan sonuncuya yönlendirin ve linkleri son URL ile güncelleyin."
+  },
+  "response.redirect_loop": {
+    "name": "Yönlendirme döngüsü",
+    "what": "Yönlendirmeler daha önce ziyaret edilmiş bir URL'ye geri dönüyor, bu yüzden son sayfaya hiç ulaşılmıyor.",
+    "why": "Kimse sayfayı açamaz; tarayıcılar hata gösterir.",
+    "fix": "Ayrıntıdaki URL'lerin yönlendirme kurallarını inceleyin ve geriye yönlendiren kuralı kaldırın."
+  },
+  "response.external_error": {
+    "name": "Başka bir siteye kırık link",
+    "what": "Link verdiğiniz başka bir sitedeki URL hata döndürdü veya yanıt vermedi.",
+    "why": "Kırık linkler ziyaretçileri rahatsız eder ve ilgisiz bir izlenim bırakır.",
+    "fix": "Önce linki kendiniz açın; bazı siteler tarayıcı botlarını reddeder ama tarayıcıda çalışır. Kırıksa güncelleyin veya kaldırın."
+  },
+  "title.missing": {
+    "name": "Title eksik",
+    "what": "Sayfanın title'ı yok ya da boş.",
+    "why": "Title genellikle arama sonuçlarındaki başlık ve tarayıcı sekmesindeki metindir. Yoksa arama motorları kendisi bir başlık uydurur.",
+    "fix": "Bu sayfanın tam olarak ne hakkında olduğunu söyleyen bir title ekleyin."
+  },
+  "title.duplicate": {
+    "name": "Birden fazla sayfada aynı title",
+    "what": "En az bir başka sayfa tam olarak aynı title'a sahip.",
+    "why": "Ne kullanıcılar ne de arama motorları sonuç listesinde sayfaları ayırt edebilir.",
+    "fix": "Her sayfaya kendi title'ını verin. Sayfalar gerçekten aynıysa birleştirin ya da canonical ile birini gösterin."
+  },
+  "title.multiple": {
+    "name": "Birden fazla title",
+    "what": "Sayfanın kodunda birden fazla title öğesi var.",
+    "why": "Yalnızca biri kullanılır ve istediğiniz olduğundan emin olamazsınız.",
+    "fix": "Tek bir title bırakın. Tekrarlar genellikle her biri kendi title'ını ekleyen bir tema ve bir eklentiden gelir."
+  },
+  "title.too_long": {
+    "name": "Title çok uzun",
+    "what": "Title, arama sonuçlarına genellikle sığandan daha uzun. Piksel genişliği bir tahmindir.",
+    "why": "Sonu muhtemelen kesilir, belki de en önemli kelimeler dahil.",
+    "fix": "Kısaltın veya anahtar kelimeleri başa alın."
+  },
+  "title.too_short": {
+    "name": "Title çok kısa",
+    "what": "Title, arama sonuçlarındaki alanın küçük bir kısmını kullanıyor.",
+    "why": "Birkaç kelime daha, kişinin ne bulacağını anlatabilir ve daha fazla aramayla eşleşebilir.",
+    "fix": "Sayfayı tanımlayan bir şey ekleyin; konu, yer veya kuruluş gibi."
+  },
+  "title.same_as_h1": {
+    "name": "Title ana başlıkla aynı",
+    "what": "Title ve ilk H1 başlığı aynı metne sahip.",
+    "why": "Hata değildir, ama iki farklı ifade sayfayı tanımlamak için iki fırsat verir.",
+    "fix": "Title'a bağlam eklemeyi düşünün, örneğin kuruluşunuzun adını."
+  },
+  "title.outside_head": {
+    "name": "Title head dışında",
+    "what": "Title, head bölümü yerine sayfanın görünen kısmında yer alıyor.",
+    "why": "Arama motorları onu yok sayabilir. Çoğu zaman head'in daha önceki bir yerindeki bir öğe head'i erken kapatmıştır.",
+    "fix": "Title'ı head'e taşıyın. Zaten oradaysa, ondan önce head'e ait olmayan bir öğe arayın."
+  },
+  "description.missing": {
+    "name": "Meta description eksik",
+    "what": "Sayfanın meta description'ı yok ya da boş.",
+    "why": "Bu durumda arama motorları sayfadan bir parça seçer; bu, tıklamaya en iyi davet olmayabilir.",
+    "fix": "Sayfayı özetleyen bir veya iki cümle yazın. En önemli sayfalarınızdan başlayın."
+  },
+  "description.duplicate": {
+    "name": "Birden fazla sayfada aynı meta description",
+    "what": "En az bir başka sayfa tam olarak aynı meta description'a sahip.",
+    "why": "Metin, sayfalar arasında seçim yapmaya yardımcı olmaz.",
+    "fix": "Her sayfa için ayrı bir tane yazın ya da ortak olanı kaldırıp metni arama motorlarının seçmesine bırakın."
+  },
+  "description.multiple": {
+    "name": "Birden fazla meta description",
+    "what": "Sayfanın kodunda birden fazla meta description var.",
+    "why": "Arama motorları herhangi birini kullanabilir veya birleştirebilir.",
+    "fix": "Bir tane bırakın. Bir tema ve bir eklentinin her birinin kendi meta description'ını ekleyip eklemediğini kontrol edin."
+  },
+  "description.too_long": {
+    "name": "Meta description çok uzun",
+    "what": "Meta description, arama sonuçlarının genellikle gösterdiğinden daha uzun. Piksel genişliği bir tahmindir.",
+    "why": "Sonu muhtemelen kesilir.",
+    "fix": "Kısaltın veya ana mesajı başa alın."
+  },
+  "description.too_short": {
+    "name": "Meta description çok kısa",
+    "what": "Meta description, mevcut alanın küçük bir kısmını kullanıyor.",
+    "why": "Daha dolu bir metin, sayfanızı seçmek için daha fazla neden verebilir.",
+    "fix": "Ziyaretçinin sayfada neler öğreneceğini veya yapabileceğini ekleyin."
+  },
+  "description.outside_head": {
+    "name": "Meta description head dışında",
+    "what": "Meta description, head bölümü yerine sayfanın body'sinde yer alıyor.",
+    "why": "Arama motorları onu yalnızca head'de bekler ve yok sayabilir.",
+    "fix": "Head'e taşıyın. Zaten oradaysa, ondan önce head'e ait olmayan bir öğe arayın."
+  },
+  "h1.missing": {
+    "name": "Ana başlık (H1) eksik",
+    "what": "Sayfada metin içeren bir H1 başlığı yok.",
+    "why": "Ana başlık okuyuculara, ekran okuyuculara ve arama motorlarına sayfanın konusunu söyler.",
+    "fix": "İçeriğin en üstüne bir H1 ekleyin. Yalnızca başlık gibi görünen metin, başlık olarak işaretlenmelidir."
+  },
+  "h1.duplicate": {
+    "name": "Birden fazla sayfada aynı ana başlık",
+    "what": "En az bir başka sayfa tam olarak aynı ilk H1'e sahip.",
+    "why": "Ziyaretçiler hangi sayfada olduklarını anlamakta zorlanabilir.",
+    "fix": "Her sayfaya kendi başlığını verin. H1 logonuz veya site adınızsa, H1'i sayfanın konusu için kullanın."
+  },
+  "h1.multiple": {
+    "name": "Birden fazla ana başlık",
+    "what": "Sayfada birden fazla H1 var.",
+    "why": "HTML buna izin verir, ama tek ve net bir ana başlık yapıyı izlemeyi kolaylaştırır.",
+    "fix": "Tüm sayfayı tanımlayan H1'i bırakın, diğerlerini H2 yapın."
+  },
+  "h1.too_long": {
+    "name": "Ana başlık çok uzun",
+    "what": "Bir H1, belirlenen sınırı aşıyor.",
+    "why": "Uzun başlıklar, özellikle mobilde, göz gezdirerek okunması zordur.",
+    "fix": "Başlığı kısaltın ve geri kalanını bir girişe taşıyın."
+  },
+  "h1.non_sequential": {
+    "name": "H1 ilk başlık değil",
+    "what": "Koddaki ilk başlık bir H1 değil.",
+    "why": "Başlıklar sayfanın nasıl kurulduğunu gösterir. Ekran okuyucu kullananlar genellikle başlıklar arasında atlar ve ana başlığı önce bekler.",
+    "fix": "H1'i diğer başlıklardan önce koyun ve seviyeleri sırayla izletin: H1 altında H2, H2 altında H3 vb. Menü ve banner başlıkları çoğu zaman düz metin olabilir."
+  },
+  "h1.alt_text_only": {
+    "name": "Ana başlık yalnızca bir görsel",
+    "what": "H1 bir görsel içeriyor ve metin yok; tek metni görselin alternatif metni.",
+    "why": "Gerçek metin daha net bir sinyaldir ve görsel yüklenmese bile çalışır.",
+    "fix": "Başlığı metin olarak yazın. Görsel bir logoysa onu H1'in dışına alın."
+  },
+  "h2.missing": {
+    "name": "Alt başlık (H2) yok",
+    "what": "Sayfada metin içeren bir H2 başlığı yok.",
+    "why": "Alt başlıklar göz gezdirmeyi kolaylaştırır ve içeriğin nasıl bölündüğünü gösterir.",
+    "fix": "Uzun metinlere H2 başlıkları ekleyin. Kısa sayfaların buna ihtiyacı olmayabilir."
+  },
+  "h2.duplicate": {
+    "name": "Birden fazla sayfada aynı ilk alt başlık",
+    "what": "En az bir başka sayfa tam olarak aynı ilk H2'ye sahip.",
+    "why": "Çoğu zaman sayfanın kendi içeriğinden önce gelen bir bülten kutusu gibi tekrarlanan bir bloktur.",
+    "fix": "İlk H2'nin bu sayfanın içeriğini anlatmasını sağlayın. Tekrarlanan bloklar sonra gelebilir veya daha düşük seviye kullanabilir."
+  },
+  "h2.multiple": {
+    "name": "Birden fazla alt başlık",
+    "what": "Sayfada birden fazla H2 var.",
+    "why": "Bu normaldir ve genellikle iyidir. Sayfanın düzenini gözden geçirebilmeniz için listelenir.",
+    "fix": "Her H2 kendi bölümünü başlatıyorsa düzeltilecek bir şey yok. Listeye ihtiyacınız yoksa kontrolü kapatın."
+  },
+  "h2.too_long": {
+    "name": "Alt başlık çok uzun",
+    "what": "Bir H2, belirlenen sınırı aşıyor.",
+    "why": "Alt başlıklar bir bakışta okunabildiklerinde en iyi işi görür.",
+    "fix": "Kısaltın. Tam bir cümle veya paragraf başlık olarak işaretlenmemelidir."
+  },
+  "h2.non_sequential": {
+    "name": "H1'den sonra başlık seviyesi atlanmış",
+    "what": "Ana başlıktan sonra, herhangi bir H2'den önce H3 veya daha düşük bir başlık geliyor.",
+    "why": "Bir bölüm eksikmiş gibi görünür; bu da sayfayı ekran okuyucuyla izlemeyi zorlaştırır.",
+    "fix": "Seviyeyi boyuta göre değil yapıya göre seçin: H1'in hemen altında H2, H2'nin altında H3. Boyutu stil ile ayarlayın."
+  },
+  "h3.missing": {
+    "name": "H3 başlığı yok",
+    "what": "Sayfada metin içeren bir H3 başlığı yok.",
+    "why": "H3 başlıkları bir H2 altındaki bölümü daha küçük parçalara ayırır. Pek çok sayfanın buna ihtiyacı yoktur; liste yapının derinliğini görmeye yardımcı olur.",
+    "fix": "Bir bölümün kendi parçaları olduğunda H3 ekleyin. Kısa sayfaların hiçbir şeye ihtiyacı yoktur."
+  },
+  "h3.duplicate": {
+    "name": "Birden fazla sayfada aynı ilk H3",
+    "what": "En az bir başka sayfa tam olarak aynı ilk H3'e sahip.",
+    "why": "Çoğu zaman sayfanın kendi içeriği değil, iletişim bilgileri veya kayıt kutusu gibi tekrarlanan bir bloktur.",
+    "fix": "İlk H3'ün bu sayfayı anlatmasını sağlayın ya da tekrarlanan bloklara daha düşük seviye verin veya başlık kullanmayın."
+  },
+  "h3.too_long": {
+    "name": "H3 çok uzun",
+    "what": "Bir H3, belirlenen sınırı aşıyor.",
+    "why": "Başlıklar bir bakışta okunabildiklerinde en faydalıdır.",
+    "fix": "Kısaltın ve tam cümleleri başlık olarak işaretlemeyin."
+  },
+  "h3.non_sequential": {
+    "name": "H2'den sonra başlık seviyesi atlanmış",
+    "what": "Bir H2'den sonra, herhangi bir H3'ten önce H4 veya daha düşük bir başlık geliyor.",
+    "why": "Atlanan seviye bölümde eksik bir parça gibi görünür, bu yüzden sayfayı ekran okuyucuyla izlemek zorlaşır.",
+    "fix": "H2 ile H4 arasına bir H3 koyun veya H4'ü H3 yapın. Seviyeleri yapıya, boyutu stile göre seçin."
+  },
+  "h4.missing": {
+    "name": "H4 başlığı yok",
+    "what": "Sayfada metin içeren bir H4 başlığı yok.",
+    "why": "H4 başlıkları bir H3 altındaki bölümü daha küçük parçalara ayırır. Pek çok sayfanın buna ihtiyacı yoktur; liste yapının derinliğini görmeye yardımcı olur.",
+    "fix": "Bir bölümün kendi parçaları olduğunda H4 ekleyin. Kısa sayfaların hiçbir şeye ihtiyacı yoktur."
+  },
+  "h4.duplicate": {
+    "name": "Birden fazla sayfada aynı ilk H4",
+    "what": "En az bir başka sayfa tam olarak aynı ilk H4'e sahip.",
+    "why": "Çoğu zaman sayfanın kendi içeriği değil, iletişim bilgileri veya kayıt kutusu gibi tekrarlanan bir bloktur.",
+    "fix": "İlk H4'ün bu sayfayı anlatmasını sağlayın ya da tekrarlanan bloklara daha düşük seviye verin veya başlık kullanmayın."
+  },
+  "h4.too_long": {
+    "name": "H4 çok uzun",
+    "what": "Bir H4, belirlenen sınırı aşıyor.",
+    "why": "Başlıklar bir bakışta okunabildiklerinde en faydalıdır.",
+    "fix": "Kısaltın ve tam cümleleri başlık olarak işaretlemeyin."
+  },
+  "h4.non_sequential": {
+    "name": "H3'ten sonra başlık seviyesi atlanmış",
+    "what": "Bir H3'ten sonra, herhangi bir H4'ten önce H5 veya daha düşük bir başlık geliyor.",
+    "why": "Atlanan seviye bölümde eksik bir parça gibi görünür, bu yüzden sayfayı ekran okuyucuyla izlemek zorlaşır.",
+    "fix": "H3 ile H5 arasına bir H4 koyun veya H5'i H4 yapın. Seviyeleri yapıya, boyutu stile göre seçin."
+  },
+  "url.too_long": {
+    "name": "Uzun URL",
+    "what": "URL, belirlenen sınırı aşıyor.",
+    "why": "Uzun URL'ler okunması, paylaşılması ve hatırlanması zordur.",
+    "fix": "Yeni sayfalarda daha kısa adlar kullanın. Mevcut bir URL'yi değiştirmek nadiren buna değer; değiştirirseniz eskisini yönlendirin."
+  },
+  "url.non_ascii": {
+    "name": "URL'de özel karakterler",
+    "what": "URL, temel Latin alfabesi dışında ç, ş veya ğ gibi karakterler içeriyor.",
+    "why": "URL kopyalandığında bunlar %C3%A7 gibi kodlara dönüşür; bu garip görünür ve eski sistemlerde sorun çıkarabilir.",
+    "fix": "Yeni sayfalarda bunları c, s ve g gibi düz harflerle değiştirin."
+  },
+  "url.underscores": {
+    "name": "URL'de alt çizgi",
+    "what": "Yol _ karakterini içeriyor.",
+    "why": "Arama motorları, kelimeler arasındaki boşluk olarak okudukları kısa çizgiyi önerir.",
+    "fix": "Yeni sayfalarda kısa çizgi kullanın. Mevcut URL'ler olduğu gibi kalabilir."
+  },
+  "url.uppercase": {
+    "name": "URL'de büyük harf",
+    "what": "Yol büyük harfler içeriyor.",
+    "why": "Birçok sunucuda /About ve /about farklı URL'lerdir; bu da kopyalara veya kırık linklere yol açabilir.",
+    "fix": "Yeni sayfalarda küçük harf kullanın ve diğer yazımları bunlara yönlendirin."
+  },
+  "url.space": {
+    "name": "URL'de boşluk",
+    "what": "URL, %20 olarak yazılmış bir boşluk içeriyor.",
+    "why": "Biri linki bir mesaja yapıştırdığında link boşlukta kesilebilir.",
+    "fix": "Boşluk yerine kısa çizgi kullanın ve eski URL'yi yönlendirin."
+  },
+  "url.multiple_slashes": {
+    "name": "URL'de çift eğik çizgi",
+    "what": "Yolda art arda iki veya daha fazla eğik çizgi var.",
+    "why": "Genellikle linklerin oluşturulmasındaki bir hatadır ve aynı sayfa iki URL'de bulunabilir.",
+    "fix": "Fazladan eğik çizgiyi ekleyen şablonu veya linki düzeltin ve hatalı URL'yi yönlendirin."
+  },
+  "url.repeated_segment": {
+    "name": "URL'de tekrarlanan bölüm",
+    "what": "Aynı klasör adı yolda birden fazla kez geçiyor. Sayılar yok sayılır.",
+    "why": "Bu, sonu gelmez yeni URL'ler oluşturan hatalı göreli linklerin işareti olabilir.",
+    "fix": "URL'nin nereden linklendiğini kontrol edin. Linkler yanlış oluşturulmuşsa eğik çizgiyle başlamalarını sağlayın."
+  },
+  "url.parameters": {
+    "name": "Parametreli URL",
+    "what": "URL'nin soru işaretinden sonra gelen bir kısmı var.",
+    "why": "Sıralama ve filtreleme, neredeyse aynı içeriğe sahip çok sayıda URL oluşturabilir.",
+    "fix": "Varyantların ana sayfaya canonical verdiğinden emin olun. İçeriği gerçekten değiştiren parametreler sorun değildir."
+  },
+  "url.tracking_parameters": {
+    "name": "Dahili URL'de izleme kodu",
+    "what": "URL, utm_source gibi kampanyaları ölçmek için tasarlanmış bir parametre içeriyor.",
+    "why": "Dahili linklerde sayfa kopyaları oluşturur ve istatistiklerinizde ziyaretçinin gerçekte nereden geldiğinin üzerine yazar.",
+    "fix": "Kendi sitenizdeki linklerden izleme kodunu kaldırın."
+  },
+  "content.exact_duplicate": {
+    "name": "Birebir aynı sayfalar",
+    "what": "En az bir başka URL tam olarak aynı kodu sunuyor.",
+    "why": "Arama motorları bunlardan birini seçer, belki istediğinizi değil, ve diğerleri onunla rekabet eder.",
+    "fix": "Bir URL bırakıp diğerlerini ona yönlendirin veya canonical ekleyin."
+  },
+  "content.low_word_count": {
+    "name": "Az metin",
+    "what": "İçerik, belirlenen sınırdan daha az kelime içeriyor. Menüler ve altbilgiler sayılmaz.",
+    "why": "Zayıf içerikli bir sayfa ziyaretçinin sorusunu yanıtlamayabilir. Ama kısa bir sayfa da tam olarak doğru olabilir.",
+    "fix": "Sayfanın işini görüp görmediğini sorgulayın. Eksik olanı ekleyin veya ilgili bir sayfayla birleştirin."
+  },
+  "content.lorem_ipsum": {
+    "name": "Yer tutucu metin",
+    "what": "Sayfa lorem ipsum türünden sahte metin içeriyor.",
+    "why": "Sayfanın bitmeden yayımlandığını gösterir.",
+    "fix": "Sahte metni gerçek metinle değiştirin veya sayfayı yayından kaldırın."
+  },
+  "content.soft_404": {
+    "name": "Hata sayfası gibi görünüyor ama OK yanıtı veriyor",
+    "what": "Metin sayfanın bulunamadığını söylüyor, ama sunucu her şeyin yolunda olduğunu bildiriyor (200).",
+    "why": "Arama motorları hata sayfasını dizine ekleyebilir ve kırık linkler fark edilmez.",
+    "fix": "Var olmayan sayfalar için sunucunun 404 veya 410 döndürmesini sağlayın."
+  },
+  "image.too_large": {
+    "name": "Büyük görsel dosyası",
+    "what": "Görsel dosyası belirlenen sınırı aşıyor.",
+    "why": "Ağır görseller, özellikle mobil ağlarda, yavaş sayfaların en yaygın nedenidir.",
+    "fix": "Görseli gösterildiği boyuta küçültün ve WebP veya AVIF gibi modern bir formatta kaydedin."
+  },
+  "image.alt_missing": {
+    "name": "alt özniteliği olmayan görsel",
+    "what": "Görselin hiç alt özniteliği yok.",
+    "why": "Ekran okuyucular bunun yerine dosya adını okuyabilir ve arama motorları hiçbir açıklama almaz.",
+    "fix": "Görseli alt içinde kısaca tanımlayın. Yalnızca süs ise boş alt kullanın (alt=\"\")."
+  },
+  "image.alt_empty": {
+    "name": "Boş alternatif metinli görsel",
+    "what": "Görselde alt=\"\" var; bu, ekran okuyuculara onu atlamalarını söyler.",
+    "why": "Süs için doğrudur, ama bilgi taşıyan görseller için yanlıştır.",
+    "fix": "Listeyi gözden geçirip anlam taşıyan görselleri tanımlayın. Diğerlerini bırakın."
+  },
+  "image.alt_too_long": {
+    "name": "Uzun alternatif metin",
+    "what": "Alternatif metin belirlenen sınırı aşıyor.",
+    "why": "Ekran okuyucular onu atlama imkânı olmadan tek seferde okur.",
+    "fix": "Alternatif metni bir cümleyle sınırlayın ve uzun açıklamaları sayfa metnine koyun."
+  },
+  "image.missing_dimensions": {
+    "name": "Boyutu belirtilmemiş görsel",
+    "what": "Görselin width veya height özniteliği yok.",
+    "why": "Tarayıcı ona yer ayıramaz, bu yüzden sayfa yüklenirken içerik kayabilir.",
+    "fix": "Kodda width ve height belirtin. Boyut stil dosyanızda sabit oranla ayarlanmışsa bunu yok sayabilirsiniz."
+  },
+  "canonical.missing": {
+    "name": "Canonical yok",
+    "what": "Sayfa ana URL'sinin hangisi olduğunu belirtmiyor.",
+    "why": "Sayfaya birden fazla URL'den ulaşılabiliyorsa arama motorları hangisini göstereceğini tahmin etmek zorundadır.",
+    "fix": "Sayfanın kendi URL'sine ya da bu bir kopyaysa ana sürüme canonical ekleyin."
+  },
+  "canonical.multiple": {
+    "name": "Birden fazla canonical",
+    "what": "Sayfa ana URL'sini birden fazla kez belirtiyor.",
+    "why": "Arama motorları hepsini yok sayabilir.",
+    "fix": "Bir tane bırakın. Kodu, HTTP başlığını ve varsa SEO eklentisini kontrol edin."
+  },
+  "canonical.conflicting": {
+    "name": "Çelişen canonical'lar",
+    "what": "Sayfada farklı URL'leri gösteren birden fazla canonical var.",
+    "why": "Talimatlar birbiriyle çelişir, bu yüzden arama motorları kendileri karar verir.",
+    "fix": "Ana URL'ye karar verin ve diğerlerini kaldırın."
+  },
+  "canonical.relative": {
+    "name": "Canonical'da eksik URL",
+    "what": "Canonical, https:// ve alan adıyla birlikte tam URL'yi içermiyor.",
+    "why": "Çalışır, ama site birden fazla alan adında yanıt veriyorsa her kopya kendini gösterir.",
+    "fix": "Tam URL'yi yazın."
+  },
+  "canonical.fragment": {
+    "name": "# kısmı içeren canonical",
+    "what": "Canonical URL bir # ve ardından gelen metni içeriyor.",
+    "why": "# sonrası yalnızca sayfadaki bir yeri gösterir ve arama motorları tarafından yok sayılır. URL'nin yanlış oluşturulduğunu düşündürür.",
+    "fix": "# işaretini ve sonrasındaki her şeyi kaldırın."
+  },
+  "canonical.outside_head": {
+    "name": "Canonical head dışında",
+    "what": "Canonical, head bölümü yerine sayfanın body'sinde yer alıyor.",
+    "why": "Arama motorları oradaki canonical'ları bilerek yok sayar.",
+    "fix": "Head'e taşıyın. Zaten oradaysa, ondan önce head'e ait olmayan bir öğe arayın."
+  },
+  "canonical.non_indexable_target": {
+    "name": "Canonical dizine eklenemeyen bir sayfayı gösteriyor",
+    "what": "Ana olarak belirtilen URL yönlendiriyor, hata veriyor, engellenmiş veya noindex içeriyor.",
+    "why": "Arama motorlarından gösteremeyecekleri bir sayfayı göstermelerini istiyorsunuz, bu yüzden ikisi de kaybolabilir.",
+    "fix": "Canonical'ı çalışan ve dizine eklenebilir bir sayfaya yönlendirin."
+  },
+  "canonical.unlinked": {
+    "name": "Linksiz ana sayfa",
+    "what": "URL canonical olarak belirtilmiş, ama sitedeki hiçbir normal link ona gitmiyor.",
+    "why": "Linkler hangi sayfaların önemli olduğunu gösterir. Arama motorları onun gerçekten ana sayfa olduğundan şüphe edebilir.",
+    "fix": "Menülerde ve metinlerde varyantlar yerine ana URL'ye link verin."
+  },
+  "directive.noindex": {
+    "name": "Noindex",
+    "what": "Sayfa arama motorlarından kendisini sonuçlarda göstermemelerini istiyor.",
+    "why": "Bazı sayfalar için doğrudur, ama geliştirmeden kalmışsa ciddidir.",
+    "fix": "Listeyi gözden geçirin ve bulunması gereken sayfalardan noindex'i kaldırın."
+  },
+  "directive.nofollow": {
+    "name": "Tüm sayfa için nofollow",
+    "what": "Sayfa arama motorlarından linklerinin hiçbirini izlememelerini istiyor.",
+    "why": "Yalnızca buradan linklenen sayfalar hiç keşfedilmeyebilir.",
+    "fix": "Açık bir nedeniniz yoksa kaldırın. Gerekirse belirli linkleri işaretleyin."
+  },
+  "directive.none": {
+    "name": "“none” robots talimatı",
+    "what": "none değeri noindex ve nofollow'un birlikte kullanılmasıyla aynıdır.",
+    "why": "Sayfa sonuçların dışında kalır ve linkleri izlenmez. Kelime kolayca “kısıtlama yok” olarak yanlış anlaşılır.",
+    "fix": "Sayfanın bulunması gerekiyorsa kaldırın. Aksi halde anlamın net olması için noindex, nofollow yazın."
+  },
+  "directive.other": {
+    "name": "Diğer robots talimatları",
+    "what": "Sayfa, arama motorlarının onu nasıl gösterebileceğini sınırlıyor; örneğin snippet uzunluğu veya görsel kullanımı.",
+    "why": "Talimatlar sayfanın sonuçlarda nasıl göründüğünü etkiler.",
+    "fix": "Sınırların bilinçli olduğunu kontrol edin."
+  },
+  "directive.outside_head": {
+    "name": "Robots talimatı head dışında",
+    "what": "Bir meta robots etiketi, head bölümü yerine sayfanın body'sinde yer alıyor.",
+    "why": "Arama motorları onu farklı işleyebilir, bu yüzden ona güvenemezsiniz.",
+    "fix": "Head'e taşıyın. Zaten oradaysa, ondan önce head'e ait olmayan bir öğe arayın."
+  },
+  "link.deep_page": {
+    "name": "Ana sayfadan uzak sayfa",
+    "what": "Taramanın başladığı yerden buraya ulaşmak, belirlenen sınırdan daha fazla tıklama gerektiriyor.",
+    "why": "Derindeki sayfalar daha az ziyaretçi tarafından bulunur ve daha seyrek taranır.",
+    "fix": "Önemli sayfalara ana sayfadan, menülerden veya genel bakış sayfalarından link verin."
+  },
+  "link.no_internal_outlinks": {
+    "name": "Çıkmaz sokak",
+    "what": "Sayfada sitedeki diğer sayfalara hiç link yok.",
+    "why": "Ziyaretçiler yalnızca geri dönebilir. JavaScript ile oluşturulan linkler bu taramada görülmez, bu yüzden sayfa doğru görünüyorsa kontrol edin.",
+    "fix": "Bir menü veya ilgili sayfalara linkler ekleyin."
+  },
+  "link.many_internal_outlinks": {
+    "name": "Çok fazla dahili link",
+    "what": "Sayfada aynı siteye giden, belirlenen sınırdan fazla link var.",
+    "why": "Önemli linkler diğerlerinin arasında kaybolur.",
+    "fix": "Uzun listeleri birden fazla sayfaya bölün ve büyük menüleri sadeleştirin."
+  },
+  "link.many_external_outlinks": {
+    "name": "Çok fazla harici link",
+    "what": "Sayfada başka sitelere giden, belirlenen sınırdan fazla link var.",
+    "why": "Bir link koleksiyonu gibi görünebilir. Yorum spam'inin veya hacklenmiş bir sayfanın işareti de olabilir.",
+    "fix": "Linkleri tanıdığınızdan emin olun ve okuyucuya yardımcı olmayanları kaldırın."
+  },
+  "link.empty_anchor": {
+    "name": "Metinsiz link",
+    "what": "Bir dahili linkin metni, alternatif metinli görseli veya gizli etiketi (aria-label ya da title) yok.",
+    "why": "Ekran okuyucular linkin nereye gittiğini söyleyemez, arama motorları da ipucu alamaz.",
+    "fix": "Bir anchor text ekleyin. Link bir simgeyse görsele alternatif metin verin."
+  },
+  "link.non_descriptive_anchor": {
+    "name": "Belirsiz anchor text",
+    "what": "Bir dahili linkin metni “buraya tıklayın” veya “devamını oku” gibi.",
+    "why": "Metin linkin nereye gittiğini söylemez; bu, ekran okuyucuyla linkleri listeleyenler için önemlidir.",
+    "fix": "Anchor text'in hedefi adlandırmasını sağlayın, örneğin “Çalışma saatleri”."
+  },
+  "link.internal_nofollow": {
+    "name": "Nofollow'lu dahili link",
+    "what": "Kendi sitenize giden bir link nofollow olarak işaretlenmiş.",
+    "why": "Arama motorlarına kendi sayfanıza güvenmemelerini söylüyorsunuz; sayfa keşfedilmeyebilir.",
+    "fix": "Site içindeki linklerden nofollow'u kaldırın."
+  },
+  "link.localhost": {
+    "name": "Yerel bilgisayara link",
+    "what": "Sayfa, localhost'a veya yalnızca geliştiricinin bilgisayarında bulunan benzer bir URL'ye link veriyor.",
+    "why": "Link başka kimse için çalışmaz.",
+    "fix": "Herkese açık URL ile değiştirin. Sitede benzer başka durumlar arayın."
+  },
+  "security.http_url": {
+    "name": "Şifrelenmemiş sayfa (HTTP)",
+    "what": "Sayfa https:// yerine http:// üzerinden sunuluyor.",
+    "why": "Ağdaki başkaları içeriği okuyabilir ve değiştirebilir; tarayıcılar da sayfayı güvenli değil olarak işaretler.",
+    "fix": "Bir sertifika edinin, tüm http URL'lerini https'e yönlendirin ve dahili linkleri güncelleyin."
+  },
+  "security.mixed_content": {
+    "name": "Güvenli sayfada güvensiz dosyalar (karışık içerik)",
+    "what": "Şifreli bir sayfa görselleri, betikleri, stilleri veya frame'leri şifrelenmemiş http üzerinden yüklüyor.",
+    "why": "Tarayıcılar bu dosyaların çoğunu engeller, bu yüzden sayfa bozuk görünebilir.",
+    "fix": "URL'leri https olarak değiştirin."
+  },
+  "security.insecure_form": {
+    "name": "Şifrelenmemiş form",
+    "what": "Bir form http üzerinden gönderiliyor veya http ile yüklenen bir sayfada bulunuyor.",
+    "why": "Ziyaretçilerin yazdıkları yolda okunabilir veya değiştirilebilir. Tarayıcılar bu konuda uyarır.",
+    "fix": "Hem sayfa hem de formun gönderildiği URL için https kullanın."
+  },
+  "security.unsafe_blank_target": {
+    "name": "Korumasız yeni sekme linki",
+    "what": "Başka bir siteye giden link rel=\"noopener\" olmadan yeni sekmede açılıyor.",
+    "why": "Eski tarayıcılarda diğer site sekmenizi kontrol edebilir. Modern tarayıcılar kendilerini korur.",
+    "fix": "target=\"_blank\" içeren linklere rel=\"noopener\" ekleyin."
+  },
+  "security.protocol_relative": {
+    "name": "http veya https içermeyen URL",
+    "what": "Bir link veya dosya URL'si // ile başlıyor ve sayfanın protokolünü kullanıyor.",
+    "why": "Şifrelenmemiş bir sayfada dosya da şifrelenmeden alınır. Bu tekniğin artık hiçbir avantajı yoktur.",
+    "fix": "Başa https:// yazın."
+  },
+  "security.missing_hsts": {
+    "name": "HSTS eksik",
+    "what": "Yanıtta Strict-Transport-Security başlığı yok.",
+    "why": "Bu başlık, biri URL'yi https olmadan yazsa bile tarayıcıların her zaman https kullanmasını sağlar.",
+    "fix": "Başlığı sunucuya ekleyin. Kısa bir süreyle başlayın ve her şeyin https ile çalıştığından emin olunca uzatın."
+  },
+  "security.missing_csp": {
+    "name": "Content Security Policy eksik",
+    "what": "Sayfada Content-Security-Policy yok.",
+    "why": "Politika hangi betiklerin çalışabileceğini sınırlar ve biri kod enjekte etmeyi başarırsa zararı azaltır.",
+    "fix": "Siteyi geliştirenlerle birlikte bir politika oluşturun. Bir hata sayfanın bazı kısımlarını engelleyebileceğinden önce report-only modunda test edin."
+  },
+  "security.missing_nosniff": {
+    "name": "Tür tahminine karşı koruma eksik",
+    "what": "Yanıtta X-Content-Type-Options: nosniff başlığı yok.",
+    "why": "Bu başlık olmadan tarayıcı bir dosyanın türünü tahmin edebilir ve betik olmaması gereken bir şeyi çalıştırabilir.",
+    "fix": "Başlığı sunucuda tüm yanıtlar için ekleyin."
+  },
+  "security.missing_frame_options": {
+    "name": "Sayfa başka siteler tarafından gömülebilir",
+    "what": "Ne X-Frame-Options ne de Content-Security-Policy içindeki frame-ancestors, sayfayı bir frame içinde kimin gösterebileceğini sınırlıyor.",
+    "why": "Başka bir site sayfanızı kendi sayfasının altına yerleştirip ziyaretçileri tıklamaya kandırabilir.",
+    "fix": "X-Frame-Options: SAMEORIGIN veya frame-ancestors 'self' ekleyin. Sayfa gömülmek için tasarlandıysa istisna yapın."
+  },
+  "security.weak_referrer_policy": {
+    "name": "Referrer-Policy eksik veya zayıf",
+    "what": "Sayfa, tam URL'lerin başka sitelere gönderilmesini engelleyen bir politika belirtmiyor.",
+    "why": "URL'ler kişisel veya dahili bilgiler içerebilir. Modern tarayıcıların güvenli bir varsayılanı vardır, eskilerin yoktur.",
+    "fix": "Referrer-Policy: strict-origin-when-cross-origin ekleyin."
+  },
+  "security.bad_content_type": {
+    "name": "Yanlış veya eksik dosya türü",
+    "what": "Content-Type başlığı eksik, geçersiz veya dosyanın içeriğiyle uyuşmuyor.",
+    "why": "Tarayıcılar dosyayı yanlış gösterebilir veya kullanmayı reddedebilir; arama motorları da onu yok sayabilir.",
+    "fix": "Sunucuda doğru türü ayarlayın; örneğin sayfalar için text/html, PNG görseller için image/png."
+  },
+  "validation.invalid_head_element": {
+    "name": "Head'e ait olmayan öğe",
+    "what": "Head bölümü orada izin verilmeyen bir şey içeriyor. Ayrıntı neyin nerede olduğunu gösterir.",
+    "why": "Tarayıcı head'i bu noktada sonlandırır. Sonrasındaki title, meta description ve canonical'lar yok sayılabilir.",
+    "fix": "Öğeyi body'ye taşıyın. İzleme kodları ve eklentiler yaygın nedenlerdir."
+  },
+  "validation.missing_head": {
+    "name": "Head etiketi yok",
+    "what": "Kodda <head> etiketi yok.",
+    "why": "HTML buna izin verir, ama head'deki hataları bulmayı zorlaştırır ve çoğu zaman bozuk bir şablonun işaretidir.",
+    "fix": "Title'ı, meta etiketlerini ve linkleri <head>…</head> içine koyun."
+  },
+  "validation.multiple_head": {
+    "name": "Birden fazla head etiketi",
+    "what": "Kodda birden fazla <head> etiketi var.",
+    "why": "Yalnızca ilki sayılır. Diğerlerindekiler yanlış yere düşebilir.",
+    "fix": "Tek bir head'de birleştirin. Başka sayfaları bütünüyle içeren şablonları kontrol edin."
+  },
+  "validation.missing_body": {
+    "name": "Body etiketi yok",
+    "what": "Kodda <body> etiketi yok.",
+    "why": "HTML buna izin verir, ama çoğu zaman sayfanın kesildiğinin veya şablonun eksik olduğunun işaretidir.",
+    "fix": "Sayfa içeriğini <body>…</body> içine koyun."
+  },
+  "validation.multiple_body": {
+    "name": "Birden fazla body etiketi",
+    "what": "Kodda birden fazla <body> etiketi var.",
+    "why": "Tarayıcılar bunları birleştirir ve sonuç istediğiniz gibi olmayabilir.",
+    "fix": "Bir tane bırakın. Neden çoğu zaman başka bir sayfanın içine yapıştırılmış bütün bir sayfadır."
+  },
+  "validation.element_order": {
+    "name": "Sayfa bölümleri yanlış sırada",
+    "what": "<html> veya <head> etiketinden önce orada olmaması gereken bir şey var.",
+    "why": "Tarayıcı içeriği taşır ve head'in bazı kısımları yok sayılabilir.",
+    "fix": "Sıra <html>, <head>, <body> olmalıdır. Şablondan önce yazdırılan kod veya metin arayın."
+  },
+  "validation.document_too_large": {
+    "name": "Çok büyük sayfa",
+    "what": "Yalnızca HTML kodu, görseller hariç, belirlenen sınırı aşıyor.",
+    "why": "Sayfa yavaş yüklenir ve arama motorları sona gelmeden okumayı bırakabilir.",
+    "fix": "İçeriği birden fazla sayfaya bölün; gömülü görselleri, stilleri ve verileri ayrı dosyalara taşıyın."
+  },
+  "a11y.image_alt": {
+    "name": "Metin alternatifi olmayan görsel",
+    "what": "Bir görselin alt özniteliği veya başka bir adı yok.",
+    "why": "Görseli göremeyenler hiçbir şey alamaz ya da dosya adını duyar.",
+    "fix": "Görselin ne gösterdiğini söyleyen bir alternatif metin verin; yalnızca süsse alt=\"\" kullanın."
+  },
+  "a11y.area_alt": {
+    "name": "Metinsiz tıklanabilir görsel alanı",
+    "what": "Bir görsel haritasındaki linkli alanın alternatif metni yok.",
+    "why": "Ekran okuyucu alanın nereye götürdüğünü söyleyemez.",
+    "fix": "Her linkli <area> öğesine hedefini adlandıran bir alternatif metin verin."
+  },
+  "a11y.input_image_alt": {
+    "name": "Metinsiz görsel düğme",
+    "what": "Bir <input type=\"image\"> öğesinin alternatif metni yok.",
+    "why": "Düğme ne yaptığı söylenmeden duyurulur.",
+    "fix": "Düğmenin ne yaptığını söyleyen bir alternatif metin ekleyin, örneğin “Ara”."
+  },
+  "a11y.object_alt": {
+    "name": "Metinsiz gömülü nesne",
+    "what": "Bir <object> öğesinin içinde metin, aria-label veya title yok.",
+    "why": "Nesnenin gösterdiği şey, onu göremeyenler için kaybolur.",
+    "fix": "Nesnenin içine bir metin alternatifi koyun veya aria-label ile adlandırın."
+  },
+  "a11y.role_img_alt": {
+    "name": "Adı olmayan çizilmiş görsel",
+    "what": "Görsel olarak işaretlenmiş bir öğenin (role=\"img\", çoğu zaman bir SVG) adı yok.",
+    "why": "Ne gösterdiği söylenmeden görsel olarak duyurulur.",
+    "fix": "aria-label, aria-labelledby veya SVG içinde bir <title> ile adlandırın."
+  },
+  "a11y.button_name": {
+    "name": "Adı olmayan düğme",
+    "what": "Bir <button> öğesinin metni, alternatif metni veya etiketi yok.",
+    "why": "Düğme yalnızca “düğme” olarak duyurulur, bu yüzden kimse ne yaptığını bilmez.",
+    "fix": "Düğmeye metin ya da alternatif metinli bir görsel koyun veya aria-label ile adlandırın."
+  },
+  "a11y.input_button_name": {
+    "name": "Adı olmayan input düğmesi",
+    "what": "Bir <input> düğmesinin gösterilecek değeri yok ya da değer boş.",
+    "why": "Düğmenin ne ekranda ne de ekran okuyucuda metni olur.",
+    "fix": "Ona bir değer verin, örneğin value=\"Gönder\"."
+  },
+  "a11y.link_name": {
+    "name": "Adı olmayan link",
+    "what": "Bir linkin metni, alternatif metni veya etiketi yok.",
+    "why": "Yalnızca “link” olarak ya da URL'siyle duyurulur.",
+    "fix": "Linke metin koyun, görseline alternatif metin verin veya aria-label ile adlandırın."
+  },
+  "a11y.label": {
+    "name": "Etiketsiz form alanı",
+    "what": "Doldurulacak veya seçilecek bir alanın etiketi, title'ı veya başka bir adı yok.",
+    "why": "Ekran okuyucu veya sesli kontrol kullananlar ne gireceklerini bilemez.",
+    "fix": "Bir <label> öğesini for=\"…\" ile alana bağlayın ya da alanı onunla sarın."
+  },
+  "a11y.multiple_labels": {
+    "name": "Birden fazla etiketli form alanı",
+    "what": "Aynı alana birden fazla <label> ait.",
+    "why": "Ekran okuyucular farklı etiketler okur ya da yalnızca birini okur.",
+    "fix": "Her alana bir etiket bırakın; ek yardımı aria-describedby içine koyun."
+  },
+  "a11y.frame_title": {
+    "name": "Başlıksız frame",
+    "what": "Bir <iframe> veya <frame> öğesinin title'ı yok.",
+    "why": "Frame'ler arasında gezinenler her birinin ne içerdiğini bilemez.",
+    "fix": "Frame'e kısa bir başlık verin, örneğin title=\"Ofis yol haritası\"."
+  },
+  "a11y.html_lang": {
+    "name": "Sayfa dili belirtilmemiş",
+    "what": "<html> öğesinin lang özniteliği yok.",
+    "why": "Ekran okuyucular metni yanlış ses ve kurallarla telaffuz eder.",
+    "fix": "Dili ekleyin, örneğin <html lang=\"tr\">."
+  },
+  "a11y.html_lang_valid": {
+    "name": "Sayfa dili bir dil kodu değil",
+    "what": "Sayfanın lang değeri geçerli bir dil kodu değil.",
+    "why": "Metin yanlış telaffuzla okunabilir.",
+    "fix": "“tr”, “en” veya “tr-TR” gibi bir kod kullanın."
+  },
+  "a11y.lang_mismatch": {
+    "name": "İki farklı sayfa dili",
+    "what": "Sayfanın lang ve xml:lang değerleri farklı diller belirtiyor.",
+    "why": "Programlar hangisinin doğru olduğunu bilemez.",
+    "fix": "İkisinin de aynı dili belirtmesini sağlayın veya xml:lang'i kaldırın."
+  },
+  "a11y.document_title": {
+    "name": "Başlıksız sayfa",
+    "what": "Sayfanın <title> öğesi yok ya da boş.",
+    "why": "Başlık, ekran okuyucunun söylediği ilk şey ve sekmelerle geçmişte görünen metindir.",
+    "fix": "Her sayfaya konusunu söyleyen kısa bir başlık verin."
+  },
+  "a11y.bypass": {
+    "name": "İçeriğe atlamanın yolu yok",
+    "what": "Sayfada main bölgesi, başlık veya sayfa içi bir yere link yok.",
+    "why": "Klavye ve ekran okuyucu kullananlar her sayfada menüdeki tüm linklerden geçmek zorunda kalır.",
+    "fix": "İçeriği <main> içine koyun, başlıklar kullanın veya “İçeriğe atla” linki ekleyin."
+  },
+  "a11y.blink": {
+    "name": "Yanıp sönen veya kayan metin",
+    "what": "Sayfa <blink> veya <marquee> kullanıyor.",
+    "why": "Hareketli metin zor okunur ve durdurulamaz.",
+    "fix": "Metni sabit gösterin; hareketi kullanıcının başlatmasına izin verin."
+  },
+  "a11y.meta_refresh": {
+    "name": "Sayfa kendi kendine yenileniyor veya ilerliyor",
+    "what": "Bir meta refresh, belirli bir süre sonra sayfayı değiştiriyor.",
+    "why": "Yavaş okuyanlar bitirmeden ipi, ya da sayfayı, kaybeder.",
+    "fix": "Zamanlı yenilemeyi kaldırın; taşınan sayfaları sunucu yönlendirmesiyle gönderin."
+  },
+  "a11y.dl": {
+    "name": "Başka içerik barındıran tanım listesi",
+    "what": "Bir <dl> öğesinin <dt>, <dd> ve bunların grupları dışında çocukları var.",
+    "why": "Liste yanlış ya da liste olarak hiç duyurulmaz.",
+    "fix": "Bir <dl> içine doğrudan yalnızca <dt> ve <dd> (isteğe bağlı olarak bir <div> içinde) koyun."
+  },
+  "a11y.dlitem": {
+    "name": "Liste dışında terim veya açıklama",
+    "what": "Bir <dt> veya <dd>, bir <dl> içinde değil.",
+    "why": "Terim ile açıklama arasındaki bağ kaybolur.",
+    "fix": "<dt> ve <dd> öğelerini bir <dl> içine koyun."
+  },
+  "a11y.list": {
+    "name": "Başka içerik barındıran liste",
+    "what": "Bir <ul> veya <ol> öğesinin <li> dışında çocukları var.",
+    "why": "Ekran okuyucular listeyi yanlış sayar.",
+    "fix": "Listedeki her şeyi <li> öğelerinin içine koyun."
+  },
+  "a11y.listitem": {
+    "name": "Liste dışında liste öğesi",
+    "what": "Bir <li> doğrudan <ul>, <ol> veya <menu> içinde değil.",
+    "why": "Bir listenin parçası olarak duyurulmaz.",
+    "fix": "<li> öğesini doğrudan bir liste öğesinin içine koyun."
+  },
+  "a11y.aria_hidden_body": {
+    "name": "Tüm sayfa ekran okuyuculardan gizli",
+    "what": "<body> öğesinde aria-hidden=\"true\" var.",
+    "why": "Ekran okuyucular sayfada hiçbir şey bulamaz.",
+    "fix": "<body> öğesinden aria-hidden'ı kaldırın."
+  },
+  "a11y.aria_hidden_focus": {
+    "name": "Gizli ama hâlâ erişilebilen bölüm",
+    "what": "aria-hidden=\"true\" ile gizlenmiş bir şey link, düğme veya alan içeriyor.",
+    "why": "Klavye kullananlar, ekran okuyucunun hakkında hiçbir şey söylemediği öğelere ulaşır.",
+    "fix": "aria-hidden'ı kaldırın ya da öğeleri sekme sırasından çıkarıp devre dışı bırakın."
+  },
+  "a11y.aria_roles": {
+    "name": "Bilinmeyen rol",
+    "what": "Bir role özniteliği var olmayan bir rol belirtiyor.",
+    "why": "Yardımcı teknolojiler öğenin ne olduğunu bilemez.",
+    "fix": "WAI-ARIA'dan bir rol ya da yerel bir HTML öğesi kullanın."
+  },
+  "a11y.aria_deprecated_role": {
+    "name": "Kullanımdan kalkmış rol",
+    "what": "ARIA'nın kullanımdan kaldırdığı bir rol kullanılıyor.",
+    "why": "Yeni yardımcı teknolojiler onu yok sayabilir.",
+    "fix": "Onun yerini alan rolü veya HTML öğesini kullanın."
+  },
+  "a11y.aria_valid_attr": {
+    "name": "Yanlış yazılmış ARIA özniteliği",
+    "what": "Bir aria-* özniteliğinin adı mevcut değil.",
+    "why": "Hiçbir etkisi olmaz, bu yüzden söylemesi gereken şey kaybolur.",
+    "fix": "Yazımı düzeltin, örneğin aria-lable yerine aria-label."
+  },
+  "a11y.aria_valid_attr_value": {
+    "name": "Yanlış değerli ARIA özniteliği",
+    "what": "Bir ARIA özniteliği izin verilmeyen bir değere sahip veya var olmayan bir id'yi gösteriyor.",
+    "why": "Yardımcı teknolojiler durumu veya adı yanlış yorumlar.",
+    "fix": "true veya false gibi izin verilen değerleri ve var olan id'leri kullanın."
+  },
+  "a11y.aria_required_attr": {
+    "name": "Gerekli durumu olmayan rol",
+    "what": "checkbox veya slider gibi bir role sahip öğede durumunu bildiren öznitelik eksik.",
+    "why": "Kullanıcılar açık mı, kapalı mı ya da hangi değerde olduğunu bilemez.",
+    "fix": "aria-checked veya aria-valuenow gibi özniteliği ekleyin ve güncel tutun."
+  },
+  "a11y.aria_allowed_attr": {
+    "name": "Öğeye uymayan ARIA özniteliği",
+    "what": "Bir öğe, rolünün izin vermediği bir ARIA durumuna sahip; düz bir div üzerinde aria-checked gibi.",
+    "why": "Durum yok sayılır ya da kafa karıştırıcı biçimde duyurulur.",
+    "fix": "Öğeye doğru rolü verin veya özniteliği kaldırın."
+  },
+  "a11y.aria_command_name": {
+    "name": "Adı olmayan özel düğme veya link",
+    "what": "button, link veya menuitem rolüne sahip bir öğenin metni veya etiketi yok.",
+    "why": "Ne yaptığı söylenmeden duyurulur.",
+    "fix": "İçine metin koyun veya aria-label ile adlandırın."
+  },
+  "a11y.aria_input_field_name": {
+    "name": "Adı olmayan özel alan",
+    "what": "textbox veya combobox gibi alan rolüne sahip bir öğenin etiketi yok.",
+    "why": "Kullanıcılar ne gireceklerini bilemez.",
+    "fix": "Görünür etiketini gösteren aria-labelledby ile veya aria-label ile adlandırın."
+  },
+  "a11y.aria_toggle_field_name": {
+    "name": "Adı olmayan özel seçenek",
+    "what": "checkbox, radio, switch, option veya menü seçeneği rolüne sahip bir öğenin metni veya etiketi yok.",
+    "why": "Kullanıcılar bir şeyin seçilebildiğini duyar ama neyin olduğunu duymaz.",
+    "fix": "İçine metin koyun veya aria-label ile adlandırın."
+  },
+  "a11y.aria_meter_name": {
+    "name": "Adı olmayan gösterge",
+    "what": "meter rolüne sahip bir öğenin etiketi yok.",
+    "why": "Kullanıcılar neyi ölçtüğünü bilmeden bir değer duyar.",
+    "fix": "aria-label veya aria-labelledby ile adlandırın."
+  },
+  "a11y.aria_progressbar_name": {
+    "name": "Adı olmayan ilerleme çubuğu",
+    "what": "progressbar rolüne sahip bir öğenin etiketi yok.",
+    "why": "Kullanıcılar neyin ilerlemesi olduğunu bilmeden bir ilerleme duyar.",
+    "fix": "aria-label veya aria-labelledby ile adlandırın."
+  },
+  "a11y.aria_tooltip_name": {
+    "name": "Boş araç ipucu",
+    "what": "tooltip rolüne sahip bir öğenin metni yok.",
+    "why": "Vermesi gereken yardım eksik kalır.",
+    "fix": "Yardım metnini araç ipucuna koyun."
+  },
+  "a11y.duplicate_id_aria": {
+    "name": "Etiket iki kez kullanılan bir id'yi gösteriyor",
+    "what": "Bir etiket veya aria-labelledby tarafından kullanılan id birden fazla öğede geçiyor.",
+    "why": "Yanlış metin ad olarak okunabilir.",
+    "fix": "Sayfadaki her id'yi benzersiz yapın."
+  },
+  "a11y.nested_interactive": {
+    "name": "Kontrol içinde kontrol",
+    "what": "Bir link veya düğme başka bir link, düğme veya alan içeriyor.",
+    "why": "İçteki erişilemez olabilir ya da ikisi tek bir öğe gibi okunur.",
+    "fix": "Kontrolleri iç içe değil yan yana yerleştirin."
+  },
+  "a11y.server_image_map": {
+    "name": "Fare gerektiren görsel haritası",
+    "what": "Bir görsel ismap kullanıyor, bu yüzden sunucu tıklanan noktaya göre karar veriyor.",
+    "why": "Klavyeyle kullanılamaz.",
+    "fix": "Linkler ya da <area> öğeleri içeren bir görsel haritası kullanın."
+  },
+  "a11y.td_headers": {
+    "name": "Hücre var olmayan başlıkları gösteriyor",
+    "what": "Bir hücrenin headers özniteliği aynı tabloda bulunmayan id'ler belirtiyor.",
+    "why": "Hücre başlıkları olmadan okunur.",
+    "fix": "headers'ın aynı tablodaki başlık hücrelerinin id'lerini göstermesini sağlayın."
+  },
+  "a11y.video_caption": {
+    "name": "Altyazısız video",
+    "what": "Bir <video> öğesinin altyazı izi yok ve sessize alınmamış.",
+    "why": "Duyamayanlar söylenenleri kaçırır.",
+    "fix": "<track kind=\"captions\"> ekleyin veya videoda konuşma olmadığından emin olun."
+  },
+  "a11y.lang_valid": {
+    "name": "Yanlış dil koduna sahip sayfa bölümü",
+    "what": "Bir öğenin lang değeri geçerli bir dil kodu değil.",
+    "why": "O bölüm yanlış telaffuzla okunabilir.",
+    "fix": "“tr” veya “en” gibi bir kod kullanın."
+  },
+  "a11y.meta_viewport": {
+    "name": "Yakınlaştırma engellenmiş",
+    "what": "Viewport yakınlaştırmayı engelliyor (user-scalable=no veya 2'den küçük bir maksimum).",
+    "why": "Az gören kişiler mobilde metni büyütemez.",
+    "fix": "user-scalable=no ve maximum-scale'i kaldırın."
+  },
+  "a11y.meta_refresh_any": {
+    "name": "Sayfa bir süre sonra değişiyor",
+    "what": "Bekleme süreli bir meta refresh kullanılıyor.",
+    "why": "İstenmeyen değişiklikleri izlemek birçok kişi için zordur.",
+    "fix": "Ne zaman devam edileceğine kullanıcının karar vermesine izin verin."
+  },
+  "a11y.label_in_name": {
+    "name": "Görünen metin adda yok",
+    "what": "Bir link veya düğmenin aria-label'ı, gösterilen metni içermiyor.",
+    "why": "Sesli kontrol kullananlar gördüklerini söyler ve hiçbir şey olmaz.",
+    "fix": "aria-label'a görünen metinle başlayın veya onu kaldırın."
+  },
+  "a11y.autocomplete_valid": {
+    "name": "Bilinmeyen otomatik doldurma değeri",
+    "what": "Bir alanın autocomplete özniteliği tarayıcıların tanımadığı bir değere sahip.",
+    "why": "Tarayıcılar ve yardımcı araçlar alanı kullanıcı için dolduramaz.",
+    "fix": "name, email veya postal-code gibi standart bir değer kullanın."
+  },
+  "a11y.inline_spacing": {
+    "name": "Metin aralığı kilitlenmiş",
+    "what": "Satır yüksekliği veya harf ya da kelime aralığı bir style özniteliğinde !important ile ayarlanmış.",
+    "why": "Satırlar ve harfler arasında daha fazla boşluğa ihtiyaç duyanlar bunu değiştiremez.",
+    "fix": "Bu özelliklerden !important'ı kaldırın."
+  },
+  "a11y.target_size": {
+    "name": "Küçük tıklama hedefi",
+    "what": "Bir link veya düğme, boyut özniteliklerine göre 24 × 24 pikselden küçük bir görselden ibaret.",
+    "why": "Küçük hedefler, eli titreyenler veya dokunmatik ekranlar için zor isabet ettirilir.",
+    "fix": "Tıklanabilir alanı en az 24 × 24 piksel yapın veya çevresinde boşluk bırakın."
+  },
+  "a11y.accesskeys": {
+    "name": "Aynı kısayol tuşu iki kez",
+    "what": "Birden fazla öğe aynı accesskey'i paylaşıyor.",
+    "why": "Kısayol yalnızca birine götürür ya da hiçbirine götürmez.",
+    "fix": "Her accesskey'e kendi tuşunu verin veya kaldırın."
+  },
+  "a11y.aria_dialog_name": {
+    "name": "Adı olmayan iletişim kutusu",
+    "what": "Bir iletişim kutusunun yardımcı teknolojiler için başlığı yok.",
+    "why": "Açıldığında kullanıcılar ne hakkında olduğunu duymaz.",
+    "fix": "aria-labelledby'nin iletişim kutusunun başlığını göstermesini sağlayın."
+  },
+  "a11y.aria_treeitem_name": {
+    "name": "Adı olmayan ağaç öğesi",
+    "what": "treeitem rolüne sahip bir öğenin metni veya etiketi yok.",
+    "why": "Kullanıcılar adı olmayan öğelerden oluşan bir ağaçta gezinir.",
+    "fix": "Her öğeye metin koyun veya aria-label ile adlandırın."
+  },
+  "a11y.empty_heading": {
+    "name": "Boş başlık",
+    "what": "Bir başlığın metni yok.",
+    "why": "Ekran okuyucuyla başlıklar arasında atlayanlar boşluğa düşer.",
+    "fix": "Bir başlık metni yazın veya boş başlığı kaldırın."
+  },
+  "a11y.empty_table_header": {
+    "name": "Boş tablo başlığı",
+    "what": "Bir <th> öğesinin metni yok.",
+    "why": "Altındaki hücreler ne oldukları söylenmeden okunur.",
+    "fix": "Hücreye bir başlık yazın veya başlık değilse <td> kullanın."
+  },
+  "a11y.frame_title_unique": {
+    "name": "Aynı başlığa sahip frame'ler",
+    "what": "Sayfadaki birden fazla frame aynı başlığı paylaşıyor.",
+    "why": "Kullanıcılar frame'leri birbirinden ayıramaz.",
+    "fix": "Her frame'e kendi başlığını verin."
+  },
+  "a11y.heading_order": {
+    "name": "Başlık seviyesi atlanmış",
+    "what": "Bir başlık öncekinden birden fazla seviye aşağıda; H2'den sonra H4 gelmesi gibi.",
+    "why": "Yapı bir parçası eksikmiş gibi görünür.",
+    "fix": "Her seferinde bir seviye inin; boyutu seviyeyle değil stille seçin."
+  },
+  "a11y.image_redundant_alt": {
+    "name": "Alternatif metin yanındaki metni tekrarlıyor",
+    "what": "Bir link veya düğmedeki görselin alternatif metni yanındaki metinle aynı.",
+    "why": "Aynı kelimeler iki kez okunur.",
+    "fix": "Metin zaten söylüyorsa görsele alt=\"\" verin."
+  },
+  "a11y.landmark_banner_top": {
+    "name": "Sayfa üst bilgisi başka bir bölgenin içinde",
+    "what": "Bir banner bölgesi başka bir bölgenin içinde yer alıyor.",
+    "why": "Sayfa üst bilgisini arayanlar onu yanlış yerde bulur.",
+    "fix": "Sayfa üst bilgisini en üst seviyeye koyun."
+  },
+  "a11y.landmark_complementary_top": {
+    "name": "Tamamlayıcı içerik başka bir bölgenin içinde",
+    "what": "Bir complementary bölgesi başka bir bölgenin içinde yer alıyor.",
+    "why": "Sayfanın bölgelerini anlamak zorlaşır.",
+    "fix": "Tamamlayıcı içeriği sayfanın en üst seviyesine koyun."
+  },
+  "a11y.landmark_contentinfo_top": {
+    "name": "Sayfa alt bilgisi başka bir bölgenin içinde",
+    "what": "Bir contentinfo bölgesi başka bir bölgenin içinde yer alıyor.",
+    "why": "Sayfa alt bilgisini arayanlar onu yanlış yerde bulur.",
+    "fix": "Sayfa alt bilgisini en üst seviyeye koyun."
+  },
+  "a11y.landmark_main_top": {
+    "name": "Ana içerik başka bir bölgenin içinde",
+    "what": "main bölgesi başka bir bölgenin içinde yer alıyor.",
+    "why": "Ana içeriğe atlamak yanlış yere götürür.",
+    "fix": "<main> öğesini sayfanın en üst seviyesine koyun."
+  },
+  "a11y.landmark_one_banner": {
+    "name": "Birden fazla sayfa üst bilgisi",
+    "what": "Sayfanın en üst seviyesinde birden fazla banner bölgesi var.",
+    "why": "Kullanıcılar gerçek üst bilginin hangisi olduğunu bilemez.",
+    "fix": "Bir sayfa üst bilgisi bırakın; diğerleri için bölümlerin içinde header kullanın."
+  },
+  "a11y.landmark_one_contentinfo": {
+    "name": "Birden fazla sayfa alt bilgisi",
+    "what": "Sayfanın en üst seviyesinde birden fazla contentinfo bölgesi var.",
+    "why": "Kullanıcılar gerçek alt bilginin hangisi olduğunu bilemez.",
+    "fix": "Bir sayfa alt bilgisi bırakın; diğerleri için bölümlerin içinde footer kullanın."
+  },
+  "a11y.landmark_one_main_only": {
+    "name": "Birden fazla main bölgesi",
+    "what": "Sayfada birden fazla main bölgesi var.",
+    "why": "Ana içeriğe atlamak onun bazı kısımlarını atlayabilir.",
+    "fix": "Sayfa başına tek bir görünür <main> bırakın."
+  },
+  "a11y.landmark_main": {
+    "name": "main bölgesi yok",
+    "what": "Sayfada <main> veya role=\"main\" yok.",
+    "why": "Kullanıcılar doğrudan içeriğe atlayamaz.",
+    "fix": "Sayfanın kendi içeriğini <main> ile sarın."
+  },
+  "a11y.meta_viewport_large": {
+    "name": "Sınırlı yakınlaştırma",
+    "what": "Viewport yakınlaştırmaya izin veriyor ama beş kattan az.",
+    "why": "Az gören bazı kişilerin daha fazla büyütmesi gerekir.",
+    "fix": "maximum-scale'i kaldırın veya 5 ya da üzerine ayarlayın."
+  },
+  "a11y.page_has_h1": {
+    "name": "Ana başlık yok",
+    "what": "Sayfada H1 başlığı yok.",
+    "why": "Ekran okuyucu kullananlar içeriği bulmak için çoğu zaman H1'den başlar.",
+    "fix": "Sayfaya konusunu söyleyen bir H1 verin."
+  },
+  "a11y.scope_attr": {
+    "name": "scope yanlış kullanılmış",
+    "what": "Bir scope özniteliği <th> olmayan bir hücrede ya da row, col, rowgroup veya colgroup dışında bir değere sahip.",
+    "why": "Başlık hücreleri yanlış verilerle ilişkilendirilebilir.",
+    "fix": "scope'u yalnızca <th> üzerinde, dört değerden biriyle kullanın."
+  },
+  "a11y.skip_link": {
+    "name": "Var olmayan bir yere link",
+    "what": "Aynı sayfadaki bir yere giden link (#…) orada bulunmayan bir id'yi gösteriyor.",
+    "why": "Hiçbir yere götürmeyen bir “İçeriğe atla” linki klavye kullananları takılı bırakır.",
+    "fix": "Hedef öğeye linkin gösterdiği id'yi verin."
+  },
+  "a11y.tabindex": {
+    "name": "Özel sekme sırası",
+    "what": "Bir öğenin tabindex değeri sıfırdan büyük.",
+    "why": "Klavye sayfada görünen düzeni izlemeyen bir sırayla atlar.",
+    "fix": "tabindex=\"0\" kullanın ya da hiç kullanmayın ve kodu gösterildiği sırada düzenleyin."
+  },
+  "a11y.table_duplicate_name": {
+    "name": "Tablo özeti başlığını tekrarlıyor",
+    "what": "Bir tablonun summary değeri caption ile aynı.",
+    "why": "Aynı kelimeler iki kez okunur.",
+    "fix": "summary'yi kaldırın veya tablonun nasıl düzenlendiğini açıklamasını sağlayın."
+  },
+  "hreflang.invalid_code": {
+    "name": "Geçersiz dil kodu",
+    "what": "Bir dil sürümü, dil (belki ardından bölge) veya x-default olmayan bir kodla işaretlenmiş.",
+    "why": "Arama motorları anlamadıkları kodlu bir dil sürümünü yok sayar, bu yüzden ziyaretçiler yanlış dile düşebilir.",
+    "fix": "tr veya en gibi bir dil kodu kullanın; isteğe bağlı olarak tr-TR veya en-GB (en-UK değil) gibi bir bölgeyle ya da x-default."
+  },
+  "hreflang.outside_head": {
+    "name": "Dil sürümü head dışında",
+    "what": "Bir dil sürümüne giden link (hreflang ile rel=\"alternate\") sayfanın body'sinde yer alıyor.",
+    "why": "Arama motorları dil sürümlerini yalnızca head'de okur, bu yüzden bunun hiçbir etkisi olmaz.",
+    "fix": "Linki <head> içine taşıyın ya da HTTP Link başlığı veya sitemap ile gönderin."
+  },
+  "hreflang.no_self": {
+    "name": "Sayfanın kendisini içermeyen dil sürümleri",
+    "what": "Sayfa dil sürümlerini listeliyor ama kendisini dahil etmiyor.",
+    "why": "Her sürüm, kendisi dahil tüm sürümleri belirtmelidir. Aksi halde arama motorları gruba güvenmeyebilir.",
+    "fix": "Sayfanın kendi dil kodu ve URL'siyle bir link ekleyin."
+  },
+  "hreflang.no_return": {
+    "name": "Geri linki olmayan dil sürümü",
+    "what": "Sayfa başka bir sayfayı dil sürümü olarak belirtiyor, ama o sayfa bunu geri belirtmiyor.",
+    "why": "Arama motorları yalnızca birbirini belirten dil sürümlerini kabul eder, bu yüzden ikisi de yok sayılabilir.",
+    "fix": "Her dil sürümüne, her sayfada, aynı tam sürüm listesini verin."
+  },
+  "hreflang.bad_target": {
+    "name": "Gösterilemeyen dil sürümü",
+    "what": "Bir dil sürümü başarısız olan, yönlendiren veya dizine eklenemeyen bir URL'ye gidiyor.",
+    "why": "Arama motorları yalnızca dizine eklenebilir dil sürümlerini gösterir; grubun geri kalanı da yok sayılabilir.",
+    "fix": "Her sürümün son ve çalışan URL'sini, yani kendisinin canonical olarak belirttiğini gösterin."
+  },
+  "social.og_missing": {
+    "name": "Paylaşım etiketi yok",
+    "what": "Sayfada Open Graph etiketleri (og:title, og:image vb.) yok.",
+    "why": "Sayfa sosyal medyada ve mesajlaşma uygulamalarında paylaşıldığında bunlar başlığı ve görseli tahmin etmek zorunda kalır.",
+    "fix": "Sayfanın head'ine og:title, og:type, og:image ve og:url meta etiketlerini ekleyin."
+  },
+  "social.og_incomplete": {
+    "name": "Eksik paylaşım etiketleri",
+    "what": "Sayfada Open Graph etiketleri var, ama og:title, og:type, og:image ve og:url'nin hepsi değil.",
+    "why": "Bunlar Open Graph protokolünün gerektirdiği dört etikettir. Onlar olmadan paylaşılan linkler zayıf veya yanlış görünebilir.",
+    "fix": "Eksik etiketleri ekleyin. Ayrıntılar hangileri olduğunu gösterir."
+  },
+  "structured.missing": {
+    "name": "Yapılandırılmış veri yok",
+    "what": "Sayfada yapılandırılmış veri yok: ne JSON-LD, ne mikroveri, ne de RDFa.",
+    "why": "Yapılandırılmış veri, arama motorlarına sayfanın makale, ürün veya etkinlik gibi neyle ilgili olduğunu söyler ve zengin sonuçlar sağlayabilir.",
+    "fix": "Sayfayı schema.org türleriyle, tercihen head'de bir JSON-LD bloğu olarak tanımlayın."
+  },
+  "structured.invalid_json": {
+    "name": "Bozuk JSON-LD",
+    "what": "Sayfadaki bir JSON-LD bloğu JSON olarak okunamıyor.",
+    "why": "Arama motorları bloğun tamamını atlar, bu yüzden tanımladığı hiçbir şey sayılmaz.",
+    "fix": "Bloğu düzeltin; yaygın bir neden son öğeden sonraki virgüldür. Ayrıntılar okumanın nerede durduğunu gösterir."
+  },
+  "structured.no_type": {
+    "name": "Türü olmayan yapılandırılmış veri",
+    "what": "Bir yapılandırılmış veri öğesi ne olduğunu belirtmiyor (@type, itemtype veya typeof yok).",
+    "why": "Tür olmadan arama motorları hangi kuralların geçerli olduğunu bilemez ve öğe yok sayılır.",
+    "fix": "Her öğeye Article, Product veya Organization gibi bir schema.org türü verin."
+  },
+  "structured.incomplete": {
+    "name": "Yapılandırılmış veride eksik alanlar",
+    "what": "Bir JSON-LD öğesinde, türünün gerektirdiği alanlar eksik; örneğin yazarı veya tarihleri olmayan bir makale. Ayrıntı, türü ve eksik alanları gösterir.",
+    "why": "Arama motorları ve yapay zekâ hizmetleri bu alanlarla sayfanın ne olduğunu, kimin yazdığını ve ne kadar güncel olduğunu anlar. Bunlar olmadan işaretleme zengin sonuç vermeyebilir ve sayfa daha zayıf bir kaynak olur.",
+    "fix": "Eksik alanları, sayfadakiyle aynı değerlerle JSON-LD bloğuna ekleyin."
+  },
+  "structured.no_organization": {
+    "name": "Kuruluş veya kişi tanımlanmamış",
+    "what": "Web sitesindeki hiçbir sayfa, sitenin arkasında kimin olduğunu yapılandırılmış veriyle tanımlamıyor: Organization, LocalBusiness veya Person öğesi yok.",
+    "why": "Yapay zekâ hizmetleri ve arama motorları içeriği yayımlayanla ilişkilendirir. Adı, logosu ve profilleriyle tanımlanmış bir kuruluş, web sitesini tanımayı ve kaynak göstermeyi kolaylaştırır.",
+    "fix": "Ana sayfaya JSON-LD olarak bir Organization (veya LocalBusiness ya da Person) öğesi ekleyin; name, url, logo ve resmî profillere sameAs bağlantıları içersin."
+  },
+  "sitemap.none": {
+    "name": "Sitemap bulunamadı",
+    "what": "robots.txt hiçbir sitemap belirtmiyor ve /sitemap.xml adresinde de yok ya da okunamadı.",
+    "why": "Sitemap, arama motorlarının az link alan sayfalar dahil tüm sayfaları bulmasına yardımcı olur.",
+    "fix": "Bulunması gereken sayfaların XML sitemap'ini yayımlayın ve robots.txt'de bir Sitemap: satırıyla belirtin."
+  },
+  "sitemap.unlinked": {
+    "name": "Hiçbir linkin gitmediği sitemap sayfası",
+    "what": "Sitemap, taranan sitedeki hiçbir linkin gitmediği bir URL listeliyor. Bulgu sitemap'e aittir; ayrıntılar URL'yi verir.",
+    "why": "Linksiz sayfaları ziyaretçiler zor bulur ve arama motorlarına önemsiz görünürler.",
+    "fix": "Sayfaya ilgili bir sayfadan veya menüden link verin ya da artık istenmiyorsa sitemap'ten kaldırın."
+  },
+  "sitemap.non_indexable": {
+    "name": "Sitemap'te dizine eklenemeyen sayfa",
+    "what": "Sitemap, başarısız olan, yönlendiren, engellenmiş, noindex içeren veya başka bir sayfayı canonical olarak belirten bir sayfa listeliyor.",
+    "why": "Sitemap yalnızca arama sonuçlarına ait sayfaları listelemelidir. Diğerleri tarama bütçesini boşa harcar ve sitemap'e güveni azaltır.",
+    "fix": "Yalnızca son ve dizine eklenebilir URL'leri listeleyin: yönlendirilenleri hedefleriyle değiştirin ve geri kalanını kaldırın."
+  },
+  "ai.search_bot_blocked": {
+    "name": "Yapay zekâ arama tarayıcısı engellenmiş",
+    "what": "robots.txt, yapay zekâ hizmetlerinin yanıtları için sayfa bulup getirmekte kullandığı tarayıcılardan birini veya birkaçını engelliyor; örneğin OAI-SearchBot, Claude-SearchBot veya PerplexityBot. Ayrıntı, hangi tarayıcıları ve hangi kuralı gösterir.",
+    "why": "Bu tarayıcıların okuyamadığı sayfalar ChatGPT, Claude veya Perplexity yanıtlarında gösterilemez ve kaynak olarak alıntılanamaz. Çoğu zaman eski bir kural veya bir şablon onları yanlışlıkla engeller.",
+    "fix": "Sayfaların yapay zekâ yanıtlarında görünmesi gerekiyorsa bu tarayıcılara robots.txt dosyasında izin verin. Eğitim için metin toplayan tarayıcıları engellemek ayrı bir tercihtir ve bunların engellenmesini gerektirmez."
+  },
+  "ai.user_bot_blocked": {
+    "name": "Kullanıcılar için yapay zekâ getiricisi engellenmiş",
+    "what": "robots.txt, yapay zekâ hizmetlerinin biri onlara bir sayfayı sorduğunda kullandığı getiricilerden birini veya birkaçını engelliyor; örneğin ChatGPT-User, Claude-User veya Perplexity-User. Ayrıntı, hangi getiricileri ve hangi kuralı gösterir.",
+    "why": "Bu getiriciler bir sayfayı yalnızca bir kişi yapay zekâ hizmetine o sayfayı sorduğunda açar. Engellenirlerse hizmet sayfayı o kişi için okuyamaz. Yapay zekâ aramasında neyin gösterileceğine karar vermezler; bu yüzden arama tarayıcılarını engellemekten daha az önemlidir.",
+    "fix": "Kullanıcıların yapay zekâ hizmetlerine sayfalar hakkında soru sorabilmesi gerekiyorsa bu getiricilere robots.txt’de izin verin."
+  },
+  "ai.firewall_blocked": {
+    "name": "Sunucu yapay zekâ tarayıcılarını geri çeviriyor",
+    "what": "SpiderCraft ana sayfayı her bir yapay zekâ tarayıcısı ve bir web tarayıcısı olarak istedi. Web tarayıcısı sayfayı aldı, ancak bazı tarayıcılar hata, robot doğrulaması aldı veya hiç yanıt alamadı. Ayrıntı hangileri olduğunu gösterir. Test yalnızca tarayıcıların adlarını kullanır: bir tarayıcının nereden geldiğini denetleyen bir sunucu testi geri çevirip gerçek tarayıcıyı içeri alabilir.",
+    "why": "Bir güvenlik duvarı, CDN veya bot koruması, robots.txt izin verse bile yapay zekâ tarayıcılarını geri çevirebilir. O zaman web sitesi, başka hiçbir yerde görünmeden yapay zekâ yanıtlarından eksik kalır.",
+    "fix": "Güvenlik duvarının veya CDN’in (örneğin Cloudflare) bot ayarlarını gözden geçirin ve web sitesini okuması gereken yapay zekâ tarayıcılarına izin verin. Sahipleri tarama yaptıkları adresleri yayımlar; böylece gerçek tarayıcılar doğrulanabilir."
+  },
+  "ai.js_only_content": {
+    "name": "İçerik JavaScript gerektiriyor",
+    "what": "Sayfanın HTML’inde neredeyse hiç metin yok, ancak boş bir #root öğesi gibi, JavaScript’in doldurduğu bir sayfanın izleri var. Ayrıntı bulunan işaretleri gösterir.",
+    "why": "Yapay zekâ tarayıcılarının çoğu yalnızca sunucunun gönderdiği HTML’i okur ve JavaScript çalıştırmaz. Onlar için sayfa boştur ve kaynak gösterilemez. Arama motorları da bu tür sayfaları daha geç ve daha az güvenilir biçimde okur.",
+    "fix": "İçeriği HTML içinde gönderin: sayfaları sunucuda işleyin (SSR) veya önceden oluşturun (statik oluşturma ya da ön işleme)."
+  },
+  "ai.noai_directive": {
+    "name": "Yapay zekâ kullanımı reddedilmiş (noai)",
+    "what": "Bir robots meta etiketi veya X-Robots-Tag başlığı noai ya da noimageai içeriyor; bu, yapay zekâ hizmetlerinden sayfayı veya görsellerini kullanmamalarını ister.",
+    "why": "Bu yönergeler bir standart değildir ve az sayıda yapay zekâ hizmeti bunlara uyar; ama uyulduğu yerde sayfa dışarıda kalır. Bir şablondan geliyorlarsa bir hatadır.",
+    "fix": "Yapay zekâ hizmetleri sayfayı kullanabilecekse noai ve noimageai’yi kaldırın. Hangi yapay zekâ tarayıcılarının web sitesini okuyabileceğine karar vermek için bunun yerine robots.txt kullanın."
+  },
+  "ai.training_bot_blocked": {
+    "name": "Yapay zekâ eğitim tarayıcıları engellenmiş",
+    "what": "robots.txt, yapay zekâ modellerini eğitmek için metin toplayan tarayıcıları engelliyor; örneğin GPTBot, ClaudeBot, Google-Extended veya CCBot. Ayrıntı bunları listeler.",
+    "why": "Bu geçerli bir tercihtir ve web sitesini yapay zekâ aramasının dışında bırakmaz. Ancak bir hata olabilir ve modellerin öğrendikleri, yapay zekâ hizmetlerinin bir markayı nasıl tanımladığını etkiler.",
+    "fix": "Hangi tarayıcıların içeriği eğitim için kullanabileceğine bilinçli olarak karar verin ve bunu robots.txt’de belirtin. Yapay zekâ arama tarayıcılarının kendi adları vardır."
+  },
+  "ai.llms_txt_missing": {
+    "name": "llms.txt yok",
+    "what": "Web sitesinde /llms.txt yok; bu, yapay zekâ hizmetlerine sitenin en önemli sayfaları için Markdown biçiminde kısa bir rehber sunan önerilmiş bir dosyadır.",
+    "why": "Bu bir standart değil, bir öneridir ve hiçbir büyük yapay zekâ hizmeti onu kullandığını söylemedi. Eklemesi zahmetsizdir ve bazı yapay zekâ araçları ile geliştirici hizmetleri onu okur.",
+    "fix": "Sitenin adını taşıyan bir # başlığı, kısa bir özet ve en önemli sayfalara bağlantı listeleri içeren bir /llms.txt yayımlayın."
+  },
+  "ai.llms_txt_invalid": {
+    "name": "llms.txt biçime uymuyor",
+    "what": "/llms.txt var ama önerilen biçime uymuyor: bir web sayfası, boş, # başlığı eksik veya hiç bağlantı yok. Ayrıntı hangisi olduğunu gösterir.",
+    "why": "llms.txt okuyan bir araç, başlık ve bağlantılar içeren Markdown bekler. Bir web sayfası veya dağınık metin ona kullanılabilir bir şey vermez.",
+    "fix": "Dosyayı düz metin olarak sunun (text/plain veya text/markdown); # ve sitenin adıyla başlasın, ardından kısa bir özet ve bağlantı listeleri gelsin."
+  }
+}

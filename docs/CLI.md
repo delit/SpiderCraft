@@ -70,6 +70,7 @@ everything else uses the defaults. Unknown keys are an error, so typos are caugh
 | `discovery.<kind>.store` / `.crawl` | all on; pagination and hreflang store only | Kinds: images, css, scripts, canonicals, pagination, hreflang, meta_refresh, iframes. |
 | `robots.mode` | `respect` | `respect`, `ignore`, or `report` (fetch anyway but mark blocked URLs). |
 | `robots.user_agent_token` | `SpiderCraft` | Product token used to pick the robots.txt group (RFC 9309). |
+| `robots.try_ai_crawlers` | `false` | At the start of a crawl, read `/robots.txt` and `/llms.txt` as they are and request the start page once as a web browser and once as each AI crawler that robots.txt lets in, to see whether a firewall turns AI crawlers away. Off by default: the requests carry the crawlers' names, and a firewall that checks where crawlers come from may take them for fake crawlers. llms.txt is read either way, and robots.txt unless `robots.mode` is `ignore`. |
 | `follow_internal_nofollow`, `follow_external_nofollow` | `false` | Follow links marked nofollow / sponsored / ugc. |
 | `limits.max_depth`, `limits.max_urls` | none | Depth counts clicks from the start; a redirect adds one (D-020). |
 | `limits.max_url_length`, `max_links_per_page`, `max_page_bytes`, `timeout_secs`, `max_redirects` | 10000, 10000, 50 MB, 20, 10 | Safety limits. |

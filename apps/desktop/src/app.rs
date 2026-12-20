@@ -56,6 +56,8 @@ pub enum Action {
     /// Copy these rows of the view.
     CopyRows(Vec<i64>),
     Browse(String),
+    /// Ask where to save a picture and save it there.
+    DownloadPicture(String),
     RunChecks,
     /// Look for the words in the settings in the saved pages of the crawl on screen.
     SearchAgain,
@@ -93,6 +95,7 @@ pub enum Event {
     Trend(std::path::PathBuf, Option<Box<crate::insights::Before>>),
     /// A picture to show while the pointer is over its address.
     Picture(crate::picture::Loaded),
+    PictureSaved(Result<PathBuf, String>),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -496,6 +499,9 @@ impl App {
                 dashboard::show(self, ui);
             } else if self.table.view == View::Changes {
                 crate::changes::show(self, ui);
+            } else if self.table.view == View::Ai && self.table.view.is_overview(&self.table.filter)
+            {
+                crate::ai_view::show(self, ui);
             } else {
                 detail::show(self, ui);
                 table::show(self, ui);
@@ -503,6 +509,9 @@ impl App {
         } else {
             crawls::welcome(self, ui, first_page);
         }
+        // The picture under the pointer, in whichever place drew it this frame.
+        let wanted = self.detail_state.picture.wanted.take();
+        crate::picture::want(self, wanted);
 
         bar::addresses_window(self);
         crate::settings::window(self);
@@ -978,6 +987,16 @@ impl App {
             Event::SettingsSaved(Err(why)) => {
                 self.failed(tr("The file could not be saved."), &why);
             }
+            Event::PictureSaved(Ok(path)) => {
+                let name = path.file_name().unwrap_or_default().to_string_lossy();
+                let text = fill(tr("The picture was saved as {file}."), &[("file", &name)]);
+                self.notice(Tone::Good, text)
+                    .buttons
+                    .push((tr("Show in folder").into(), NoticeAction::Reveal(path)));
+            }
+            Event::PictureSaved(Err(why)) => {
+                self.failed(tr("The picture could not be saved."), &why);
+            }
         }
     }
 
@@ -1161,6 +1180,11 @@ impl App {
                 columns: self.table.columns(&self.prefs),
                 lang: i18n::current(),
             }),
+            Action::DownloadPicture(url) => {
+                if Url::parse(&url).is_ok_and(|u| matches!(u.scheme(), "http" | "https")) {
+                    crate::picture::download(self, url);
+                }
+            }
             Action::Browse(url) => {
                 // Crawled text decides this address, so only web addresses are ever opened.
                 if Url::parse(&url).is_ok_and(|u| matches!(u.scheme(), "http" | "https")) {

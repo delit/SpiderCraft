@@ -57,7 +57,7 @@
     "url.tracking_parameters": ["url-tracking?utm_source=news"],
 
     "content.exact_duplicate": ["content-duplicate-a", "content-duplicate-b"],
-    "content.low_word_count": ["content-low", "content-soft-404-short"],
+    "content.low_word_count": ["content-low", "content-soft-404-short", "ai-app-shell"],
     "content.lorem_ipsum": ["content-lorem"],
     "content.soft_404": ["content-soft-404", "content-soft-404-short"],
 
@@ -123,10 +123,21 @@
     "structured.missing": ["structured-none"],
     "structured.invalid_json": ["structured-broken"],
     "structured.no_type": ["structured-untyped"],
+    "structured.incomplete": ["structured-incomplete"],
+    "structured.no_organization": [""],
 
     "sitemap.none": [],
     "sitemap.unlinked": ["{origin}/sitemap.xml"],
     "sitemap.non_indexable": ["redirect", "directive-noindex"],
+
+    "ai.search_bot_blocked": ["ai-search-blocked"],
+    "ai.user_bot_blocked": ["ai-user-blocked"],
+    "ai.firewall_blocked": [],
+    "ai.js_only_content": ["ai-app-shell"],
+    "ai.noai_directive": ["ai-noai"],
+    "ai.training_bot_blocked": [""],
+    "ai.llms_txt_missing": [""],
+    "ai.llms_txt_invalid": [],
 
     "a11y.image_alt": ["image-alt-missing"],
     "a11y.area_alt": ["a11y-text-alternatives"],

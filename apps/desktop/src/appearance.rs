@@ -141,7 +141,7 @@ pub fn accents(ui: &mut Ui, hue: &mut Option<u16>) {
     ui.horizontal(|ui| {
         hue_strip(ui, hue, dark);
         ui.add_space(6.0);
-        let back = egui::Button::new(tr("Use the standard colour"));
+        let back = egui::Button::new(tr("Use the standard color"));
         if ui.add_enabled(hue.is_some(), back).clicked() {
             *hue = None;
         }
@@ -180,7 +180,7 @@ pub(crate) fn hue_strip(ui: &mut Ui, hue: &mut Option<u16>, dark: bool) {
             *hue = Some(now);
         }
     }
-    let about = tr("Any other colour");
+    let about = tr("Any other color");
     response.widget_info(|| egui::WidgetInfo::slider(true, f64::from(now), about));
 
     let strip = rect.shrink2(vec2(0.0, 7.0));

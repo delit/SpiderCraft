@@ -308,6 +308,15 @@ async fn count_requests(
     next: axum::middleware::Next,
 ) -> Response {
     st.requests.fetch_add(1, Ordering::Relaxed);
+    // A firewall that turns away one AI crawler, for the check that notices it.
+    let agent = req
+        .headers()
+        .get(header::USER_AGENT)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    if agent.contains("Claude-SearchBot") {
+        return (StatusCode::FORBIDDEN, "Forbidden").into_response();
+    }
     next.run(req).await
 }
 
@@ -340,7 +349,16 @@ async fn robots() -> impl IntoResponse {
          Disallow: /private/\n\
          Allow: /private/public.html\n\
          Disallow: /no-crawl/\n\
-         Disallow: /checks/blocked\n",
+         Disallow: /checks/blocked\n\
+         \n\
+         User-agent: GPTBot\n\
+         Disallow: /\n\
+         \n\
+         User-agent: PerplexityBot\n\
+         Disallow: /checks/ai-search-blocked\n\
+         \n\
+         User-agent: Perplexity-User\n\
+         Disallow: /checks/ai-user-blocked\n",
     )
 }
 

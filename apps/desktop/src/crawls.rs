@@ -74,7 +74,7 @@ impl Way {
         match self {
             Way::Settings => tr("How much of the website to crawl, how fast, and what to check."),
             Way::Crawls => tr("Open, continue or delete the crawls on this computer."),
-            Way::Appearance => tr("Light or dark, the accent colour and the size of the text."),
+            Way::Appearance => tr("Light or dark, the accent color and the size of the text."),
         }
     }
 

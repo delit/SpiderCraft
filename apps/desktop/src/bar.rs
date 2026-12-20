@@ -78,7 +78,7 @@ fn reports(app: &mut App, ui: &mut Ui) {
         return;
     }
     let has = Has::of(app);
-    let listed = app.table.view.lists_addresses() && !app.table.ids.is_empty();
+    let listed = !app.table.view.is_overview(&app.table.filter) && !app.table.ids.is_empty();
     let selected = app.table.selected.len();
     ui.add_enabled_ui(!app.exporting, |ui| {
         ui.menu_button((sign(Sign::Export), tr("Export")), |ui| {
@@ -425,6 +425,8 @@ pub(crate) enum MenuSign {
     /// Show it in SpiderCraft.
     Show,
     Export,
+    /// Save to the computer.
+    Download,
 }
 
 /// A menu entry with its sign in front.
@@ -470,6 +472,15 @@ pub(crate) fn menu_sign(which: MenuSign) -> egui::Atom<'static> {
                 painter.circle_stroke(at(-1.5, -1.5), 4.5, stroke);
                 let handle = egui::Stroke::new(2.2, color);
                 painter.line_segment([at(1.8, 1.8), at(6.0, 6.0)], handle);
+            }
+            MenuSign::Download => {
+                // An arrow down onto a tray.
+                painter.line_segment([at(0.0, -6.5), at(0.0, 2.5)], stroke);
+                painter.line_segment([at(-3.5, -1.0), at(0.0, 2.5)], stroke);
+                painter.line_segment([at(3.5, -1.0), at(0.0, 2.5)], stroke);
+                painter.line_segment([at(-6.0, 3.0), at(-6.0, 6.0)], stroke);
+                painter.line_segment([at(-6.0, 6.0), at(6.0, 6.0)], stroke);
+                painter.line_segment([at(6.0, 6.0), at(6.0, 3.0)], stroke);
             }
             MenuSign::Export => {}
         }

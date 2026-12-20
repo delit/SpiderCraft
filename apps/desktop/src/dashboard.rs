@@ -328,7 +328,7 @@ fn draw(app: &mut App, ui: &mut Ui, seen: &Seen, block: Block) {
 }
 
 /// A panel of the summary: a box with its name at the top and a thin line under it.
-fn panel(ui: &mut Ui, title: &str, add: impl FnOnce(&mut Ui)) {
+pub(crate) fn panel(ui: &mut Ui, title: &str, add: impl FnOnce(&mut Ui)) {
     let p = theme::palette(ui);
     egui::Frame::new()
         .fill(p.sheet)
@@ -422,7 +422,7 @@ fn cards(app: &mut App, ui: &mut Ui, seen: &Seen) {
         ),
         (
             f.high,
-            tr("Types of serious problems"),
+            tr("Serious problems"),
             tr(
                 "Kinds of findings with high priority. They are listed first in the panel on the right, each with its number of addresses.",
             ),

@@ -116,8 +116,8 @@ fn list(app: &mut App, ui: &mut Ui) {
         } else {
             RichText::new(v.name())
         };
-        let count = v
-            .lists_addresses()
+        // A view that opens on an overview has no list to count.
+        let count = (!v.is_overview(&Filter::None))
             .then(|| views::filter_count(v, &Filter::None, overview, counts, internal, segs))
             .flatten()
             .map(number)

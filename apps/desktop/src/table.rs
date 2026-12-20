@@ -656,8 +656,12 @@ fn rows(app: &mut App, ui: &mut Ui) {
         actions,
         exporting,
         segments: segs,
+        detail_state,
         ..
     } = app;
+    let picture = &mut detail_state.picture;
+    // The picture whose address the pointer is on, for its preview.
+    let mut hovered: Option<String> = None;
     let columns = t.columns(prefs);
     let segmented = !segs.is_empty();
     let about = t.about();
@@ -746,13 +750,27 @@ fn rows(app: &mut App, ui: &mut Ui) {
                         row.set_selected(t.selected.contains(&id));
                         let data = t.rows.get(&id).map(|(_, r)| r);
                         for (i, c) in columns.iter().enumerate() {
-                            row.col(|ui| match data {
+                            let (_, response) = row.col(|ui| match data {
                                 Some(r) => cell(ui, *c, r),
                                 None if i == 0 => {
                                     theme::line(ui, RichText::new("…").color(muted));
                                 }
                                 None => {}
                             });
+                            // A picture's address shows the picture; it is fetched only then.
+                            if i == 0
+                                && let Some(r) = data
+                                && crate::picture::is_picture(
+                                    &r.row.url,
+                                    r.row.content_type.as_deref(),
+                                )
+                            {
+                                let shown = &*picture;
+                                response.on_hover_ui(|ui| {
+                                    hovered = Some(r.row.url.clone());
+                                    crate::picture::tooltip(ui, shown, &r.row.url);
+                                });
+                            }
                             if i == 0 && filtered {
                                 row.col(|ui| {
                                     if let Some(r) = data {
@@ -780,11 +798,22 @@ fn rows(app: &mut App, ui: &mut Ui) {
                         response.context_menu(|ui| {
                             let address = data.map(|r| r.row.url.clone()).unwrap_or_default();
                             row_menu(ui, t, &address, *exporting, has, actions);
+                            if let Some(r) = data
+                                && crate::picture::is_picture(
+                                    &r.row.url,
+                                    r.row.content_type.as_deref(),
+                                )
+                            {
+                                picture_menu(ui, &r.row, picture, actions);
+                            }
                         });
                     });
                 });
         });
 
+    if hovered.is_some() {
+        picture.wanted = hovered;
+    }
     t.visible = seen.unwrap_or(0..0);
     if let Some(index) = clicked {
         let m = ui.input(|i| i.modifiers);
@@ -933,6 +962,46 @@ fn cell(ui: &mut Ui, c: UrlCol, r: &UrlRow) {
         });
     } else {
         theme::line(ui, text);
+    }
+}
+
+/// What is known about a picture, and saving it.
+fn picture_menu(
+    ui: &mut Ui,
+    r: &spidercraft_store::UrlReportRow,
+    picture: &crate::picture::Hover,
+    actions: &mut Vec<Action>,
+) {
+    use crate::bar::{MenuSign, menu_entry};
+    ui.separator();
+    let mut facts = Vec::new();
+    if let Some(kind) = r.content_type.as_deref().filter(|k| !k.is_empty()) {
+        let kind = kind.split(';').next().unwrap_or(kind).trim();
+        facts.push(fill(tr("Kind: {kind}"), &[("kind", kind)]));
+    }
+    if let Some((width, height)) = picture.size_of(&r.url) {
+        facts.push(fill(
+            tr("{width} × {height} pixels"),
+            &[
+                ("width", &width.to_string()),
+                ("height", &height.to_string()),
+            ],
+        ));
+    }
+    // An error page's size is not the picture's.
+    if let Some(size) = r.size.filter(|_| r.status.is_some_and(|c| c < 300)) {
+        facts.push(fill(
+            tr("File size: {size}"),
+            &[("size", &crate::i18n::size(size))],
+        ));
+    }
+    for fact in facts {
+        ui.label(theme::muted(ui, fact));
+    }
+    ui.separator();
+    let save = menu_entry(MenuSign::Download, tr("Download the picture…"));
+    if ui.add(save).clicked() {
+        actions.push(Action::DownloadPicture(r.url.clone()));
     }
 }
 
