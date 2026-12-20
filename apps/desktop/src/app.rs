@@ -89,6 +89,8 @@ pub enum Event {
     SettingsSaved(Result<PathBuf, String>),
     AssistantFolder(PathBuf),
     Changes(Result<crate::changes::Found, String>),
+    /// The figures of the crawl before the open one, for the summary.
+    Trend(std::path::PathBuf, Option<Box<crate::insights::Before>>),
     /// A picture to show while the pointer is over its address.
     Picture(crate::picture::Loaded),
 }
@@ -303,6 +305,7 @@ pub struct App {
     pub visual: visual::State,
     pub sitemap: sitemap::State,
     pub changes: crate::changes::State,
+    pub trend: crate::insights::Trend,
 
     pub settings: Option<Editor>,
     pub crawls: crawls::State,
@@ -375,6 +378,7 @@ impl App {
             visual: visual::State::default(),
             sitemap: sitemap::State::default(),
             changes: crate::changes::State::default(),
+            trend: crate::insights::Trend::default(),
             settings: None,
             crawls: crawls::State::default(),
             ask_before_closing: false,
@@ -907,6 +911,7 @@ impl App {
             }
             Event::Crawls(Ok(list)) => self.crawls.list = Some(list),
             Event::Changes(found) => crate::changes::take(self, found),
+            Event::Trend(path, before) => crate::insights::take(self, path, before),
             Event::Picture(loaded) => crate::picture::take(self, loaded),
             Event::Crawls(Err(why)) => {
                 self.failed(tr("The stored crawls could not be listed."), &why);

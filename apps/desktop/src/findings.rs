@@ -458,7 +458,14 @@ fn explain_level(app: &mut App, ui: &mut Ui, key: &str) {
     }
 }
 
+/// Explained where a check is: the health score of the summary.
+pub const HEALTH: &str = "summary:health";
+
 fn explain(app: &mut App, ui: &mut Ui, id: &str) {
+    if id == HEALTH {
+        crate::insights::explain_health(app, ui);
+        return;
+    }
     if let Some(key) = id.strip_prefix(LEVEL) {
         explain_level(app, ui, key);
         return;

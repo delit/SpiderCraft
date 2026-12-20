@@ -1,10 +1,13 @@
 # Status
 
-_Last updated: 2026-12-19_
+_Last updated: 2026-12-20_
 
 ## Current phase: 4 — installers and releases → **started 2026-12-19**
 
 ### Phase 4 so far
+- 0.1.0 published on GitHub on 2026-12-20. 0.2.0 (2026-12-20): the summary redone as panels that
+  fit the window, a site health score counted per address (D-135), SVG previews (D-136),
+  right-click menus in the summary and cards that open their lists in the view of changes.
 - Made: the installer's description (`installer/spidercraft.wxs`), `tools/package.mjs` (portable
   ZIP, third-party notices for 345 libraries, SHA-256 checksums, MSI when WiX is there), the release
   workflow on GitHub (draft releases from version tags), `docs/RELEASING.md` (how to release, how to

@@ -331,6 +331,29 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// What a health score is counted from: how many of the website's own addresses were
+    /// crawled, and which checks found something at each of them. Opportunities are left out,
+    /// for they are ideas rather than faults, and so are checks that are turned off.
+    pub fn health_marks(&self) -> Result<(u64, Vec<(i64, String)>)> {
+        let addresses: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM urls u WHERE u.is_internal = 1
+               AND (EXISTS (SELECT 1 FROM responses r WHERE r.url_id = u.id)
+                 OR EXISTS (SELECT 1 FROM findings f WHERE f.url_id = u.id))",
+            [],
+            |r| r.get(0),
+        )?;
+        let mut stmt = self.conn.prepare(
+            "SELECT DISTINCT f.url_id, f.check_id
+             FROM findings f JOIN checks c ON c.check_id = f.check_id JOIN urls u ON u.id = f.url_id
+             WHERE u.is_internal = 1 AND c.enabled = 1 AND c.kind <> 'opportunity'
+             ORDER BY f.url_id",
+        )?;
+        let marks = stmt
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok((addresses as u64, marks))
+    }
+
     /// Visit every finding (optionally of one check), most important checks first.
     pub fn for_each_finding(
         &self,

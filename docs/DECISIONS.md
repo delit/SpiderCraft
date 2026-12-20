@@ -490,3 +490,15 @@ the phase that introduced it, then *accepted*. The owner approved Phase 0 by sta
   the files "LOCAL-TEST-do-not-share". *(SpiderCraft, owner's rule on private information)*
 - **D-134** — 2026-12-19 — The files are not signed yet. `docs/RELEASING.md` lists the ways to sign
   and their approximate costs; the owner chooses. Keys never go into the repository. *(brief §11)*
+- **D-135** — 2026-12-20 — The health score of the summary is counted address by address: every
+  address of the website that was crawled starts at 100 and loses a share of what it has left for
+  each kind of finding there (errors: high 40 %, medium 15 %, low 4 %; warnings: high 25 %, medium
+  8 %, low 1 %; opportunities nothing), and the score is the average. Grades: 90 Excellent, 70 Good,
+  50 Needs work, below that Poor. Made after reading how other tools describe theirs in public help
+  pages (share of addresses with errors; errors weighed above warnings; notices left out; the share
+  of pages a problem is on), so that small things barely move it. The earlier way, points per kind
+  of finding, was too hard on small faults. *(owner asked; SpiderCraft's own formula)*
+- **D-136** — 2026-12-20 — SVG pictures are previewed, drawn with resvg (MIT or Apache-2.0). An SVG may
+  not read anything outside itself: pictures it names by path or address are left out, only those
+  inside it as data are drawn, and files over 8 MB are not drawn. Text uses the computer's fonts.
+  BSD-2-Clause, which resvg brings along (arrayref), is allowed in `deny.toml`. *(owner asked)*

@@ -69,6 +69,8 @@ pub struct State {
     asked: Option<(PathBuf, Option<PathBuf>, String)>,
     pub busy: bool,
     pub found: Option<Result<Found, String>>,
+    /// The list a click on its card asked to open, for the next frame.
+    pub unfold: Option<&'static str>,
 }
 
 /// The website a crawl is of: its host and port.
@@ -78,7 +80,7 @@ fn site_of(start: &str) -> Option<String> {
 }
 
 /// Earlier crawls of the same website, newest first.
-fn earlier_crawls(dir: &Path, now: &CrawlInfo, path: &Path) -> Vec<Earlier> {
+pub(crate) fn earlier_crawls(dir: &Path, now: &CrawlInfo, path: &Path) -> Vec<Earlier> {
     let site = site_of(&now.start);
     let mut out: Vec<Earlier> = spidercraft_core::files::stored_crawls(dir)
         .unwrap_or_default()
@@ -310,7 +312,9 @@ fn body(app: &mut App, ui: &mut Ui) {
         }
     });
     ui.add_space(10.0);
-    figures(ui, diff);
+    if let Some(id) = figures(ui, diff) {
+        app.changes.unfold = Some(id);
+    }
     lists(app, ui, diff);
 }
 
@@ -344,7 +348,8 @@ fn choose(app: &mut App, ui: &mut Ui, found: &Found, against: &Path) {
         });
 }
 
-fn figures(ui: &mut Ui, d: &Diff) {
+/// The cards of the changes; a click on one opens its list below. Returns the list to open.
+fn figures(ui: &mut Ui, d: &Diff) -> Option<&'static str> {
     let p = theme::palette(ui);
     let (new, fixed) = d.checks.as_ref().map_or((0, 0), |c| {
         (
@@ -352,22 +357,31 @@ fn figures(ui: &mut Ui, d: &Diff) {
             c.iter().map(|c| c.fixed.len()).sum::<usize>(),
         )
     });
-    let cards: [(usize, &str, egui::Color32); 7] = [
-        (d.added.len(), tr("New addresses"), p.title),
-        (d.removed.len(), tr("Addresses gone"), p.title),
-        (d.code.len(), tr("Answer changed"), p.title),
-        (d.title.len(), tr("Title changed"), p.title),
-        (d.indexable.len(), tr("Indexing changed"), p.title),
-        (new, tr("New findings"), p.bad),
-        (fixed, tr("Findings fixed"), p.good),
+    let cards: [(usize, &str, egui::Color32, &'static str); 7] = [
+        (d.added.len(), tr("New addresses"), p.title, "added"),
+        (d.removed.len(), tr("Addresses gone"), p.title, "removed"),
+        (d.code.len(), tr("Answer changed"), p.title, "code"),
+        (d.title.len(), tr("Title changed"), p.title, "title"),
+        (
+            d.indexable.len(),
+            tr("Indexing changed"),
+            p.title,
+            "indexable",
+        ),
+        (new, tr("New findings"), p.bad, "checks"),
+        (fixed, tr("Findings fixed"), p.good, "checks"),
     ];
     let width = 170.0;
+    let mut open = None;
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(10.0, 10.0);
-        for (n, name, color) in cards {
-            dashboard::plain_card(ui, width, &number(n as u64), name, color);
+        for (n, name, color, id) in cards {
+            if dashboard::plain_card(ui, width, &number(n as u64), name, color) && n > 0 {
+                open = Some(id);
+            }
         }
     });
+    open
 }
 
 fn address(app: &mut App, ui: &mut Ui, url: &str, here: bool) {
@@ -392,35 +406,64 @@ fn more(ui: &mut Ui, total: usize) {
     }
 }
 
-fn section(ui: &mut Ui, id: &str, title: &str, n: usize, add: impl FnOnce(&mut Ui)) {
+/// A list that can be opened and closed; `unfold` opens it and brings it into view.
+fn section(
+    ui: &mut Ui,
+    id: &str,
+    unfold: Option<&str>,
+    title: &str,
+    n: usize,
+    add: impl FnOnce(&mut Ui),
+) {
     if n == 0 {
         return;
     }
     ui.add_space(8.0);
-    egui::CollapsingHeader::new(theme::strong(format!("{title} ({})", number(n as u64))))
-        .id_salt(id)
-        .show(ui, add);
+    let asked = unfold == Some(id);
+    let shown =
+        egui::CollapsingHeader::new(theme::strong(format!("{title} ({})", number(n as u64))))
+            .id_salt(id)
+            .open(asked.then_some(true))
+            .show(ui, add);
+    if asked {
+        shown.header_response.scroll_to_me(Some(egui::Align::TOP));
+    }
 }
 
 fn lists(app: &mut App, ui: &mut Ui, d: &Diff) {
-    section(ui, "added", tr("New addresses"), d.added.len(), |ui| {
-        for u in d.added.iter().take(MAX_SHOWN) {
-            address(app, ui, u, true);
-        }
-        more(ui, d.added.len());
-    });
-    section(ui, "removed", tr("Addresses gone"), d.removed.len(), |ui| {
-        for u in d.removed.iter().take(MAX_SHOWN) {
-            address(app, ui, u, false);
-        }
-        more(ui, d.removed.len());
-    });
+    let unfold = app.changes.unfold.take();
+    section(
+        ui,
+        "added",
+        unfold,
+        tr("New addresses"),
+        d.added.len(),
+        |ui| {
+            for u in d.added.iter().take(MAX_SHOWN) {
+                address(app, ui, u, true);
+            }
+            more(ui, d.added.len());
+        },
+    );
+    section(
+        ui,
+        "removed",
+        unfold,
+        tr("Addresses gone"),
+        d.removed.len(),
+        |ui| {
+            for u in d.removed.iter().take(MAX_SHOWN) {
+                address(app, ui, u, false);
+            }
+            more(ui, d.removed.len());
+        },
+    );
     for (id, title, list) in [
         ("code", tr("Answer changed"), &d.code),
         ("title", tr("Title changed"), &d.title),
         ("indexable", tr("Indexing changed"), &d.indexable),
     ] {
-        section(ui, id, title, list.len(), |ui| {
+        section(ui, id, unfold, title, list.len(), |ui| {
             egui::Grid::new(format!("changes-{id}"))
                 .num_columns(2)
                 .striped(true)
@@ -444,7 +487,7 @@ fn lists(app: &mut App, ui: &mut Ui, d: &Diff) {
         }
         Some(checks) => {
             let total = checks.len();
-            section(ui, "checks", tr("Findings"), total, |ui| {
+            section(ui, "checks", unfold, tr("Findings"), total, |ui| {
                 for c in checks {
                     let name = views::check_name(&c.id);
                     let head = fill(

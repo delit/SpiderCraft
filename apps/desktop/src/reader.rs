@@ -10,8 +10,8 @@ use spidercraft_core::rules::Lang;
 use spidercraft_core::search::SearchRule;
 use spidercraft_export::{Book, Cell, Keys, Style};
 use spidercraft_store::{
-    AuditInfo, CheckRow, CrawlInfo, Filter, LinkReportRow, LinkSide, OnPage, Overview, SiteMap,
-    Store, UrlCol, UrlQuery, UrlRow,
+    AuditInfo, CheckRow, CrawlInfo, Filter, Highlights, LinkReportRow, LinkSide, OnPage, Overview,
+    SiteMap, Store, UrlCol, UrlQuery, UrlRow,
 };
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
@@ -75,6 +75,11 @@ pub struct Snapshot {
     /// The pages were read for language versions, sharing tags and structured data; `None`
     /// without pages.
     pub read_social: Option<bool>,
+    /// The slowest pages and the most linked broken addresses: of all addresses, then of the
+    /// website's own.
+    pub highlights: [Highlights; 2],
+    /// The health score, when the checks have run.
+    pub health: Option<crate::insights::Health>,
 }
 
 pub struct Detail {
@@ -252,10 +257,15 @@ fn answer(s: &Store, segs: &Arc<Matcher>, request: Request) -> anyhow::Result<Re
                     .unwrap_or_default(),
                 info,
                 audit: s.audit_info()?,
+                health: crate::insights::health_of(s)?,
                 overview: s.overview()?,
                 checks: s.check_summary()?,
                 source_saved: pages > 0 && pages == saved,
                 read_social: s.read_social()?,
+                highlights: [
+                    s.highlights(crate::insights::SHOWN, false)?,
+                    s.highlights(crate::insights::SHOWN, true)?,
+                ],
                 segments: segments::facts(s, segs)?,
                 levels: spidercraft_core::rules::Wcag::ALL
                     .iter()

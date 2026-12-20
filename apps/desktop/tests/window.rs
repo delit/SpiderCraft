@@ -615,6 +615,18 @@ fn robots_can_be_turned_off_and_settings_are_kept() {
             .next()
             .is_some()
     );
+    // A click on a card opens its list below it.
+    let private = |w: &Window| {
+        w.h.query_all_by_label_contains("/private/")
+            .next()
+            .is_some()
+    };
+    assert!(!private(&w), "the lists start closed");
+    w.h.get_by_label(&format!("Answer changed: {}", diff.code.len()))
+        .click();
+    w.steps(3);
+    assert!(private(&w), "the list of changed answers opened");
+    w.picture("4b-changes-opened");
     // The list of changes can be saved, one row per change.
     assert!(w.h.query_by_label("Export…").is_some());
     let file = w.folder.join("changes.csv");
@@ -1209,15 +1221,27 @@ fn a_wide_window_has_the_summary_in_two_columns() {
     w.crawl(&format!("http://127.0.0.1:{port}/"));
     w.picture("1-summary");
     let top = |label| w.h.get_by_label(label).rect();
-    let (left, right) = (top("Fix these first"), top("Response codes"));
+    let (left, right) = (top("Site health"), top("Response codes"));
     assert_eq!(left.top(), right.top());
     assert!(right.left() > left.right());
     // The ring of answers is on the right and always names server errors.
     assert!(w.h.query_by_label("How the addresses answered").is_none());
     let errors = w.h.get_by_label_contains("Server error (5xx): 2").rect();
     assert!(errors.left() > left.right());
-    // The facts gave way to rings, whose parts lead to their addresses.
-    assert!(w.h.query_by_label("About this crawl").is_none());
+    // The new blocks: health, response times, titles and descriptions, and the crawl itself.
+    for block in [
+        "Broken addresses with the most links",
+        "Response times",
+        "Titles and descriptions",
+        "About this crawl",
+    ] {
+        assert!(w.h.query_by_label(block).is_some(), "{block}");
+    }
+    assert!(w.h.query_by_label_contains("Site health: ").is_some());
+    // A tall window, so that the rings further down can be clicked.
+    w.h.set_size(vec2(1900.0, 2400.0));
+    w.steps(3);
+    w.picture("1b-summary-tall");
     let pages = w.h.get_by_label_contains("Pages read: 26 (");
     pages.click();
     w.settle();
@@ -1231,14 +1255,55 @@ fn a_wide_window_has_the_summary_in_two_columns() {
     w.h.get_by_label_contains("Can be indexed: 23 (").hover();
     w.steps(3);
     w.picture("2-pointed");
+    // Narrower windows: two columns of panels, then one, and nothing lies over anything else.
+    for (width, name) in [(1360.0, "2b-two-columns"), (1000.0, "2c-one-column")] {
+        w.h.set_size(vec2(width, 2400.0));
+        w.steps(4);
+        w.picture(name);
+        let health = w.h.get_by_label("Site health").rect();
+        let codes = w.h.get_by_label("Response codes").rect();
+        if width > 1200.0 {
+            assert!(
+                codes.left() > health.right(),
+                "{name}: {health:?} {codes:?}"
+            );
+        } else {
+            assert!(codes.top() > health.top(), "{name}: {health:?} {codes:?}");
+        }
+    }
+    // The health score explains itself in the panel on the right.
+    w.h.set_size(vec2(1900.0, 1300.0));
+    w.steps(4);
+    w.h.get_by_label("How the score is counted").click();
+    w.steps(4);
+    assert_eq!(
+        w.app().side.check.as_deref(),
+        Some(spidercraft_desktop::findings::HEALTH)
+    );
+    assert!(w.h.query_by_label("What costs the most here").is_some());
+    w.picture("2d-health-explained");
+    // A right click on an address in the summary offers to open it in the web browser.
+    w.h.get_all_by_label_contains("/missing.html, 1 page")
+        .next()
+        .expect("a broken address")
+        .click_secondary();
+    w.steps(3);
+    assert!(w.h.query_by_label("Open in the web browser").is_some());
+    assert!(w.h.query_by_label("Copy address").is_some());
+    w.picture("2e-address-menu");
+    w.h.key_press(eframe::egui::Key::Escape);
+    w.steps(2);
+    w.app_mut().side.check = None;
+    w.h.set_size(vec2(1900.0, 900.0));
+    w.steps(3);
     // A ring of the answers too.
     assert!(w.h.query_by_label("Response codes").is_some());
     assert!(w.h.query_by_label_contains("Working (2xx): 31 (").is_some());
-    // The cards say which addresses they count.
+    // The names of the cards say which addresses they count.
     for label in [
-        "Crawled addresses (All): 47",
-        "Errors (Internal): 5",
-        "Addresses (External): 3",
+        "Addresses crawled: 47",
+        "Broken addresses: 5",
+        "Links to other websites: 3",
     ] {
         assert!(w.h.query_by_label(label).is_some(), "{label}");
     }
@@ -1256,7 +1321,7 @@ fn a_wide_window_has_the_summary_in_two_columns() {
         .iter()
         .filter(|c| c.priority == "high" && c.urls > 0)
         .count();
-    w.h.get_by_label(&format!("High-priority findings: {high}"))
+    w.h.get_by_label(&format!("Types of serious problems: {high}"))
         .click();
     w.steps(3);
     assert!(w.app().prefs.show_findings && w.app().side.search.is_empty());
@@ -1269,16 +1334,16 @@ fn a_wide_window_has_the_summary_in_two_columns() {
     // With only the website's own addresses, the summary counts those alone.
     w.h.get_by_label("Only internal").click();
     w.steps(3);
+    assert!(w.h.query_by_label("Own addresses crawled: 44").is_some());
+    assert!(w.h.query_by_label("Broken addresses: 5").is_some());
     assert!(
-        w.h.query_by_label("Crawled addresses (Internal): 44")
-            .is_some()
+        w.h.query_by_label_contains("Links to other websites")
+            .is_none()
     );
-    assert!(w.h.query_by_label("Errors (Internal): 5").is_some());
-    assert!(w.h.query_by_label_contains("(External)").is_none());
     w.picture("2b-only-internal");
     w.h.get_by_label("Only internal").click();
     w.steps(3);
-    assert!(w.h.query_by_label("Crawled addresses (All): 47").is_some());
+    assert!(w.h.query_by_label("Addresses crawled: 47").is_some());
     // Opening another crawl shows its address in the field.
     let path = w.app().open.as_ref().unwrap().path.clone();
     w.app_mut().address = "example.com".into();
@@ -1299,7 +1364,7 @@ fn a_wide_window_has_the_summary_in_two_columns() {
             .min_by(|a, b| a.left().total_cmp(&b.left()))
             .expect("the first finding");
     assert!(
-        right.left() - finding.right() >= 40.0,
+        right.left() - finding.right() >= 14.0,
         "{finding:?} {right:?}"
     );
     // The ring's legend has the same name; the bar is the one furthest right.

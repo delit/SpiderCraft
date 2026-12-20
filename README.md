@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/summary-dark.png" alt="SpiderCraft's summary after a crawl: counts, the findings to fix first, response codes and what the crawl was made of" width="100%">
+  <img src="docs/images/summary-dark.png" alt="SpiderCraft's summary after a crawl: key figures, the site health score, what to fix first, response codes, response times and more" width="100%">
 </p>
 
 ## What is SpiderCraft?
@@ -36,8 +36,10 @@ titles, headings, links, images, response codes, redirects, canonicals, robots d
 headers, structured data and more. Then it runs **181 checks** on the result.
 
 Each finding is ranked by priority and comes with three short answers: **what it is**, **why it
-matters** and **how to fix it**. The answers are in English and Swedish. Everything runs on your own
-computer, and crawls are kept as files on your disk.
+matters** and **how to fix it**. The summary sums it all up in panels that fit any window size: a
+**site health score** from 0 to 100, what to fix first, the broken addresses with the most links,
+response codes, response times, titles and descriptions, and how each figure has changed since the
+last crawl. Everything runs on your own computer, and crawls are kept as files on your disk.
 
 ## Features
 
@@ -58,12 +60,14 @@ computer, and crawls are kept as files on your disk.
     <td width="25%" valign="top">
       <img src="docs/images/icons/explain.svg" width="48" height="48" alt=""><br>
       <strong>Plain-language answers</strong><br>
-      Every check says what it is, why it matters and how to fix it, in English or Swedish.
+      Every check says what it is, why it matters and how to fix it. A health score sums up the
+      whole site.
     </td>
     <td width="25%" valign="top">
       <img src="docs/images/icons/inspect.svg" width="48" height="48" alt=""><br>
       <strong>Inspect every address</strong><br>
-      Its inlinks, outlinks, images, response headers, search preview and source.
+      Its inlinks, outlinks, images with previews (SVG too), response headers, search preview and
+      source.
     </td>
   </tr>
   <tr>
@@ -76,8 +80,8 @@ computer, and crawls are kept as files on your disk.
     <td width="25%" valign="top">
       <img src="docs/images/icons/compare.svg" width="48" height="48" alt=""><br>
       <strong>Compare crawls</strong><br>
-      See what has changed since the last crawl. Group pages into segments and search them for
-      words and phrases.
+      See what has changed since the last crawl, on the summary and in its own view. Group pages
+      into segments and search them for words and phrases.
     </td>
     <td width="25%" valign="top">
       <img src="docs/images/icons/export.svg" width="48" height="48" alt=""><br>
@@ -95,6 +99,14 @@ computer, and crawls are kept as files on your disk.
 
 <table>
   <tr>
+    <td width="50%"><img src="docs/images/health.png" alt="The site health score, with its explanation in the panel on the right"></td>
+    <td width="50%"><img src="docs/images/changes.png" alt="Changes since the last crawl: new and gone addresses, changed answers and findings"></td>
+  </tr>
+  <tr>
+    <td align="center">A health score that explains how it is counted</td>
+    <td align="center">What has changed since the last crawl</td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/images/finding.png" alt="A finding with its explanation: what it is, why it matters and how to fix it"></td>
     <td width="50%"><img src="docs/images/link-map.png" alt="The link map: every page as a dot and every link as a line"></td>
   </tr>
@@ -103,12 +115,10 @@ computer, and crawls are kept as files on your disk.
     <td align="center">The whole site as a link map</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/settings.png" alt="The settings: speed, limits, include and exclude rules, login and more"></td>
-    <td width="50%"><img src="docs/images/swedish.png" alt="The summary with Swedish as the language"></td>
+    <td colspan="2"><img src="docs/images/settings.png" alt="The settings: speed, limits, include and exclude rules, login and more"></td>
   </tr>
   <tr>
-    <td align="center">Every crawl setting in one searchable place</td>
-    <td align="center">In English or Swedish, light or dark</td>
+    <td colspan="2" align="center">Every crawl setting in one searchable place, in a light or dark look</td>
   </tr>
 </table>
 
@@ -120,7 +130,9 @@ computer, and crawls are kept as files on your disk.
    Choose **More info → Run anyway**.
 3. Write the website's address at the top and press **Start**. You can pause or stop at any time.
 4. The summary fills in while the crawl runs. Choose a view on the left, or a finding on the right,
-   to see the addresses it concerns and how to fix it. Click an address to see its details below.
+   to see the addresses it concerns and how to fix it. Click an address to see its details below,
+   or right-click it to open it in your web browser. Click the health score to see how it is
+   counted.
 5. **Export** saves what you see, or a whole report, as a file for Excel and other programs.
 
 To look for words or phrases, write them under **Settings → Words and phrases** before you press
@@ -177,7 +189,7 @@ target/release/spidercraft-cli crawl http://127.0.0.1:8080/checks/ --out my-craw
 | `apps/cli` | The command-line version |
 | `crates/core` | The crawler: fetching, robots.txt, speed limits and sitemaps |
 | `crates/parse` | Reading HTML: links, headings, structured data, Open Graph and accessibility |
-| `crates/rules` | The 181 checks and their explanations in English and Swedish |
+| `crates/rules` | The 181 checks and their explanations |
 | `crates/store` | Stored crawls (SQLite), search and audit |
 | `crates/export` | Excel, CSV and XML sitemap export |
 | `crates/mcp` | The MCP server for AI assistants |

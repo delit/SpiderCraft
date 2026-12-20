@@ -17,8 +17,8 @@ pub use audit::{
 pub use search::{MatchRow, OnPage, PageHits, SearchCounts, SearchRow};
 pub use sitemap::SitemapFile;
 pub use view::{
-    Base, Class, CodeCount, Content, Filter, Found, LinkSide, MapEdge, MapNode, Overview, Search,
-    SiteMap, Tally, UrlCol, UrlQuery, UrlRow,
+    Base, Class, CodeCount, Content, Filter, Found, Highlights, LinkSide, MapEdge, MapNode,
+    Overview, Ranked, Search, SiteMap, Tally, UrlCol, UrlQuery, UrlRow,
 };
 
 use anyhow::{Context, Result, bail};

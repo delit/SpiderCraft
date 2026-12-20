@@ -1,13 +1,15 @@
 //! A small preview of an image while the pointer is over its address in the lower pane.
 //!
 //! The image is fetched only then, kept in memory only while the pointer stays, and never
-//! written to disk or to the crawl. Only PNG and JPEG are decoded, with limits on size, since the
-//! bytes come from the website and are untrusted.
+//! written to disk or to the crawl. Only PNG, JPEG and SVG are decoded, with limits on size,
+//! since the bytes come from the website and are untrusted; an SVG may not read anything outside
+//! itself.
 
 use crate::app::{App, Event};
 use crate::i18n::{fill, tr};
 use crate::theme;
 use eframe::egui::{self, ColorImage, TextureHandle, TextureOptions, Ui};
+use resvg::{tiny_skia, usvg};
 use spidercraft_core::config::CrawlConfig;
 use spidercraft_core::fetch::{self, RequestExtras};
 use url::Url;
@@ -34,6 +36,8 @@ pub struct Decoded {
     /// The size of the image itself, in pixels.
     pub width: u32,
     pub height: u32,
+    /// Drawn from SVG, so its size is in points rather than pixels and it is sharp at any size.
+    pub vector: bool,
 }
 
 pub enum Shown {
@@ -42,6 +46,7 @@ pub enum Shown {
         texture: TextureHandle,
         width: u32,
         height: u32,
+        vector: bool,
     },
     Failed(String),
 }
@@ -89,20 +94,33 @@ pub fn tooltip(ui: &mut Ui, hover: &Hover, url: &str) {
             texture,
             width,
             height,
+            vector,
         } => {
             let size = texture.resolution_vec2();
             let scale = (PREVIEW_SIDE as f32 / size.x.max(size.y)).min(1.0);
-            // Tiny images are drawn larger, so that something can be seen.
-            let scale = if size.x.max(size.y) < 48.0 {
+            // Tiny images are drawn larger, so that something can be seen; drawings are shown
+            // at a size that suits them, since they are sharp at any size.
+            let scale = if *vector {
+                let side = (*width).max(*height) as f32;
+                side.clamp(96.0, PREVIEW_SIDE as f32) / size.x.max(size.y)
+            } else if size.x.max(size.y) < 48.0 {
                 48.0 / size.x.max(size.y)
             } else {
                 scale
             };
-            ui.add(egui::Image::new((texture.id(), size * scale)));
+            // A light, checked ground, so that dark or see-through pictures can be seen.
+            let (rect, _) = ui.allocate_exact_size(size * scale, egui::Sense::hover());
+            checks(ui, rect);
+            egui::Image::new((texture.id(), size * scale)).paint_at(ui, rect);
+            let text = if *vector {
+                tr("SVG drawing, {width} × {height}")
+            } else {
+                tr("{width} × {height} pixels")
+            };
             ui.label(theme::muted(
                 ui,
                 fill(
-                    tr("{width} × {height} pixels"),
+                    text,
                     &[
                         ("width", &width.to_string()),
                         ("height", &height.to_string()),
@@ -113,6 +131,26 @@ pub fn tooltip(ui: &mut Ui, hover: &Hover, url: &str) {
         Shown::Failed(why) => {
             ui.label(why.as_str());
         }
+    }
+}
+
+/// A light chequered ground, as image editors draw under what is see-through.
+fn checks(ui: &Ui, rect: egui::Rect) {
+    let painter = ui.painter_at(rect);
+    painter.rect_filled(rect, 0, egui::Color32::from_gray(250));
+    let cell = 8.0;
+    let dark = egui::Color32::from_gray(228);
+    let mut y = rect.top();
+    let mut row = 0;
+    while y < rect.bottom() {
+        let mut x = rect.left() + if row % 2 == 0 { 0.0 } else { cell };
+        while x < rect.right() {
+            let r = egui::Rect::from_min_size(egui::pos2(x, y), egui::vec2(cell, cell));
+            painter.rect_filled(r.intersect(rect), 0, dark);
+            x += cell * 2.0;
+        }
+        y += cell;
+        row += 1;
     }
 }
 
@@ -158,14 +196,14 @@ async fn load(config: &CrawlConfig, url: &str) -> Result<Decoded, String> {
         return Err(tr("No preview for this kind of address.").into());
     }
     let mut config = config.clone();
-    // Ask for kinds that can be shown; servers that pick a format then send PNG or JPEG.
+    // Ask for kinds that can be shown; servers that pick a format then send PNG, JPEG or SVG.
     config
         .request
         .headers
         .retain(|k, _| !k.eq_ignore_ascii_case("accept"));
     config.request.headers.insert(
         "accept".into(),
-        "image/jpeg,image/png;q=0.9,image/*;q=0.5".into(),
+        "image/jpeg,image/png;q=0.9,image/svg+xml;q=0.8,image/*;q=0.5".into(),
     );
     let client = fetch::build_client(&config).map_err(|e| format!("{e:#}"))?;
     let extras = RequestExtras {
@@ -209,8 +247,11 @@ async fn load(config: &CrawlConfig, url: &str) -> Result<Decoded, String> {
         .map_err(|e| e.to_string())?
 }
 
-/// Decode PNG or JPEG bytes into a small image.
+/// Decode PNG, JPEG or SVG bytes into a small image.
 pub fn decode(bytes: &[u8]) -> Result<Decoded, String> {
+    if is_svg(bytes) {
+        return decode_svg(bytes);
+    }
     let no_preview = || tr("No preview for this kind of picture.").to_string();
     let format = image::guess_format(bytes).map_err(|_| no_preview())?;
     if !matches!(format, image::ImageFormat::Png | image::ImageFormat::Jpeg) {
@@ -237,6 +278,62 @@ pub fn decode(bytes: &[u8]) -> Result<Decoded, String> {
         image: ColorImage::from_rgba_unmultiplied(size, rgba.as_raw()),
         width,
         height,
+        vector: false,
+    })
+}
+
+/// SVG is text: it starts, after an XML declaration, comments or a doctype, with `<svg`.
+fn is_svg(bytes: &[u8]) -> bool {
+    let head = &bytes[..bytes.len().min(4096)];
+    let head = String::from_utf8_lossy(head);
+    let head = head.trim_start_matches('\u{feff}').trim_start();
+    head.starts_with('<') && head.contains("<svg")
+}
+
+/// Larger SVG files are not drawn: no icon or illustration needs this much.
+const MAX_SVG_BYTES: usize = 8 * 1024 * 1024;
+
+/// The fonts of the computer, for text in SVG pictures; looked up the first time text needs
+/// them.
+static FONTS: std::sync::LazyLock<usvg::FontdbResolver> =
+    std::sync::LazyLock::new(usvg::FontdbResolver::system);
+
+/// Draw an SVG picture. It may not read anything outside itself: pictures it refers to by a
+/// path or an address are left out, and only those inside it, as data, are drawn.
+fn decode_svg(bytes: &[u8]) -> Result<Decoded, String> {
+    if bytes.len() > MAX_SVG_BYTES {
+        return Err(tr("The picture is too large for a preview.").into());
+    }
+    let unreadable = || tr("The picture could not be read.").to_string();
+    let options = usvg::Options::default();
+    let resolvers = usvg::Resolvers {
+        image_href: usvg::ImageHrefResolver {
+            resolve_data: usvg::ImageHrefResolver::default_data_resolver(),
+            resolve_string: Box::new(|_, _, _| None),
+        },
+        font: &*FONTS,
+    };
+    let tree = usvg::Tree::from_data(bytes, &options, &resolvers).map_err(|_| unreadable())?;
+    let size = tree.size();
+    let (w, h) = (size.width(), size.height());
+    if !(w.is_finite() && h.is_finite()) || w <= 0.0 || h <= 0.0 {
+        return Err(unreadable());
+    }
+    // Drawn as sharp as the preview can show it, however small or large it says it is.
+    let longest = w.max(h);
+    let scale = (PREVIEW_SIDE * 2) as f32 / longest;
+    let (pw, ph) = (
+        ((w * scale).round() as u32).clamp(1, PREVIEW_SIDE * 2),
+        ((h * scale).round() as u32).clamp(1, PREVIEW_SIDE * 2),
+    );
+    let mut pixmap = tiny_skia::Pixmap::new(pw, ph).ok_or_else(unreadable)?;
+    let transform = tiny_skia::Transform::from_scale(pw as f32 / w, ph as f32 / h);
+    resvg::render(&tree, transform, &mut pixmap.as_mut());
+    Ok(Decoded {
+        image: ColorImage::from_rgba_premultiplied([pw as usize, ph as usize], pixmap.data()),
+        width: w.round().max(1.0) as u32,
+        height: h.round().max(1.0) as u32,
+        vector: true,
     })
 }
 
@@ -253,6 +350,7 @@ pub fn take(app: &mut App, loaded: Loaded) {
                 .load_texture("hover-picture", d.image, TextureOptions::LINEAR),
             width: d.width,
             height: d.height,
+            vector: d.vector,
         },
         Err(why) => Shown::Failed(why),
     });
@@ -263,7 +361,7 @@ mod tests {
     use super::decode;
 
     #[test]
-    fn only_png_and_jpeg_are_read() {
+    fn only_png_jpeg_and_svg_are_read() {
         let mut png = Vec::new();
         image::RgbaImage::new(600, 300)
             .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
@@ -279,7 +377,39 @@ mod tests {
         assert_eq!((d.width, d.height), (3000, 1500));
         assert_eq!(d.image.resolution(), [840, 420], "made small");
         assert!(decode(b"GIF89a....").is_err());
-        assert!(decode(b"<svg xmlns='http://www.w3.org/2000/svg'/>").is_err());
         assert!(decode(b"\x89PNG\r\n\x1a\nbroken").is_err());
+    }
+
+    #[test]
+    fn an_svg_is_drawn_sharp_and_reads_nothing_outside_itself() {
+        let svg = br#"<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="12" viewBox="0 0 24 12">
+  <rect width="24" height="12" fill="red"/>
+</svg>"#;
+        let d = decode(svg).unwrap();
+        assert!(d.vector);
+        assert_eq!((d.width, d.height), (24, 12));
+        assert_eq!(
+            d.image.resolution(),
+            [840, 420],
+            "drawn large enough to be sharp"
+        );
+        assert_eq!(d.image.pixels()[0], eframe::egui::Color32::RED);
+        // A picture it refers to on the computer is not read.
+        let path = std::env::temp_dir().join("spidercraft-secret.png");
+        let mut png = Vec::new();
+        image::RgbaImage::from_pixel(4, 4, image::Rgba([0, 0, 255, 255]))
+            .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+            .unwrap();
+        std::fs::write(&path, &png).unwrap();
+        let outside = format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="4" height="4"><image width="4" height="4" xlink:href="{}"/></svg>"#,
+            path.display()
+        );
+        let d = decode(outside.as_bytes()).unwrap();
+        assert!(d.image.pixels().iter().all(|p| p.a() == 0), "nothing drawn");
+        let _ = std::fs::remove_file(path);
+        assert!(decode(b"<svg").is_err());
+        assert!(decode(b"<html><body>no</body></html>").is_err());
     }
 }

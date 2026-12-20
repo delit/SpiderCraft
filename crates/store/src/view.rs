@@ -478,6 +478,23 @@ pub struct Overview {
     pub in_sitemap: u64,
 }
 
+/// An address with a number that ranks it: milliseconds, or pages that link to it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Ranked {
+    pub url_id: i64,
+    pub url: String,
+    pub n: u64,
+    pub class: Class,
+    pub status: Option<u16>,
+}
+
+/// See [`Store::highlights`].
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Highlights {
+    pub slowest: Vec<Ranked>,
+    pub broken: Vec<Ranked>,
+}
+
 impl Overview {
     pub fn count(&self, keep: impl Fn(&Tally) -> bool) -> u64 {
         self.tallies
@@ -821,6 +838,57 @@ impl Store {
             indexable,
             not_indexable,
         })
+    }
+
+    /// The addresses the summary points out: the slowest pages of the website, and the broken
+    /// addresses that most pages link to, `limit` of each. With `internal`, only the website's
+    /// own addresses.
+    pub fn highlights(&self, limit: usize, internal: bool) -> Result<Highlights> {
+        let only = if internal {
+            "AND u.is_internal = 1"
+        } else {
+            ""
+        };
+        let slowest = self
+            .conn
+            .prepare(&format!(
+                "SELECT u.id, u.url, r.response_ms, {} FROM urls u
+                 JOIN responses r ON r.url_id = u.id JOIN pages p ON p.url_id = u.id
+                 WHERE r.outcome = 'ok' AND r.response_ms IS NOT NULL {only}
+                 ORDER BY r.response_ms DESC, u.id LIMIT ?1",
+                Class::SQL
+            ))?
+            .query_map([limit as i64], |r| {
+                Ok(Ranked {
+                    url_id: r.get(0)?,
+                    url: r.get(1)?,
+                    n: r.get::<_, i64>(2)? as u64,
+                    class: Class::ALL[r.get::<_, u8>(3)? as usize],
+                    status: None,
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        let broken = self
+            .conn
+            .prepare(&format!(
+                "SELECT u.id, u.url, COUNT(DISTINCT l.source_id), {}, r.status FROM urls u
+                 JOIN responses r ON r.url_id = u.id JOIN links l ON l.target_id = u.id
+                 WHERE ({0}) IN (2, 3, 4) AND l.source_id <> u.id
+                   AND l.kind NOT IN ('redirect', 'http_refresh', 'meta_refresh') {only}
+                 GROUP BY u.id ORDER BY 3 DESC, u.id LIMIT ?1",
+                Class::SQL
+            ))?
+            .query_map([limit as i64], |r| {
+                Ok(Ranked {
+                    url_id: r.get(0)?,
+                    url: r.get(1)?,
+                    n: r.get::<_, i64>(2)? as u64,
+                    class: Class::ALL[r.get::<_, u8>(3)? as usize],
+                    status: r.get(4)?,
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(Highlights { slowest, broken })
     }
 
     /// The first `limit` links to or from a URL, and how many there are in all.

@@ -233,7 +233,7 @@ pub fn install(ctx: &egui::Context) {
                 TextStyle::Name("strong".into()),
                 FontId::new(13.5, strong.clone()),
             ),
-            (TextStyle::Name("figure".into()), FontId::new(26.0, strong)),
+            (TextStyle::Name("figure".into()), FontId::new(30.0, strong)),
         ]
         .into();
         s.spacing.item_spacing = vec2(8.0, 6.0);
