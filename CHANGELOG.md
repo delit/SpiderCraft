@@ -2,6 +2,17 @@
 
 All notable changes to SpiderCraft. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.5.0 — 2026-12-21
+
+SpiderCraft for Linux.
+
+- An AppImage, a .deb, an .rpm and a .tar.gz, each for x86_64 and aarch64 (Arm), for Linux with glibc
+  2.35 or later. They hold the app and the command-line version, a desktop entry and the icon. They
+  are made on GitHub's Ubuntu 22.04 (`docs/RELEASING.md`, `docs/DECISIONS.md` D-140).
+- On Linux, Japanese and Korean letters come from Noto Sans CJK where it is installed, and the
+  window carries the app id `spidercraft`, so the desktop shows its icon.
+- The release workflow makes one draft release with the files for all three systems.
+
 ## 0.4.0 — 2026-12-20
 
 SpiderCraft for Mac.
