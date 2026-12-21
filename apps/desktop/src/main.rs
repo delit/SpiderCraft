@@ -31,6 +31,8 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("SpiderCraft")
+            // On Linux, the name of the desktop file, so that the desktop shows its icon.
+            .with_app_id("spidercraft")
             .with_icon(theme::icon())
             .with_inner_size([1360.0, 860.0])
             .with_min_inner_size([860.0, 520.0]),

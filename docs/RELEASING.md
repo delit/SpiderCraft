@@ -1,7 +1,8 @@
 # Releasing SpiderCraft
 
 Phase 4: an installer and a portable version for Windows, made on GitHub, with checksums.
-macOS gets a universal DMG for Apple silicon and Intel Macs (D-139); Android comes in phase 5.
+macOS gets a universal DMG for Apple silicon and Intel Macs (D-139), Linux an AppImage, a .deb, an
+.rpm and a .tar.gz for x86_64 and aarch64 (D-140); Android comes in phase 5.
 
 ## What a release contains
 
@@ -100,6 +101,29 @@ be used on a Mac.
 4. Export a table: Numbers or Excel opens it. Reveal a stored crawl in Finder.
 5. Do it on an Apple silicon Mac and on an Intel Mac (or with Rosetta).
 
+## Linux
+
+The `linux` job of the release workflow runs once on GitHub's Ubuntu 22.04 for x86_64 and once on
+its Ubuntu 22.04 for Arm (aarch64). Each runs the tests, builds both programs and runs
+`node tools/package.mjs --linux`, which makes for its kind of computer:
+
+| File | What it is |
+|---|---|
+| `SpiderCraft-<version>-linux-<arch>.AppImage` | One file that runs on most Linux systems: make it executable and open it. |
+| `SpiderCraft-<version>-linux-<arch>.deb` | For Debian, Ubuntu, Linux Mint and the like: `sudo apt install ./<file>.deb`. |
+| `SpiderCraft-<version>-linux-<arch>.rpm` | For Fedora, openSUSE and the like: `sudo dnf install ./<file>.rpm`. |
+| `SpiderCraft-<version>-linux-<arch>.tar.gz` | The programs, a desktop entry and the icon in a folder, to unpack anywhere. |
+| `SHA256SUMS-linux-<arch>.txt` | Their checksums. |
+
+The programs need glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36 and later). The window,
+graphics and keyboard libraries (EGL or OpenGL, Wayland or X11, xkbcommon) are loaded when the app
+starts, so the .deb and .rpm name them as dependencies. File dialogs go through
+`xdg-desktop-portal`. Japanese and Korean letters need Noto Sans CJK (`fonts-noto-cjk` and the like).
+
+The job installs the .deb, checks its desktop entry, lists the .rpm, opens the AppImage and the
+installed app on a virtual screen (Xvfb), and keeps a picture of the screen with the run. The
+AppImage is made with appimagetool, downloaded by the job.
+
 ## Signing
 
 The files are not signed yet. Windows SmartScreen therefore warns that the publisher is unknown,
@@ -126,3 +150,4 @@ README says how to open an unsigned program.
   (`docs/STATUS.md`). The release workflow has not run, as the project has no GitHub repository yet.
 - No signing (above).
 - The Mac DMG is built and started on GitHub's Mac, but not yet tried by hand on a Mac (D-139).
+- The Linux packages have not been tried by hand on a Linux desktop yet (D-140).

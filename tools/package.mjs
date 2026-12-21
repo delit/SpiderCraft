@@ -14,6 +14,14 @@
 // The Mac programs are joined into one with lipo, the icon is made with sips and iconutil, the app
 // is signed ad hoc with codesign and the DMG is made with hdiutil: all come with macOS.
 //
+// On Linux, after a release build on the kind of computer to package for (x86_64 or aarch64):
+//
+//   node tools/package.mjs --linux    an AppImage, a .deb, an .rpm, a .tar.gz and
+//                                     SHA256SUMS-linux-<arch>.txt
+//
+// It needs ImageMagick (convert), dpkg-deb, rpmbuild, and appimagetool, found as APPIMAGETOOL or
+// on the PATH.
+//
 // Everything goes to target/package/. The third-party notices are made from `cargo metadata` and
 // the licence files the dependencies ship with; nothing is downloaded.
 
@@ -28,6 +36,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 process.chdir(root);
 const wantMsi = process.argv.includes('--msi');
 const mac = process.argv.includes('--macos');
+const linux = process.argv.includes('--linux');
+// The kind of computer a Linux package is for: the one it is made on, as the programs are built
+// there too.
+const linuxArch = { x64: 'x86_64', arm64: 'aarch64' }[process.arch];
 const MAC_TARGETS = ['aarch64-apple-darwin', 'x86_64-apple-darwin'];
 
 function fail(message) {
@@ -47,7 +59,7 @@ const version = /\[workspace\.package\][^[]*?version\s*=\s*"([^"]+)"/s.exec(
 )?.[1];
 if (!version) fail('no version in Cargo.toml');
 
-const programs = mac ? ['spidercraft', 'spidercraft-cli'] : ['spidercraft.exe', 'spidercraft-cli.exe'];
+const programs = mac || linux ? ['spidercraft', 'spidercraft-cli'] : ['spidercraft.exe', 'spidercraft-cli.exe'];
 // Where each program is built: one folder on Windows, one for each kind of Mac.
 const builds = mac ? MAC_TARGETS.map((t) => path.join('target', t, 'release')) : ['target/release'];
 for (const dir of builds) {
@@ -86,7 +98,8 @@ function notices() {
     run('cargo', [
       'metadata', '--format-version', '1', '--locked',
       // The libraries are the same for both kinds of Mac.
-      '--filter-platform', mac ? MAC_TARGETS[0] : 'x86_64-pc-windows-msvc',
+      '--filter-platform',
+      mac ? MAC_TARGETS[0] : linux ? `${linuxArch}-unknown-linux-gnu` : 'x86_64-pc-windows-msvc',
     ]),
   );
   const byId = new Map(meta.packages.map((p) => [p.id, p]));
@@ -140,7 +153,7 @@ function notices() {
   for (const [text, names] of texts) {
     parts.push('='.repeat(100), ...names.sort(), '-'.repeat(100), text, '');
   }
-  return { text: parts.join(mac ? '\n' : '\r\n'), count: list.length };
+  return { text: parts.join(mac || linux ? '\n' : '\r\n'), count: list.length };
 }
 
 const out = path.join('target', 'package');
@@ -154,6 +167,187 @@ function checksums(made, file = 'SHA256SUMS.txt') {
   fs.writeFileSync(path.join(out, file), sums.join('\n') + '\n');
   for (const s of sums) console.log(s);
   console.log(`in ${out}`);
+}
+
+// --- Linux: AppImage, .deb, .rpm and .tar.gz --------------------------------------------------
+if (linux) {
+  if (process.platform !== 'linux') fail('--linux needs Linux: dpkg-deb, rpmbuild and appimagetool run there');
+  if (!linuxArch) fail(`no Linux package for ${process.arch}`);
+  const arch = linuxArch;
+  const base = `SpiderCraft-${version}-linux-${arch}${localTest ? '-LOCAL-TEST-do-not-share' : ''}`;
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true });
+  const work = path.join(out, 'work');
+  const { text: noticeText, count } = notices();
+  console.log(`notices: ${count} packages`);
+
+  // The icon in the sizes desktops look for, from the same picture as on Windows and the Mac.
+  const iconDir = path.join(work, 'icons');
+  fs.mkdirSync(iconDir, { recursive: true });
+  const ICON_SIZES = [32, 48, 64, 128, 256, 512];
+  for (const n of ICON_SIZES) {
+    run('convert', ['apps/desktop/assets/icon.png', '-resize', `${n}x${n}`, path.join(iconDir, `${n}.png`)]);
+  }
+  // Exec takes a crawl to open, as on the other systems; StartupWMClass is the app id the window
+  // gives (main.rs), so that the desktop ties the window to this entry and its icon.
+  const desktopEntry = [
+    '[Desktop Entry]',
+    'Type=Application',
+    'Name=SpiderCraft',
+    'GenericName=Website crawler',
+    'Comment=Crawl a website and see what to fix',
+    'Exec=spidercraft %f',
+    'Icon=spidercraft',
+    'Terminal=false',
+    'Categories=Development;WebDevelopment;',
+    'Keywords=SEO;crawler;spider;audit;website;',
+    'StartupWMClass=spidercraft',
+    '',
+  ].join('\n');
+  const docs = ['README.md', 'LICENSE-MIT', 'LICENSE-APACHE'];
+
+  // The files as they lie on a computer, under usr/, for the .deb, the .rpm and the AppImage.
+  function install(root) {
+    const bin = path.join(root, 'usr', 'bin');
+    fs.mkdirSync(bin, { recursive: true });
+    for (const p of programs) {
+      fs.copyFileSync(path.join('target/release', p), path.join(bin, p));
+      fs.chmodSync(path.join(bin, p), 0o755);
+    }
+    const share = path.join(root, 'usr', 'share');
+    fs.mkdirSync(path.join(share, 'applications'), { recursive: true });
+    fs.writeFileSync(path.join(share, 'applications', 'spidercraft.desktop'), desktopEntry);
+    for (const n of ICON_SIZES) {
+      const dir = path.join(share, 'icons', 'hicolor', `${n}x${n}`, 'apps');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.copyFileSync(path.join(iconDir, `${n}.png`), path.join(dir, 'spidercraft.png'));
+    }
+    const doc = path.join(share, 'doc', 'spidercraft');
+    fs.mkdirSync(doc, { recursive: true });
+    for (const f of docs) fs.copyFileSync(f, path.join(doc, f));
+    fs.writeFileSync(path.join(doc, 'THIRD-PARTY-NOTICES.txt'), noticeText);
+  }
+  const made = [];
+
+  // The .tar.gz: the programs, the desktop entry and its icon in one folder, to unpack anywhere.
+  {
+    const folder = path.join(work, base);
+    fs.mkdirSync(folder, { recursive: true });
+    for (const p of programs) {
+      fs.copyFileSync(path.join('target/release', p), path.join(folder, p));
+      fs.chmodSync(path.join(folder, p), 0o755);
+    }
+    fs.writeFileSync(path.join(folder, 'spidercraft.desktop'), desktopEntry);
+    fs.copyFileSync(path.join(iconDir, '256.png'), path.join(folder, 'spidercraft.png'));
+    for (const f of docs) fs.copyFileSync(f, path.join(folder, f));
+    fs.writeFileSync(path.join(folder, 'THIRD-PARTY-NOTICES.txt'), noticeText);
+    const file = `${base}.tar.gz`;
+    run('tar', ['--owner=0', '--group=0', '-czf', path.resolve(out, file), base], { cwd: work });
+    made.push(file);
+  }
+
+  // The window and keyboard libraries are loaded when the app starts, so the packages name them;
+  // the programs themselves only need the C library (glibc 2.35 or later).
+  const summary = 'Website crawler and SEO auditor';
+  const description =
+    'SpiderCraft crawls a website, checks every address it finds and explains each problem in ' +
+    'plain language, so the fix can be handed straight to a developer or an editor.';
+  const homepage = 'https://github.com/delit/SpiderCraft';
+
+  // The .deb, for Debian, Ubuntu and the like.
+  {
+    const root = path.join(work, 'deb');
+    install(root);
+    fs.mkdirSync(path.join(root, 'DEBIAN'));
+    const kb = Math.ceil(
+      programs.reduce((n, p) => n + fs.statSync(path.join('target/release', p)).size, 0) / 1024,
+    );
+    fs.writeFileSync(path.join(root, 'DEBIAN', 'control'), [
+      'Package: spidercraft',
+      `Version: ${version}`,
+      `Architecture: ${{ x86_64: 'amd64', aarch64: 'arm64' }[arch]}`,
+      'Maintainer: SpiderCraft <7721246+delit@users.noreply.github.com>',
+      `Installed-Size: ${kb}`,
+      'Depends: libc6 (>= 2.35), libegl1, libxkbcommon0',
+      'Recommends: libwayland-client0, libwayland-egl1, libx11-6, libx11-xcb1, libxcursor1, libxi6, ' +
+        'libxkbcommon-x11-0, xdg-desktop-portal',
+      'Suggests: fonts-noto-cjk',
+      'Section: web',
+      'Priority: optional',
+      `Homepage: ${homepage}`,
+      `Description: ${summary}`,
+      ` ${description}`,
+      '',
+    ].join('\n'));
+    const file = `${base}.deb`;
+    run('dpkg-deb', ['--root-owner-group', '-Zxz', '--build', root, path.join(out, file)]);
+    run('dpkg-deb', ['--info', path.join(out, file)]);
+    made.push(file);
+  }
+
+  // The .rpm, for Fedora, openSUSE and the like. The files are put in place as they are; rpmbuild
+  // only wraps them.
+  {
+    const root = path.resolve(work, 'rpm-files');
+    install(root);
+    const top = path.resolve(work, 'rpmbuild');
+    const spec = path.join(work, 'spidercraft.spec');
+    fs.writeFileSync(spec, [
+      '%global debug_package %{nil}',
+      '%global __os_install_post %{nil}',
+      '%global _build_id_links none',
+      'Name: spidercraft',
+      `Version: ${version}`,
+      'Release: 1',
+      `Summary: ${summary}`,
+      'License: MIT OR Apache-2.0',
+      `URL: ${homepage}`,
+      'AutoReqProv: no',
+      'Requires: libc.so.6()(64bit)',
+      'Requires: libEGL.so.1()(64bit)',
+      'Requires: libxkbcommon.so.0()(64bit)',
+      'Recommends: xdg-desktop-portal',
+      '',
+      '%description',
+      description,
+      '',
+      '%install',
+      `cp -a ${root}/. %{buildroot}/`,
+      '',
+      '%files',
+      '/usr/bin/spidercraft',
+      '/usr/bin/spidercraft-cli',
+      '/usr/share/applications/spidercraft.desktop',
+      ...ICON_SIZES.map((n) => `/usr/share/icons/hicolor/${n}x${n}/apps/spidercraft.png`),
+      '/usr/share/doc/spidercraft',
+      '',
+    ].join('\n'));
+    run('rpmbuild', ['-bb', '--target', arch, '--define', `_topdir ${top}`, spec]);
+    const built = path.join(top, 'RPMS', arch, `spidercraft-${version}-1.${arch}.rpm`);
+    const file = `${base}.rpm`;
+    fs.copyFileSync(built, path.join(out, file));
+    run('rpm', ['-qpl', path.join(out, file)]);
+    made.push(file);
+  }
+
+  // The AppImage: one file that runs on most Linux systems without installing.
+  {
+    const appDir = path.join(work, 'SpiderCraft.AppDir');
+    install(appDir);
+    fs.writeFileSync(path.join(appDir, 'spidercraft.desktop'), desktopEntry);
+    fs.copyFileSync(path.join(iconDir, '256.png'), path.join(appDir, 'spidercraft.png'));
+    fs.symlinkSync('spidercraft.png', path.join(appDir, '.DirIcon'));
+    fs.symlinkSync('usr/bin/spidercraft', path.join(appDir, 'AppRun'));
+    const file = `${base}.AppImage`;
+    run(process.env.APPIMAGETOOL ?? 'appimagetool', [appDir, path.join(out, file)], {
+      env: { ...process.env, ARCH: arch },
+    });
+    made.push(file);
+  }
+
+  fs.rmSync(work, { recursive: true, force: true });
+  checksums(made, `SHA256SUMS-linux-${arch}.txt`);
+  process.exit(0);
 }
 
 // --- macOS: SpiderCraft.app in a DMG ---------------------------------------------------------

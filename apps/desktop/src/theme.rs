@@ -140,8 +140,8 @@ pub fn priority_color(p: &Palette, priority: &str) -> Color32 {
     }
 }
 
-/// Where the computer keeps its fonts, the interface fonts to use from there (none on a Mac,
-/// where the built-in ones are kept), and the fonts with Japanese and Korean letters, the first
+/// Where the computer keeps its fonts, the interface fonts to use from there (none on a Mac or
+/// Linux, where the built-in ones are kept), and the fonts with Japanese and Korean letters, the first
 /// found of each. The fonts are read from the system, not shipped with the program.
 struct SystemFonts {
     folder: std::path::PathBuf,
@@ -163,6 +163,34 @@ fn system_fonts() -> Option<SystemFonts> {
                 "AppleSDGothicNeo.ttc",
                 "Supplemental/AppleGothic.ttf",
                 "Supplemental/Arial Unicode.ttf",
+            ],
+        });
+    }
+    if cfg!(target_os = "linux") {
+        // Noto Sans CJK has both kinds of letters; each family of Linux puts it elsewhere.
+        const CJK: [&str; 4] = [
+            "opentype/noto/NotoSansCJK-Regular.ttc",
+            "google-noto-sans-cjk-fonts/NotoSansCJK-Regular.ttc",
+            "google-noto-cjk/NotoSansCJK-Regular.ttc",
+            "noto-cjk/NotoSansCJK-Regular.ttc",
+        ];
+        return Some(SystemFonts {
+            folder: "/usr/share/fonts".into(),
+            interface: &[],
+            japanese: &[
+                CJK[0],
+                CJK[1],
+                CJK[2],
+                CJK[3],
+                "truetype/droid/DroidSansFallbackFull.ttf",
+            ],
+            korean: &[
+                CJK[0],
+                CJK[1],
+                CJK[2],
+                CJK[3],
+                "truetype/nanum/NanumGothic.ttf",
+                "truetype/droid/DroidSansFallbackFull.ttf",
             ],
         });
     }

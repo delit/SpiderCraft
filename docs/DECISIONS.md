@@ -523,3 +523,10 @@ the phase that introduced it, then *accepted*. The owner approved Phase 0 by sta
   notarization are chosen (USD 99 a year). Shortcuts are named with Cmd on a Mac; Japanese and Korean
   letters come from the Mac's own fonts (Hiragino, Apple SD Gothic Neo), the interface keeps the
   built-in font there. Replaces the part of D-130 that left macOS out. *(owner asked)*
+- **D-140** — 2026-12-21 — Linux, on the owner's word: an AppImage, a .deb, an .rpm and a .tar.gz for
+  x86_64 and aarch64, each built natively on GitHub's Ubuntu 22.04 so that glibc 2.35 is enough.
+  The packages are made by `tools/package.mjs --linux` with dpkg-deb, rpmbuild and appimagetool,
+  without a packaging crate. The window libraries are loaded at start, so the packages depend on
+  EGL and xkbcommon and recommend the rest. The window's app id is `spidercraft`, as is the desktop
+  entry. Japanese and Korean letters come from Noto Sans CJK where installed; the interface keeps
+  the built-in font. *(owner asked)*

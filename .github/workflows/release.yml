@@ -1,7 +1,8 @@
 # Release files for Windows: the installer (MSI), the portable ZIP and their SHA-256 checksums.
 # Runs when a version tag such as v0.1.0 is pushed, or by hand (then the files are only kept as a
 # build artifact). Not run yet: the project has no git remote. See docs/RELEASING.md.
-# macOS: a universal DMG for Apple silicon and Intel Macs (D-139). Android comes in phase 5.
+# macOS: a universal DMG for Apple silicon and Intel Macs (D-139). Linux: an AppImage, a .deb, an
+# .rpm and a .tar.gz for x86_64 and aarch64 (D-140). Android comes in phase 5.
 name: Release
 
 on:
@@ -103,11 +104,96 @@ jobs:
           path: target/macos-window.png
           if-no-files-found: ignore
 
-  # One draft release with the files of both jobs; two jobs that each make one could make two.
+  linux:
+    name: Linux packages (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Ubuntu 22.04, so that the programs run with glibc 2.35 or later.
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools for packaging and for trying the app
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends imagemagick rpm xvfb x11-apps \
+            libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 libx11-xcb1 libxcursor1 libxi6 \
+            libxrandr2 mesa-utils libgl1-mesa-dri fonts-noto-cjk desktop-file-utils
+          version=1.9.0
+          curl -fsSL -o appimagetool \
+            "https://github.com/AppImage/appimagetool/releases/download/${version}/appimagetool-${{ matrix.arch }}.AppImage" ||
+          curl -fsSL -o appimagetool \
+            "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${{ matrix.arch }}.AppImage"
+          chmod +x appimagetool
+          echo "APPIMAGETOOL=$PWD/appimagetool" >> "$GITHUB_ENV"
+          # appimagetool is itself an AppImage; this runs it without FUSE.
+          echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+      - name: The tag matches the version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "v$version" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} but Cargo.toml says $version"; exit 1; }
+      - name: Tests
+        # The window tests compare pictures drawn with Windows fonts, so only the app's own tests run.
+        run: |
+          cargo test --workspace --locked --exclude spidercraft-desktop
+          cargo test --locked -p spidercraft-desktop --lib
+      - name: Build
+        run: cargo build --release --locked -p spidercraft-desktop -p spidercraft-cli
+      - name: Package
+        run: node tools/package.mjs --linux
+      - name: The packages work
+        run: |
+          cd target/package
+          # The .deb installs, and its programs run from the PATH.
+          sudo apt-get install -y ./SpiderCraft-*.deb
+          spidercraft-cli --version
+          desktop-file-validate /usr/share/applications/spidercraft.desktop
+          # The .rpm holds the same files.
+          rpm -qpl SpiderCraft-*.rpm | grep -q /usr/bin/spidercraft-cli
+          # The AppImage and the installed app open their window and keep it open.
+          chmod +x SpiderCraft-*.AppImage
+          Xvfb :99 -screen 0 1360x860x24 & sleep 2
+          export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1
+          APPIMAGE_EXTRACT_AND_RUN=1 ./SpiderCraft-*.AppImage & pid=$!
+          sleep 20
+          kill -0 "$pid"
+          # A picture of the screen, to see that the window is drawn (not part of the release).
+          xwd -root -silent | convert xwd:- "$GITHUB_WORKSPACE/target/linux-window-${{ matrix.arch }}.png" || true
+          kill "$pid"
+          spidercraft & pid=$!
+          sleep 10
+          kill -0 "$pid"
+          kill "$pid"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spidercraft-linux-${{ matrix.arch }}
+          path: |
+            target/package/*.AppImage
+            target/package/*.deb
+            target/package/*.rpm
+            target/package/*.tar.gz
+            target/package/SHA256SUMS-linux-*.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-window-picture-${{ matrix.arch }}
+          path: target/linux-window-${{ matrix.arch }}.png
+          if-no-files-found: ignore
+
+  # One draft release with the files of all jobs; jobs that each make one could make several.
   publish:
     name: Draft release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [windows, macos]
+    needs: [windows, macos, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
