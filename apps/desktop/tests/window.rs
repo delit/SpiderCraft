@@ -1,6 +1,7 @@
 //! Drives the real window, without a screen, against the local test site.
 //!
-//! With `SPIDERCRAFT_PICTURES=<folder>` set, pictures of the window are saved there.
+//! With `SPIDERCRAFT_PICTURES=<folder>` set, pictures of the window are saved there. With
+//! `SPIDERCRAFT_PICTURES_DARK` set too, they are all in the dark look, as in the README.
 
 use calamine::{Data, Reader, Xlsx, open_workbook};
 use eframe::egui::{Key, Modifiers, Ui, accesskit::Role, vec2};
@@ -76,6 +77,9 @@ impl Window {
             ..Default::default()
         };
         change(&mut prefs);
+        if std::env::var_os("SPIDERCRAFT_PICTURES_DARK").is_some() {
+            prefs.theme = Theme::Dark;
+        }
         prefs.save(&folder.join("desktop.json")).unwrap();
         Window::reopen(name, folder)
     }

@@ -103,34 +103,36 @@ Brazilian Portuguese, Swedish, Turkish, Japanese and Korean.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/health.png" alt="The site health score, with its explanation in the panel on the right"></td>
-    <td width="50%"><img src="docs/images/changes.png" alt="Changes since the last crawl: new and gone addresses, changed answers and findings"></td>
+    <td width="50%"><img src="docs/images/health.png" alt="The site health score, with its explanation in the panel on the right" width="100%"></td>
+    <td width="50%"><img src="docs/images/finding.png" alt="A finding with its explanation: what it is, why it matters and how to fix it" width="100%"></td>
   </tr>
   <tr>
     <td align="center">A health score that explains how it is counted</td>
-    <td align="center">What has changed since the last crawl</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/finding.png" alt="A finding with its explanation: what it is, why it matters and how to fix it"></td>
-    <td width="50%"><img src="docs/images/link-map.png" alt="The link map: every page as a dot and every link as a line"></td>
-  </tr>
-  <tr>
     <td align="center">Every finding explains itself</td>
-    <td align="center">The whole site as a link map</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/ai-readiness.png" alt="AI readiness: which AI crawlers robots.txt lets in, how the server answered each, llms.txt and the checks for AI and GEO"></td>
-    <td width="50%"><img src="docs/images/languages.png" alt="The language setting: nine languages, each with its flag"></td>
+    <td width="50%"><img src="docs/images/ai-readiness.png" alt="AI readiness: which AI crawlers robots.txt lets in and how the server answered each" width="100%"></td>
+    <td width="50%"><img src="docs/images/link-map.png" alt="The link map: every page as a dot and every link as a line" width="100%"></td>
   </tr>
   <tr>
     <td align="center">Can ChatGPT, Claude and Perplexity read and cite the website?</td>
+    <td align="center">The whole site as a link map</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/changes.png" alt="Changes since the last crawl: new and gone addresses, changed answers and findings" width="100%"></td>
+    <td width="50%"><img src="docs/images/segments.png" alt="The list of addresses with colored segment labels" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center">What has changed since the last crawl</td>
+    <td align="center">Addresses grouped into your own segments</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/languages.png" alt="The language setting: nine languages, each with its flag" width="100%"></td>
+    <td width="50%"><img src="docs/images/settings.png" alt="The settings in the light look: speed, limits, include and exclude rules, login and more" width="100%"></td>
+  </tr>
+  <tr>
     <td align="center">Nine languages, or the computer's own</td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="docs/images/settings.png" alt="The settings: speed, limits, include and exclude rules, login and more"></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center">Every crawl setting in one searchable place, in a light or dark look</td>
+    <td align="center">Every crawl setting in one searchable place, in a light or dark look</td>
   </tr>
 </table>
 
