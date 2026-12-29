@@ -17,23 +17,17 @@
 </p>
 
 <p align="center">
-  <a href="#download">Download</a> ·
-  <a href="#get-started">Get started</a> ·
   <a href="#what-it-does">What it does</a> ·
   <a href="#more-pictures">More pictures</a> ·
+  <a href="#tips">Tips</a> ·
+  <a href="#download">Download</a> ·
+  <a href="#get-started">Get started</a> ·
   <a href="#for-developers">For developers</a>
 </p>
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/images/summary.png" alt="The summary after a crawl: key figures, the site health score, what to fix first and response codes" width="100%"></td>
-    <td width="50%" valign="top"><img src="docs/images/finding.png" alt="A finding with its explanation: what it is, why it matters and how to fix it" width="100%"></td>
-  </tr>
-  <tr>
-    <td align="center" valign="top"><strong>See how the website is doing</strong><br>A health score, and what to fix first</td>
-    <td align="center" valign="top"><strong>Understand every problem</strong><br>What it is, why it matters and how to fix it</td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/images/summary.png" alt="SpiderCraft's summary after a crawl: key figures, the site health score, what to fix first, response codes, response times and more" width="100%">
+</p>
 
 SpiderCraft is a desktop app for anyone who looks after a website. Give it an address, and it
 follows every link the way a search engine does. It then runs **198 checks** on what it found.
@@ -42,50 +36,6 @@ follows every link the way a search engine does. It then runs **198 checks** on 
 - **Private.** Everything runs on your own computer, and crawls are saved there.
 - **In nine languages.** English, German, Spanish, French, Brazilian Portuguese, Swedish, Turkish,
   Japanese and Korean.
-
-## Download
-
-Get the latest version from [**Releases**](https://github.com/delit/SpiderCraft/releases/latest).
-
-| System | File | How to install it |
-|---|---|---|
-| **Windows** | `.msi` or `.zip` | Run the installer, or unpack the `.zip` anywhere |
-| **macOS 11 or later** | `.dmg` | Open it and drag SpiderCraft to Applications |
-| **Linux** | `.AppImage`, `.deb`, `.rpm` or `.tar.gz` | See below |
-
-<details>
-<summary><strong>Your computer warns about the app?</strong></summary>
-
-SpiderCraft is not signed yet, so the computer doesn't recognise it the first time.
-
-- **Windows:** choose **More info → Run anyway**.
-- **Mac:** right-click the app and choose **Open**. On macOS 15 and later, open **System Settings →
-  Privacy & Security** and choose **Open Anyway**.
-
-You can check a download against the `SHA256SUMS` file for your system.
-
-</details>
-
-<details>
-<summary><strong>Installing on Linux</strong></summary>
-
-For x86_64 and aarch64 with glibc 2.35 or later, such as Ubuntu 22.04, Debian 12 or Fedora 36.
-
-- `.AppImage`: make it executable with `chmod +x` and open it
-- `.deb` for Debian, Ubuntu and Linux Mint: `sudo apt install ./SpiderCraft-*.deb`
-- `.rpm` for Fedora and openSUSE: `sudo dnf install ./SpiderCraft-*.rpm`
-- `.tar.gz`: unpack it anywhere
-
-</details>
-
-## Get started
-
-1. **Write the website's address** at the top and press **Start**.
-2. **Read the summary.** It fills in while the crawl runs, and shows what to fix first.
-3. **Click a finding** on the right to see which pages it concerns and how to fix it.
-4. **Export** what you see, or a whole report, as Excel or CSV.
-
-The standard settings suit most websites, so you can start right away.
 
 ## What it does
 
@@ -194,6 +144,50 @@ The standard settings suit most websites, so you can start right away.
 > [!NOTE]
 > SpiderCraft follows robots.txt. It can be turned off in the settings, but only do that on your own
 > websites or with the owner's permission.
+
+## Download
+
+Get the latest version from [**Releases**](https://github.com/delit/SpiderCraft/releases/latest).
+
+| System | File | How to install it |
+|---|---|---|
+| **Windows** | `.msi` or `.zip` | Run the installer, or unpack the `.zip` anywhere |
+| **macOS 11 or later** | `.dmg` | Open it and drag SpiderCraft to Applications |
+| **Linux** | `.AppImage`, `.deb`, `.rpm` or `.tar.gz` | See below |
+
+<details>
+<summary><strong>Your computer warns about the app?</strong></summary>
+
+SpiderCraft is not signed yet, so the computer doesn't recognise it the first time.
+
+- **Windows:** choose **More info → Run anyway**.
+- **Mac:** right-click the app and choose **Open**. On macOS 15 and later, open **System Settings →
+  Privacy & Security** and choose **Open Anyway**.
+
+You can check a download against the `SHA256SUMS` file for your system.
+
+</details>
+
+<details>
+<summary><strong>Installing on Linux</strong></summary>
+
+For x86_64 and aarch64 with glibc 2.35 or later, such as Ubuntu 22.04, Debian 12 or Fedora 36.
+
+- `.AppImage`: make it executable with `chmod +x` and open it
+- `.deb` for Debian, Ubuntu and Linux Mint: `sudo apt install ./SpiderCraft-*.deb`
+- `.rpm` for Fedora and openSUSE: `sudo dnf install ./SpiderCraft-*.rpm`
+- `.tar.gz`: unpack it anywhere
+
+</details>
+
+## Get started
+
+1. **Write the website's address** at the top and press **Start**.
+2. **Read the summary.** It fills in while the crawl runs, and shows what to fix first.
+3. **Click a finding** on the right to see which pages it concerns and how to fix it.
+4. **Export** what you see, or a whole report, as Excel or CSV.
+
+The standard settings suit most websites, so you can start right away.
 
 ## Status
 
