@@ -1176,5 +1176,8 @@
   "With too many, none of them stands out.": "너무 많으면 어느 것도 눈에 띄지 않습니다.",
   "Very many can look like spam.": "너무 많으면 스팸처럼 보일 수 있습니다.",
   "Only the page's own HTML, without images and scripts.": "이미지와 스크립트를 뺀 페이지 자체의 HTML만 셉니다.",
-  "Heavy images often make a page slow.": "무거운 이미지는 페이지를 느리게 만드는 흔한 원인입니다."
+  "Heavy images often make a page slow.": "무거운 이미지는 페이지를 느리게 만드는 흔한 원인입니다.",
+  "Go back to the default checks": "기본 검사로 되돌리기",
+  "Every check is on, with its usual type and priority.": "모든 검사가 켜지고 유형과 우선순위가 기본값이 됩니다.",
+  "Default": "기본값"
 }

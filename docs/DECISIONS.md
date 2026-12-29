@@ -576,3 +576,9 @@ the phase that introduced it, then *accepted*. The owner approved Phase 0 by sta
   the page is missing, not only that it was looked for. The window starts with its own language only;
   the command line keeps English and Swedish. Turkish i with and without a dot are compared as the
   same letter. *(owner)*
+- **D-150** — 2026-12-29 — The Windows installer shows its pages (`WixToolset.UI.wixext` 5.0.2, MS-RL, from
+  NuGet like WiX itself): welcome, folder, ready, done. There is no licence page, as nothing has to be
+  accepted. The folder is kept in `HKLM\Software\SpiderCraft` for updates. The Start menu entry is an
+  ordinary link to the program instead of an advertised one, whose icon file had no ending and was
+  shown as a blank sheet. The checker's ICE43 and ICE57 ask for a per-user key for such links; this
+  installer is only ever for the whole computer, so they do not apply. *(owner asked)*

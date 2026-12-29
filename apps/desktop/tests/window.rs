@@ -2686,3 +2686,33 @@ fn thresholds_have_plain_choices() {
     let standard = spidercraft_core::rules::Thresholds::default();
     assert!(w.app().prefs.crawl.checks.thresholds == standard);
 }
+
+#[test]
+fn checks_go_back_to_default() {
+    let mut w = Window::new("checks", |_| {});
+    let back = |w: &Window| {
+        let buttons = w.h.get_all_by_role(Role::Button);
+        let named = "Go back to the default checks";
+        let found = buttons.into_iter().find(|b| {
+            let node = b.accesskit_node();
+            node.label().as_deref() == Some("Default") || node.label().as_deref() == Some(named)
+        });
+        let button = found.expect("the button");
+        let on = !button.accesskit_node().is_disabled();
+        button.click();
+        on
+    };
+    w.press("Crawl settings");
+    w.press("Checks");
+    w.steps(3);
+    assert!(!back(&w), "nothing to go back from");
+    w.h.get_all_by_label("All off").next().unwrap().click();
+    w.steps(3);
+    w.picture("1-changed");
+    assert!(back(&w));
+    w.steps(3);
+    w.picture("2-default");
+    assert!(!back(&w), "all is as from the start");
+    w.press("Save");
+    assert!(w.app().prefs.crawl.checks.overrides.is_empty());
+}

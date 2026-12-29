@@ -1176,5 +1176,8 @@
   "With too many, none of them stands out.": "Çok fazla olursa hiçbiri öne çıkmaz.",
   "Very many can look like spam.": "Çok fazlası spam gibi görünebilir.",
   "Only the page's own HTML, without images and scripts.": "Görseller ve betikler olmadan yalnızca sayfanın kendi HTML'i.",
-  "Heavy images often make a page slow.": "Ağır görseller sayfayı sık sık yavaşlatır."
+  "Heavy images often make a page slow.": "Ağır görseller sayfayı sık sık yavaşlatır.",
+  "Go back to the default checks": "Varsayılan denetimlere dön",
+  "Every check is on, with its usual type and priority.": "Tüm denetimler açık, her zamanki türleri ve öncelikleriyle.",
+  "Default": "Varsayılan"
 }

@@ -2,14 +2,15 @@
 <!--
   The Windows installer for SpiderCraft, built with WiX Toolset 4 or later by tools/package.mjs:
 
-    wix build installer/spidercraft.wxs -arch x64 -d Version=0.1.0 -d SourceDir=<folder> -o <file>.msi
+    wix build installer/spidercraft.wxs -arch x64 -d Version=0.1.0 -d SourceDir=<folder>
+        -d Here=installer -ext WixToolset.UI.wixext -loc installer/en-us.wxl -o <file>.msi
 
   SourceDir is the folder of the portable version: the two programs, the licences and the notices.
   The UpgradeCode must never change: it is how a newer version finds and replaces an older one.
   Uninstalling removes the programs and the Start menu entry; settings and stored crawls in the
   user's own folders are kept, as with most programs (docs/RELEASING.md).
 -->
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package
       Name="SpiderCraft"
       Manufacturer="SpiderCraft contributors"
@@ -19,12 +20,55 @@
       Compressed="yes">
     <SummaryInformation Description="SpiderCraft, an open-source SEO crawler and site auditor" />
 
-    <MajorUpgrade DowngradeErrorMessage="A newer version of SpiderCraft is already installed." />
+    <!-- Installing the same version again replaces it, so that a trial build never lies beside it. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of SpiderCraft is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
-    <Icon Id="SpiderCraftIcon" SourceFile="$(var.SourceDir)\spidercraft.exe" />
-    <Property Id="ARPPRODUCTICON" Value="SpiderCraftIcon" />
-    <Property Id="ARPNOMODIFY" Value="1" />
+    <!-- The icon under Settings, Apps. The name must end in .ico: Windows goes by the ending, and
+         shows a blank sheet of paper without one. -->
+    <Icon Id="SpiderCraft.ico" SourceFile="$(var.Here)\spidercraft.ico" />
+    <Property Id="ARPPRODUCTICON" Value="SpiderCraft.ico" />
+
+    <!-- The folder chosen last time, so that an update goes to the same place. A folder given on the
+         command line (INSTALLFOLDER=...) comes first. -->
+    <Property Id="INSTALLFOLDER" Secure="yes" />
+    <Property Id="PREVIOUSFOLDER" Secure="yes">
+      <RegistrySearch Id="PreviousFolder" Root="HKLM" Key="Software\SpiderCraft" Name="InstallFolder" Type="raw" />
+    </Property>
+    <SetProperty
+        Action="UsePreviousFolder"
+        Id="INSTALLFOLDER"
+        Value="[PREVIOUSFOLDER]"
+        After="AppSearch"
+        Sequence="first"
+        Condition="PREVIOUSFOLDER AND NOT INSTALLFOLDER" />
+
+    <!-- The pages: welcome, the folder, ready, progress, done. The licence page is left out, as
+         nothing has to be accepted to use the program; the licences are installed with it. -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.Here)\banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.Here)\dialog.bmp" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Open SpiderCraft now" />
+    <CustomAction Id="OpenApp" FileRef="AppExe" ExeCommand="" Execute="immediate" Impersonate="yes" Return="asyncNoWait" />
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="9" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="9" />
+      <Publish
+          Dialog="VerifyReadyDlg"
+          Control="Install"
+          Property="WIXUI_EXITDIALOGOPTIONALTEXT"
+          Value="SpiderCraft is in the Start menu. It was installed in [INSTALLFOLDER]"
+          Order="1"
+          Condition="NOT Installed" />
+      <Publish
+          Dialog="ExitDialog"
+          Control="Finish"
+          Event="DoAction"
+          Value="OpenApp"
+          Order="1"
+          Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="SpiderCraft" />
@@ -33,16 +77,19 @@
 
     <ComponentGroup Id="Programs" Directory="INSTALLFOLDER">
       <Component Id="App">
-        <File Id="AppExe" Source="$(var.SourceDir)\spidercraft.exe" KeyPath="yes">
-          <Shortcut
-              Id="StartMenuShortcut"
-              Name="SpiderCraft"
-              Description="Crawl a website and find what to fix"
-              Directory="ProgramMenuFolder"
-              WorkingDirectory="INSTALLFOLDER"
-              Icon="SpiderCraftIcon"
-              Advertise="yes" />
-        </File>
+        <File Id="AppExe" Source="$(var.SourceDir)\spidercraft.exe" KeyPath="yes" />
+      </Component>
+      <!-- An ordinary link straight to the program, which shows the program's own icon in the Start
+           menu and on the taskbar. -->
+      <Component Id="StartMenu">
+        <RegistryValue Root="HKLM" Key="Software\SpiderCraft" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+        <Shortcut
+            Id="StartMenuShortcut"
+            Name="SpiderCraft"
+            Description="Crawl a website and find what to fix"
+            Directory="ProgramMenuFolder"
+            Target="[#AppExe]"
+            WorkingDirectory="INSTALLFOLDER" />
       </Component>
       <Component Id="Cli">
         <File Id="CliExe" Source="$(var.SourceDir)\spidercraft-cli.exe" KeyPath="yes" />

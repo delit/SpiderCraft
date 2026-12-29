@@ -1176,5 +1176,8 @@
   "With too many, none of them stands out.": "Med för många sticker ingen av dem ut.",
   "Very many can look like spam.": "Väldigt många kan se ut som skräp.",
   "Only the page's own HTML, without images and scripts.": "Bara sidans egen HTML, utan bilder och skript.",
-  "Heavy images often make a page slow.": "Tunga bilder gör ofta en sida långsam."
+  "Heavy images often make a page slow.": "Tunga bilder gör ofta en sida långsam.",
+  "Go back to the default checks": "Gå tillbaka till standardkontrollerna",
+  "Every check is on, with its usual type and priority.": "Alla kontroller är på, med sin vanliga typ och prioritet.",
+  "Default": "Standard"
 }

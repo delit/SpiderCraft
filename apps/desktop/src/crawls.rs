@@ -319,12 +319,12 @@ pub fn list(app: &mut App, ui: &mut Ui) {
                 });
                 // The whole row lights up under the pointer, also over its buttons.
                 let hot = ui.rect_contains_pointer(rect) || response.has_focus();
-                // Rows follow each other without room or edges; every other one is a shade
-                // darker, and the one under the pointer takes the accent's tint.
+                // Rows follow each other without room or edges; every other one has the window's own
+                // ground, and the one under the pointer takes the accent's tint.
                 let back = if hot {
                     p.sheet.lerp_to_gamma(p.tint, 0.7)
                 } else if odd {
-                    p.sheet.lerp_to_gamma(p.line, 0.35)
+                    p.panel
                 } else {
                     p.sheet
                 };

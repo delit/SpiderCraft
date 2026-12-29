@@ -26,11 +26,11 @@ resvg = { version = "0.51", default-features = false, features = ["text", "syste
 rfd = "0.18.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
-spidercraft-core = { version = "0.6.0", path = "../../crates/core" }
-spidercraft-export = { version = "0.6.0", path = "../../crates/export" }
-spidercraft-mcp = { version = "0.6.0", path = "../../crates/mcp" }
-spidercraft-parse = { version = "0.6.0", path = "../../crates/parse" }
-spidercraft-store = { version = "0.6.0", path = "../../crates/store" }
+spidercraft-core = { version = "0.6.1", path = "../../crates/core" }
+spidercraft-export = { version = "0.6.1", path = "../../crates/export" }
+spidercraft-mcp = { version = "0.6.1", path = "../../crates/mcp" }
+spidercraft-parse = { version = "0.6.1", path = "../../crates/parse" }
+spidercraft-store = { version = "0.6.1", path = "../../crates/store" }
 sys-locale = "0.3.2"
 time = { version = "0.3.55", features = ["local-offset", "parsing"] }
 tokio = { version = "1.54.2", features = ["rt-multi-thread"] }

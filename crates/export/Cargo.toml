@@ -9,8 +9,8 @@ publish.workspace = true
 anyhow = "1.0.105"
 csv = "1.4.0"
 rust_xlsxwriter = { version = "0.106.0", features = ["constant_memory"] }
-spidercraft-rules = { version = "0.6.0", path = "../rules" }
-spidercraft-store = { version = "0.6.0", path = "../store" }
+spidercraft-rules = { version = "0.6.1", path = "../rules" }
+spidercraft-store = { version = "0.6.1", path = "../store" }
 
 [dev-dependencies]
 calamine = "0.40.0"

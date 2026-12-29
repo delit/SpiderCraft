@@ -1176,5 +1176,8 @@
   "With too many, none of them stands out.": "Bei zu vielen fällt keiner mehr auf.",
   "Very many can look like spam.": "Sehr viele können wie Spam wirken.",
   "Only the page's own HTML, without images and scripts.": "Nur das HTML der Seite, ohne Bilder und Skripte.",
-  "Heavy images often make a page slow.": "Schwere Bilder machen eine Seite oft langsam."
+  "Heavy images often make a page slow.": "Schwere Bilder machen eine Seite oft langsam.",
+  "Go back to the default checks": "Zu den Standardprüfungen zurück",
+  "Every check is on, with its usual type and priority.": "Jede Prüfung ist an, mit ihrer üblichen Art und Priorität.",
+  "Default": "Standard"
 }

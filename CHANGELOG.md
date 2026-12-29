@@ -2,6 +2,19 @@
 
 All notable changes to SpiderCraft. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.6.1 — 2026-12-29
+
+The Windows installer shows where it installs, and the icon is back on the taskbar.
+
+- **Windows installer:** it now has pages that show where SpiderCraft is installed and let you choose
+  another folder. An update remembers the folder. The last page can open SpiderCraft. The file is
+  also less than half as large.
+- **Windows:** the spider shows in the Start menu and on the taskbar. After installing, 0.6.0 and
+  earlier showed a blank sheet of paper there.
+- *Choose checks* has a button that goes back to the default checks.
+- The field for trying an address of your own is taller, and every other row under *Saved crawls* has
+  the same ground as the settings.
+
 ## 0.6.0 — 2026-12-29
 
 Easier settings, pages built by JavaScript, and better protected passwords.

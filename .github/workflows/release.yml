@@ -30,7 +30,9 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - name: Install WiX Toolset
-        run: dotnet tool install --global wix --version 5.0.2
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add --global WixToolset.UI.wixext/5.0.2
       - name: The tag matches the version
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash

@@ -459,6 +459,10 @@ if (wantMsi) {
     '-arch', 'x64',
     '-d', `Version=${version}`,
     '-d', `SourceDir=${path.resolve(folder)}`,
+    '-d', `Here=${path.resolve('installer')}`,
+    // The installer's pages. WIX_UI is the extension's DLL, for a copy unpacked from its package.
+    '-ext', process.env.WIX_UI ?? 'WixToolset.UI.wixext',
+    '-loc', path.join('installer', 'en-us.wxl'),
     '-o', path.join(out, msi),
   ]);
   fs.rmSync(path.join(out, `${name}.wixpdb`), { force: true });

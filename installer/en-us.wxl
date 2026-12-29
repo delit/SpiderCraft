@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plainer words than the installer pages of WiX come with. -->
+<WixLocalization Culture="en-US" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}Install SpiderCraft" />
+  <String Id="WelcomeDlgDescription" Value="SpiderCraft crawls a website and shows what to fix.&#13;&#10;&#13;&#10;On the next page you choose where to install it. Settings and saved crawls from an earlier version are kept." />
+  <String Id="InstallDirDlgTitle" Value="{\WixUI_Font_Title}Where should SpiderCraft be installed?" />
+  <String Id="InstallDirDlgDescription" Value="The folder below suits most people." />
+  <String Id="InstallDirDlgFolderLabel" Value="Install SpiderCraft in this folder:" />
+  <String Id="ExitDialogTitle" Value="{\WixUI_Font_Bigger}SpiderCraft is installed" />
+  <String Id="ExitDialogDescription" Value="Press Finish to close this window." />
+</WixLocalization>

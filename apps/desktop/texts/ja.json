@@ -1176,5 +1176,8 @@
   "With too many, none of them stands out.": "多すぎると、どれも目立たなくなります。",
   "Very many can look like spam.": "非常に多いとスパムのように見えることがあります。",
   "Only the page's own HTML, without images and scripts.": "画像とスクリプトを除いた、ページの HTML だけです。",
-  "Heavy images often make a page slow.": "重い画像はページが遅くなるよくある原因です。"
+  "Heavy images often make a page slow.": "重い画像はページが遅くなるよくある原因です。",
+  "Go back to the default checks": "標準のチェックに戻す",
+  "Every check is on, with its usual type and priority.": "すべてのチェックをオンにし、種類と優先度を標準に戻します。",
+  "Default": "標準に戻す"
 }

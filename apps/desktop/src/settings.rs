@@ -2750,6 +2750,7 @@ fn try_field(ui: &mut Ui, text: &mut String) {
         egui::TextEdit::singleline(text)
             .id_salt("try-address")
             .hint_text(tr("Try an address of your own"))
+            .margin(egui::Margin::symmetric(12, 11))
             .desired_width(f32::INFINITY),
     )
     .accessible_name(tr("Try an address of your own"));
@@ -4471,6 +4472,21 @@ fn checks(f: &mut Form, e: &mut Editor) {
                 tr("Only judge pages that can be indexed"),
                 tr("Titles, descriptions, headings and content don't matter on pages that search engines leave out."),
                 &mut e.cfg.checks.only_indexable,
+            );
+            let checks = &mut e.cfg.checks;
+            let changed = !checks.only_indexable
+                || checks.overrides.values().any(|o| *o != Override::default());
+            f.row(
+                tr("Go back to the default checks"),
+                tr("Every check is on, with its usual type and priority."),
+                |ui| {
+                    let back = ui.add_enabled(changed, egui::Button::new(tr("Default")));
+                    if back.clicked() {
+                        checks.only_indexable = true;
+                        checks.overrides.clear();
+                    }
+                    back
+                },
             );
         },
     );

@@ -8,7 +8,7 @@ macOS gets a universal DMG for Apple silicon and Intel Macs (D-139), Linux an Ap
 
 | File | What it is |
 |---|---|
-| `SpiderCraft-<version>-windows-x64.msi` | The installer. Puts SpiderCraft in `Program Files\SpiderCraft`, adds it to the Start menu, makes `spidercraft-cli` usable from any folder, and can be removed under Settings → Apps. Installing asks for administrator rights. A newer version replaces an older one. |
+| `SpiderCraft-<version>-windows-x64.msi` | The installer. Puts SpiderCraft in `Program Files\SpiderCraft`, adds it to the Start menu, makes `spidercraft-cli` usable from any folder, and can be removed under Settings → Apps. It shows the folder and lets you choose another. Installing asks for administrator rights. A newer version replaces an older one. |
 | `SpiderCraft-<version>-windows-x64.zip` | The portable version: unpack anywhere and open `spidercraft.exe`. Nothing is installed. |
 | `SHA256SUMS.txt` | The SHA-256 checksum of each file, so a download can be checked. |
 
@@ -43,7 +43,8 @@ node tools/package.mjs --local-test --msi    # also the MSI, with WiX Toolset 4 
 
 WiX can also be used without installing it: unpack its NuGet package (`wix` 5.0.2, a ZIP file) and
 set `WIX_DLL` to its `tools\net6.0\any\wix.dll`, `DOTNET` to `dotnet.exe` and
-`DOTNET_ROLL_FORWARD=Major` so that it runs on .NET 8. That is how it was built on the owner's
+`DOTNET_ROLL_FORWARD=Major` so that it runs on .NET 8. The installer's pages come from the package
+`WixToolset.UI.wixext` 5.0.2: set `WIX_UI` to its `wixext5\WixToolset.UI.wixext.dll`. That is how it was built on the owner's
 computer, from `target/tools/`.
 
 Programs built on your own computer contain the paths of its folders, your user name among them, in
@@ -56,7 +57,8 @@ are always made on GitHub.
 On a Windows computer, or a fresh Windows Sandbox, without SpiderCraft:
 
 1. Check the checksum: `Get-FileHash <file> -Algorithm SHA256` matches `SHA256SUMS.txt`.
-2. Install the MSI. SpiderCraft is in the Start menu with its icon; it opens and crawls a website.
+2. Install the MSI. The folder can be changed. SpiderCraft is in the Start menu with
+   its icon, also on the taskbar when open; it crawls a website.
 3. In a new terminal, `spidercraft-cli --version` prints the version.
 4. Install the same MSI again, then a newer one: only one SpiderCraft is listed under Apps.
 5. Uninstall under Settings → Apps. `Program Files\SpiderCraft` and the Start menu entry are gone,
