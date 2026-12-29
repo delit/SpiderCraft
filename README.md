@@ -34,8 +34,7 @@ follows every link the way a search engine does. It then runs **198 checks** on 
 
 - **Easy to understand.** Every finding is explained in plain language, and so are the settings.
 - **Private.** Everything runs on your own computer, and crawls are saved there.
-- **In nine languages.** English, German, Spanish, French, Brazilian Portuguese, Swedish, Turkish,
-  Japanese and Korean.
+- **In nine languages.** See [which ones](#languages).
 
 ## What it does
 
@@ -179,6 +178,29 @@ For x86_64 and aarch64 with glibc 2.35 or later, such as Ubuntu 22.04, Debian 12
 - `.tar.gz`: unpack it anywhere
 
 </details>
+
+### Languages
+
+The app and the explanations of all checks come in nine languages. Choose yours under **Settings → App →
+Language and appearance**.
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/images/flags/en.svg" width="30" height="20" alt=""> <strong>English</strong></td>
+    <td width="33%"><img src="docs/images/flags/de.svg" width="30" height="20" alt=""> <strong>Deutsch</strong><br>German</td>
+    <td width="33%"><img src="docs/images/flags/es.svg" width="30" height="20" alt=""> <strong>Español</strong><br>Spanish</td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/images/flags/fr.svg" width="30" height="20" alt=""> <strong>Français</strong><br>French</td>
+    <td width="33%"><img src="docs/images/flags/pt.svg" width="30" height="20" alt=""> <strong>Português (Brasil)</strong><br>Brazilian Portuguese</td>
+    <td width="33%"><img src="docs/images/flags/sv.svg" width="30" height="20" alt=""> <strong>Svenska</strong><br>Swedish</td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/images/flags/tr.svg" width="30" height="20" alt=""> <strong>Türkçe</strong><br>Turkish</td>
+    <td width="33%"><img src="docs/images/flags/ja.svg" width="30" height="20" alt=""> <strong>日本語</strong><br>Japanese</td>
+    <td width="33%"><img src="docs/images/flags/ko.svg" width="30" height="20" alt=""> <strong>한국어</strong><br>Korean</td>
+  </tr>
+</table>
 
 ## Get started
 
