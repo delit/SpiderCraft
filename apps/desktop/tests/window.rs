@@ -1282,7 +1282,10 @@ fn lists_stored_crawls_and_swedish() {
 #[test]
 fn pause_resume_stop_and_continue() {
     let port = site(2_000);
-    let mut w = Window::new("steering", |_| {});
+    // Slowed down, so that the crawl can't end by itself before it is stopped on a slow computer.
+    let mut w = Window::new("steering", |p| {
+        p.crawl.speed.max_requests_per_second = Some(200.0);
+    });
     w.app_mut().address = format!("http://127.0.0.1:{port}/gen/");
     w.press("Start");
     w.wait("progress", |a| {
@@ -1326,9 +1329,11 @@ fn pause_resume_stop_and_continue() {
         a.running.as_ref().unwrap().handle.progress().crawled > before.0 + 30
     });
     w.press("Stop");
-    w.wait("the stop", |a| {
-        a.running.is_none() && a.open.as_ref().unwrap().snapshot.info.state == CrawlState::Stopped
+    w.wait("the end of the crawl", |a| {
+        a.running.is_none() && a.open.as_ref().unwrap().snapshot.info.state != CrawlState::Running
     });
+    let state = w.app().open.as_ref().unwrap().snapshot.info.state;
+    assert_eq!(state, CrawlState::Stopped);
     let stopped = w.app().open.as_ref().unwrap().path.clone();
     w.press("Continue this crawl");
     w.wait("the end", |a| {
@@ -2519,7 +2524,7 @@ fn javascript_settings_and_view() {
         return;
     }
     let port = site(10);
-    let mut w = Window::new("javascript", |p| p.crawl.javascript.wait_secs = 3);
+    let mut w = Window::new("javascript", |p| p.crawl.javascript.wait_secs = 10);
     let root = format!("http://127.0.0.1:{port}/js/");
     w.crawl(&root);
     w.app_mut().table.show(View::JavaScript, Filter::None);
