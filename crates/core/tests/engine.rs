@@ -242,6 +242,186 @@ async fn passwords_can_be_given_for_the_session_and_are_never_stored() {
         .run()
         .await
         .unwrap();
-    let bytes = std::fs::read(&db).unwrap();
-    assert!(!bytes.windows(11).any(|w| w == b"s3cret-word"));
+    assert!(!is_saved("s3cret-word", &db));
+}
+
+/// Whether a text, or a login with it, is anywhere in the files of a crawl.
+fn is_saved(text: &str, db: &std::path::Path) -> bool {
+    let name = db.file_name().unwrap().to_string_lossy().into_owned();
+    let mut files = 0;
+    let found = std::fs::read_dir(db.parent().unwrap())
+        .unwrap()
+        .flatten()
+        .filter(|f| f.file_name().to_string_lossy().starts_with(&name))
+        .any(|f| {
+            files += 1;
+            let bytes = std::fs::read(f.path()).unwrap_or_default();
+            // As it is, and the end of what is sent for "u" with the password "s3cret-word".
+            [text, "zM2NyZXQtd29yZA"]
+                .iter()
+                .any(|t| bytes.windows(t.len()).any(|w| w == t.as_bytes()))
+        });
+    assert!(found || files > 0);
+    found
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_password_in_the_address_is_used_but_not_saved() {
+    let port = start_site().await;
+    let db = db_path("password-address");
+    let start = Url::parse(&format!("http://u:s3cret-word@127.0.0.1:{port}/login/data")).unwrap();
+    let mut cfg = CrawlConfig::default();
+    cfg.scope = ScopeMode::SingleUrl;
+    let crawler = Crawler::create(CrawlInput::Spider(start), cfg, &db).unwrap();
+    crawler.run().await.unwrap();
+    let pages = statuses(&db);
+    let data = &pages[&format!("http://127.0.0.1:{port}/login/data")];
+    assert_eq!(data.1, Some(200));
+    assert!(!is_saved("s3cret-word", &db));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn javascript_works_behind_a_login() {
+    if spidercraft_core::browser::find().is_none() {
+        eprintln!("skipped: no Edge or Chrome on this computer");
+        return;
+    }
+    let port = start_site().await;
+    let db = db_path("password-js");
+    let start = Url::parse(&format!(
+        "http://u:s3cret-word@127.0.0.1:{port}/login/start"
+    ))
+    .unwrap();
+    let mut cfg = CrawlConfig::default();
+    cfg.scope = ScopeMode::SingleUrl;
+    cfg.javascript.run = true;
+    cfg.content.save_source = true;
+    let crawler = Crawler::create(CrawlInput::Spider(start), cfg, &db).unwrap();
+    crawler.run().await.unwrap();
+    let store = Store::open(&db).unwrap();
+    let id = store
+        .url_id(&format!("http://127.0.0.1:{port}/login/start"))
+        .unwrap()
+        .unwrap();
+    let source = store.source_of(id).unwrap().unwrap();
+    assert!(
+        source.contains("Unlocked data sent hello cookie true"),
+        "{source}"
+    );
+    assert!(!is_saved("s3cret-word", &db));
+}
+
+/// Every finding as "check address detail", the port left out.
+fn findings(db: &std::path::Path, port: u16) -> Vec<String> {
+    let mut out = Vec::new();
+    Store::open(db)
+        .unwrap()
+        .for_each_finding(None, |f| {
+            let line = format!("{} {} {}", f.check_id, f.url, f.detail.unwrap_or_default());
+            out.push(line.replace(&format!(":{port}"), ""));
+            Ok(())
+        })
+        .unwrap();
+    out
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn javascript_is_run_when_asked_for() {
+    if spidercraft_core::browser::find().is_none() {
+        eprintln!("skipped: no Edge or Chrome on this computer");
+        return;
+    }
+    let port = start_site().await;
+    let start = Url::parse(&format!("http://127.0.0.1:{port}/js/")).unwrap();
+
+    // Off, as it is by default: only the empty page, and nothing is judged about JavaScript.
+    let db = db_path("js-off");
+    let crawl = Crawler::create(
+        CrawlInput::Spider(start.clone()),
+        CrawlConfig::default(),
+        &db,
+    );
+    crawl.unwrap().run().await.unwrap();
+    assert!(!statuses(&db).keys().any(|u| u.ends_with("/js/plain")));
+    assert!(
+        !findings(&db, port)
+            .iter()
+            .any(|f| f.starts_with("javascript."))
+    );
+
+    let db = db_path("js-on");
+    let mut cfg = CrawlConfig::default();
+    cfg.javascript.run = true;
+    cfg.javascript.wait_secs = 5;
+    cfg.content.save_source = true;
+    let crawler = Crawler::create(CrawlInput::Spider(start), cfg, &db).unwrap();
+    crawler.run().await.unwrap();
+    let pages = statuses(&db);
+    let title = |path: &str| pages[&format!("http://127.0.0.1:{port}{path}")].2.clone();
+    assert_eq!(title("/js/").as_deref(), Some("Filled in by JavaScript"));
+    assert_eq!(title("/js/target").as_deref(), Some("Where it led"));
+    assert_eq!(
+        title("/js/busy").as_deref(),
+        Some("Busy"),
+        "read when the wait is over"
+    );
+
+    let store = Store::open(&db).unwrap();
+    let report = store.url_report().unwrap();
+    let row = |end: &str| report.iter().find(|r| r.url.ends_with(end)).unwrap();
+    assert!(row("/js/").word_count.unwrap() > 80);
+    assert_eq!(row("/js/noindex").index_reason.as_deref(), Some("noindex"));
+    assert!(
+        row("/js/moved")
+            .redirect_to
+            .as_ref()
+            .unwrap()
+            .ends_with("/js/target")
+    );
+
+    let found = findings(&db, port);
+    let of = |check: &str| -> Vec<&str> {
+        let start = format!("{check} http://");
+        let mut v: Vec<&str> = found
+            .iter()
+            .filter_map(|f| f.strip_prefix(start.as_str()))
+            .collect();
+        v.sort_unstable();
+        v
+    };
+    assert_eq!(
+        of("javascript.content"),
+        ["127.0.0.1/js/ 0 → 94 words"],
+        "{found:#?}"
+    );
+    assert_eq!(
+        of("javascript.links"),
+        ["127.0.0.1/js/ 5: http://127.0.0.1/js/plain"]
+    );
+    assert_eq!(
+        of("javascript.directives_changed"),
+        ["127.0.0.1/js/noindex robots: – → “robots: noindex”"]
+    );
+    assert_eq!(of("javascript.redirect"), ["127.0.0.1/js/moved "]);
+    assert!(of("javascript.failed").is_empty(), "{found:#?}");
+    // What AI crawlers get is still the empty page.
+    assert_eq!(of("ai.js_only_content").len(), 1);
+    // A page on another website that only says "not found" once its JavaScript has run, and one
+    // that says so at once. The page that works is left alone.
+    assert_eq!(
+        of("response.external_not_found"),
+        [
+            "localhost/external/app/gone http://localhost/external/app/404 “404 - Sidan kunde inte hittas | Bank”",
+            "localhost/external/soft-404 http://localhost/external/soft-404 “Page not found”",
+        ]
+    );
+    let source = |end: &str| {
+        let id = store.url_id(&row(end).url).unwrap().unwrap();
+        store.source_of(id).unwrap().unwrap()
+    };
+    assert!(
+        source("/js/secret").contains("Refused"),
+        "robots.txt holds for scripts too"
+    );
+    assert!(source("/js/").contains("<h1>Filled in"));
 }

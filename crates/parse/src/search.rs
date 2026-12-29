@@ -33,7 +33,7 @@ pub enum SearchPlace {
 }
 
 /// Something to look for on every page.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct SearchRule {
     /// Shown in lists and exports. Empty: the text itself.
@@ -50,6 +50,34 @@ pub struct SearchRule {
     pub place: SearchPlace,
     /// CSS selector, for the place `part`.
     pub selector: String,
+    /// The hue of its colour in the app, 0–359. It says nothing about what is found.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hue: Option<u16>,
+}
+
+/// Rules are the same when they find the same, whatever their colours.
+impl PartialEq for SearchRule {
+    fn eq(&self, other: &Self) -> bool {
+        let SearchRule {
+            name,
+            find,
+            pattern,
+            whole_words,
+            match_case,
+            missing,
+            place,
+            selector,
+            hue: _,
+        } = self;
+        *find == other.find
+            && *name == other.name
+            && *pattern == other.pattern
+            && *whole_words == other.whole_words
+            && *match_case == other.match_case
+            && *missing == other.missing
+            && *place == other.place
+            && *selector == other.selector
+    }
 }
 
 impl SearchRule {

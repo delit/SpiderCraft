@@ -62,6 +62,9 @@ struct RunOpts {
     /// How to treat robots.txt (overrides `robots.mode` in the config file).
     #[arg(long, value_enum)]
     robots: Option<RobotsArg>,
+    /// Run the JavaScript of pages in a hidden Edge or Chrome (`javascript.run` in the config file).
+    #[arg(long)]
+    javascript: bool,
     /// Look for this word or phrase in the text of every page. Can be given several times; the
     /// `searches` in a configuration file have more choices.
     #[arg(long)]
@@ -480,6 +483,9 @@ async fn start_crawl(input: CrawlInput, opts: RunOpts) -> u8 {
     }
     if let Some(r) = opts.robots {
         cfg.robots.mode = r.into();
+    }
+    if opts.javascript {
+        cfg.javascript.run = true;
     }
     cfg.searches.extend(opts.find.iter().map(|text| SearchRule {
         find: text.clone(),

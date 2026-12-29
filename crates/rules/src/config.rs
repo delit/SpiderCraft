@@ -1,6 +1,7 @@
 //! Settings for the checks: the `checks` section of the crawl configuration.
 
-use crate::catalogue::{CheckDef, Kind, Priority, find};
+use crate::catalogue::{CheckDef, Kind, Lang, Priority, find};
+use crate::phrases::together;
 use anyhow::{Result, bail};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -80,6 +81,9 @@ impl Default for Thresholds {
     }
 }
 
+/// The languages whose common texts are looked for unless others are chosen.
+pub const STANDARD: [Lang; 2] = [Lang::En, Lang::Sv];
+
 fn strings(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
 }
@@ -90,57 +94,8 @@ impl Default for CheckConfig {
             only_indexable: true,
             overrides: BTreeMap::new(),
             thresholds: Thresholds::default(),
-            non_descriptive_anchors: strings(&[
-                "click here",
-                "click",
-                "here",
-                "read more",
-                "more",
-                "learn more",
-                "more info",
-                "more information",
-                "this page",
-                "this link",
-                "link",
-                "see more",
-                "continue",
-                "continue reading",
-                "details",
-                "go",
-                "klicka här",
-                "klicka",
-                "här",
-                "läs mer",
-                "läs mer här",
-                "mer",
-                "mer info",
-                "mer information",
-                "se mer",
-                "visa mer",
-                "denna sida",
-                "den här sidan",
-                "länk",
-                "fortsätt",
-                "fortsätt läsa",
-                "detaljer",
-            ]),
-            soft_404_phrases: strings(&[
-                "page not found",
-                "404 not found",
-                "error 404",
-                "404 error",
-                "page cannot be found",
-                "page can't be found",
-                "page could not be found",
-                "page doesn't exist",
-                "page does not exist",
-                "sidan hittades inte",
-                "sidan kunde inte hittas",
-                "sidan kan inte hittas",
-                "sidan finns inte",
-                "hittar inte sidan",
-                "hittade inte sidan",
-            ]),
+            non_descriptive_anchors: together(&STANDARD, |p| p.links),
+            soft_404_phrases: together(&STANDARD, |p| p.not_found),
             tracking_parameters: strings(&[
                 "utm_*", "gclid", "gbraid", "wbraid", "dclid", "fbclid", "msclkid", "_ga", "_gl",
                 "mc_cid", "mc_eid",

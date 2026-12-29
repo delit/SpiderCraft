@@ -10,6 +10,7 @@
     "response.redirect_chain": ["chain-a"],
     "response.redirect_loop": ["loop-a"],
     "response.external_error": ["{external}/external/missing.html", "http://localhost:1/"],
+    "response.external_not_found": [],
 
     "title.missing": ["title-missing", "title-empty"],
     "title.duplicate": ["title-duplicate-a", "title-duplicate-b", "content-duplicate-a", "content-duplicate-b"],
@@ -139,6 +140,12 @@
     "ai.llms_txt_missing": [""],
     "ai.llms_txt_invalid": [],
 
+    "javascript.content": [],
+    "javascript.links": [],
+    "javascript.tags_changed": [],
+    "javascript.directives_changed": [],
+    "javascript.redirect": [],
+    "javascript.failed": [],
     "a11y.image_alt": ["image-alt-missing"],
     "a11y.area_alt": ["a11y-text-alternatives"],
     "a11y.input_image_alt": ["a11y-text-alternatives"],

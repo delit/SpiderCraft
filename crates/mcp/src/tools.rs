@@ -11,8 +11,8 @@ use spidercraft_core::search::SearchRule;
 use spidercraft_core::{CrawlHandle, CrawlInput, Crawler, RunState, Summary, rules};
 use spidercraft_export::{Book, Keys, Report, Style, replace_file};
 use spidercraft_store::{
-    Base, Class, Content, CrawlState, Filter, LinkReportRow, LinkSide, Store, UrlCol, UrlQuery,
-    UrlRow,
+    Base, Class, Content, CrawlState, Filter, LinkReportRow, LinkSide, Side, Store, UrlCol,
+    UrlQuery, UrlRow,
 };
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -708,7 +708,7 @@ impl Server {
         let query = UrlQuery {
             base,
             filter: filter.clone(),
-            internal: false,
+            side: Side::Both,
             headed: None,
             sort: a
                 .sort_by

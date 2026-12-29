@@ -191,6 +191,11 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         flip = tabs(app, ui);
         ui.separator();
         let has = Has::of(app);
+        let hues = if has.words {
+            app.word_hues()
+        } else {
+            Vec::new()
+        };
         let mut hovered = None;
         let App {
             open,
@@ -236,7 +241,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                 let state = &*detail_state;
                 links(ui, &d.images, Side::Images, state, actions, &mut hovered);
             }
-            Tab::Words => words(ui, d, has, actions),
+            Tab::Words => words(ui, d, &hues, has, actions),
             Tab::Preview => preview(ui, d),
             Tab::Headers => headers(ui, d),
             Tab::Source => source(ui, d, &open.source, *exporting, detail_state, actions),
@@ -496,6 +501,7 @@ pub fn kind_name(kind: &str) -> &str {
         "iframe" => tr("Frame"),
         "redirect" => tr("Redirect"),
         "meta_refresh" | "http_refresh" => tr("Refresh"),
+        "js_redirect" => tr("Redirect by JavaScript"),
         other => other,
     }
 }
@@ -794,7 +800,7 @@ fn links(
 }
 
 /// What the crawl's searches found on the page, with the text around each match.
-fn words(ui: &mut Ui, d: &Detail, has: Has, actions: &mut Vec<Action>) {
+fn words(ui: &mut Ui, d: &Detail, hues: &[u16], has: Has, actions: &mut Vec<Action>) {
     if !has.words {
         let text = tr("This crawl didn't look for any words or phrases");
         theme::empty(ui, text, "");
@@ -812,6 +818,11 @@ fn words(ui: &mut Ui, d: &Detail, has: Has, actions: &mut Vec<Action>) {
             for (i, (search, found)) in d.words.iter().enumerate() {
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
+                    if let Some(hue) = hues.get(i) {
+                        let (dot, _) = ui.allocate_exact_size(vec2(8.0, 8.0), egui::Sense::hover());
+                        let color = crate::segments::color(ui, *hue);
+                        ui.painter().circle_filled(dot.center(), 4.0, color);
+                    }
                     let name = theme::strong(views::shorten(&search.name));
                     if ui
                         .link(name)
@@ -997,7 +1008,7 @@ fn source(
             );
             ui.label(hint);
             if ui.button(tr("Open the settings")).clicked() {
-                actions.push(Action::OpenSettings(Section::Content));
+                actions.push(Action::OpenSettings(Section::Source));
             }
         });
         return;
@@ -1010,6 +1021,7 @@ fn source(
                 egui::TextEdit::singleline(&mut state.source_search)
                     .id_salt("find-in-source")
                     .hint_text(tr("Find in the source"))
+                    .prefix(theme::search_sign())
                     .desired_width(220.0),
             )
             .accessible_name(tr("Find in the source"));

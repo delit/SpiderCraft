@@ -53,6 +53,12 @@
     "why": "Links quebrados irritam os visitantes e passam uma imagem de abandono.",
     "fix": "Abra o link você mesmo primeiro, porque alguns sites recusam crawlers mas funcionam no navegador. Se estiver quebrado, atualize ou remova."
   },
+  "response.external_not_found": {
+    "name": "Link para página inexistente noutro site (responde OK)",
+    "what": "Uma URL de outro site responde OK, mas leva a uma página que diz “não encontrada”. O detalhe mostra onde termina.",
+    "why": "Os visitantes chegam a um beco sem saída, e as ferramentas que só olham para o código de resposta não veem nada de errado.",
+    "fix": "Abra o link. Se a página já não existir, atualize-o ou remova-o."
+  },
   "title.missing": {
     "name": "Title ausente",
     "what": "A página não tem title, ou ele está vazio.",
@@ -1144,5 +1150,41 @@
     "what": "/llms.txt existe, mas não segue o formato proposto: é uma página web, está vazio, não tem o título # ou não tem links. O detalhe mostra qual.",
     "why": "Uma ferramenta que lê llms.txt espera Markdown com título e links. Uma página web ou texto solto não lhe dá nada para usar.",
     "fix": "Entregue o arquivo como texto simples (text/plain ou text/markdown), começando com # e o nome do site, seguido de um resumo curto e listas de links."
+  },
+  "javascript.content": {
+    "name": "Texto que só aparece depois do JavaScript",
+    "what": "Mais de metade do texto da página falta no HTML que o servidor envia e é acrescentada por JavaScript.",
+    "why": "Os motores de busca leem esse texto mais tarde e com menos fiabilidade, e a maioria dos rastreadores de IA nunca o vê.",
+    "fix": "Envie o texto importante no HTML: renderize a página no servidor ou gere-a com antecedência."
+  },
+  "javascript.links": {
+    "name": "Links que só aparecem depois do JavaScript",
+    "what": "A página tem links para o mesmo site que faltam no HTML que o servidor envia. O detalhe mostra quantos e o primeiro.",
+    "why": "Os motores de busca encontram essas páginas mais tarde, e os rastreadores que não executam JavaScript não as encontram.",
+    "fix": "Coloque os links no HTML como <a href> normais, ou garanta que as páginas têm links noutro lugar e estão no sitemap."
+  },
+  "javascript.tags_changed": {
+    "name": "O JavaScript altera o título, a descrição ou o H1",
+    "what": "O título, a descrição ou o primeiro H1 é diferente depois do JavaScript do que no HTML que o servidor envia. O detalhe mostra ambos.",
+    "why": "Os motores de busca podem mostrar qualquer das versões, e os serviços que não executam JavaScript só veem a primeira.",
+    "fix": "Envie os textos definitivos no HTML desde o início."
+  },
+  "javascript.directives_changed": {
+    "name": "O JavaScript altera o canonical ou as diretivas robots",
+    "what": "O link canonical ou a meta tag robots é diferente depois do JavaScript do que no HTML que o servidor envia. O detalhe mostra ambos.",
+    "why": "Os motores de busca podem seguir qualquer das versões. Um noindex no HTML pode impedi-los de executar o JavaScript que o removeria.",
+    "fix": "Envie o canonical e as diretivas robots corretos no HTML e não os altere com JavaScript."
+  },
+  "javascript.redirect": {
+    "name": "Redirecionamento por JavaScript",
+    "what": "A página encaminha os visitantes com JavaScript em vez de um redirecionamento normal do servidor.",
+    "why": "É mais lento, não funciona sem JavaScript e os motores de busca interpretam-no com menos fiabilidade.",
+    "fix": "Substitua-o por um redirecionamento 301 (permanente) ou 302 (temporário) no servidor."
+  },
+  "javascript.failed": {
+    "name": "Não foi possível executar o JavaScript da página",
+    "what": "Não foi possível abrir a página no navegador, por isso foi lida tal como o servidor a enviou. O detalhe diz porquê.",
+    "why": "O que o JavaScript acrescenta à página falta neste rastreamento.",
+    "fix": "Abra a página num navegador e procure erros na consola. Rastreie de novo, com uma espera maior se a página for lenta."
   }
 }

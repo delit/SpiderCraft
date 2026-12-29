@@ -59,7 +59,35 @@ pub fn run(c: &PageCtx, cfg: &CheckConfig, s: &mut Sink) {
     security(c, s);
     validation(c, cfg, s);
     access(c, s);
+    javascript(c, s);
     crate::social::hreflang(c, s);
+}
+
+/// Fewer words than this may well be a menu or a cookie notice.
+const JS_WORDS: u32 = 30;
+
+/// What JavaScript added or changed, on pages a browser was asked to run.
+fn javascript(c: &PageCtx, s: &mut Sink) {
+    let Some(r) = &c.facts.rendered else { return };
+    let id = c.page.id;
+    if let Some(why) = &r.problem {
+        s.add("javascript.failed", id, why.clone());
+        return;
+    }
+    let added = c.facts.word_count.saturating_sub(r.sent_words);
+    if added >= JS_WORDS && added > r.sent_words {
+        let detail = format!("{} → {} words", r.sent_words, c.facts.word_count);
+        s.add("javascript.content", id, detail);
+    }
+    if let Some(first) = &r.new_link {
+        s.add("javascript.links", id, format!("{}: {first}", r.new_links));
+    }
+    for t in &r.tags {
+        s.add("javascript.tags_changed", id, t.clone());
+    }
+    for d in &r.directives {
+        s.add("javascript.directives_changed", id, d.clone());
+    }
 }
 
 /// Accessibility problems were found when the page was read; each belongs to a check.
@@ -216,10 +244,7 @@ fn headings(c: &PageCtx, cfg: &CheckConfig, s: &mut Sink) {
     }
 }
 
-/// Lower case, straight apostrophes, single spaces.
-fn plain(s: &str) -> String {
-    spidercraft_parse::collapse_ws(&s.to_lowercase().replace('’', "'"))
-}
+use spidercraft_parse::fold as plain;
 
 fn content(c: &PageCtx, cfg: &CheckConfig, s: &mut Sink) {
     let (t, id, f) = (&cfg.thresholds, c.page.id, c.facts);

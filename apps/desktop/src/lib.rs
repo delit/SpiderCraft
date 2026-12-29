@@ -15,6 +15,7 @@ pub mod findings;
 mod fold;
 pub mod i18n;
 mod insights;
+mod phrases;
 pub mod picture;
 pub mod prefs;
 pub mod reader;

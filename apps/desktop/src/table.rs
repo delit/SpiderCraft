@@ -11,7 +11,7 @@ use crate::theme;
 use crate::views::{self, View};
 use eframe::egui::{self, Align, Key, Layout, Modifiers, RichText, Sense, Ui, vec2};
 use egui_extras::{Column, TableBuilder};
-use spidercraft_store::{Class, Filter, UrlCol, UrlQuery, UrlRow};
+use spidercraft_store::{Class, Filter, Side, UrlCol, UrlQuery, UrlRow};
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::time::Duration;
@@ -37,8 +37,8 @@ pub struct Table {
     regex: bool,
     address_only: bool,
     pub focus_search: bool,
-    /// Only addresses on the crawled website.
-    pub internal: bool,
+    /// Only addresses on this side.
+    pub side: Side,
 
     pub ids: Vec<i64>,
     /// Raised with every request; answers to earlier ones are ignored.
@@ -75,7 +75,7 @@ impl Table {
             regex: false,
             address_only: false,
             focus_search: false,
-            internal: false,
+            side: Side::Both,
             ids: Vec::new(),
             key: 0,
             asked: None,
@@ -146,7 +146,7 @@ impl Table {
             query: UrlQuery {
                 base: self.view.base(),
                 filter: self.filter.clone(),
-                internal: self.internal,
+                side: self.side,
                 headed: self.view.headed(),
                 sort: self.sort,
                 descending: self.descending,
@@ -410,6 +410,8 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             theme::empty(ui, tr("The search can't be read"), &hint);
         } else if app.table.view == View::Words && !Has::of(app).words {
             no_words(app, ui);
+        } else if app.table.view == View::JavaScript && !ran_javascript(app) {
+            no_javascript(app, ui);
         } else if app.table.ids.is_empty() && !app.table.waiting {
             let (title, hint) = if !app.table.search.trim().is_empty() {
                 (tr("No address matches the search"), "")
@@ -424,6 +426,28 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             theme::empty(ui, title, hint);
         } else {
             rows(app, ui);
+        }
+    });
+}
+
+fn ran_javascript(app: &App) -> bool {
+    let config = app.open.as_ref().and_then(|o| o.config());
+    config.is_some_and(|c| c.javascript.run)
+}
+
+/// The view for JavaScript in a crawl that didn't run any.
+fn no_javascript(app: &mut App, ui: &mut Ui) {
+    theme::empty(
+        ui,
+        tr("This crawl didn't run JavaScript"),
+        tr(
+            "Turn it on in the settings and crawl again, to see which texts, titles and links only appear after JavaScript.",
+        ),
+    );
+    ui.add_space(8.0);
+    ui.vertical_centered(|ui| {
+        if ui.button(tr("JavaScript settings…")).clicked() {
+            app.actions.push(Action::OpenSettings(Section::JavaScript));
         }
     });
 }
@@ -550,6 +574,7 @@ fn tools(app: &mut App, ui: &mut Ui) {
                     egui::TextEdit::singleline(&mut app.table.search)
                         .id_salt("search")
                         .hint_text(tr("Search in this view"))
+                        .prefix(theme::search_sign())
                         .desired_width(ui.available_width().clamp(80.0, 240.0)),
                 )
                 .accessible_name(tr("Search in this view"));
@@ -650,6 +675,11 @@ pub fn code_color(ui: &Ui, outcome: &str, status: Option<u16>) -> egui::Color32 
 
 fn rows(app: &mut App, ui: &mut Ui) {
     let has = Has::of(app);
+    let hues = if has.words {
+        app.word_hues()
+    } else {
+        Vec::new()
+    };
     let App {
         table: t,
         prefs,
@@ -751,6 +781,9 @@ fn rows(app: &mut App, ui: &mut Ui) {
                         let data = t.rows.get(&id).map(|(_, r)| r);
                         for (i, c) in columns.iter().enumerate() {
                             let (_, response) = row.col(|ui| match data {
+                                Some(r) if *c == UrlCol::Searches => {
+                                    crate::segments::words(ui, &hues, &r.found);
+                                }
                                 Some(r) => cell(ui, *c, r),
                                 None if i == 0 => {
                                     theme::line(ui, RichText::new("…").color(muted));
@@ -770,6 +803,12 @@ fn rows(app: &mut App, ui: &mut Ui) {
                                     hovered = Some(r.row.url.clone());
                                     crate::picture::tooltip(ui, shown, &r.row.url);
                                 });
+                            } else if *c == UrlCol::Searches
+                                && let Some(r) = data
+                                && r.found.len() > 1
+                            {
+                                // The labels may not all fit.
+                                response.on_hover_text(views::shown(*c, r).to_string());
                             }
                             if i == 0 && filtered {
                                 row.col(|ui| {

@@ -31,7 +31,7 @@ again.
 ## AI assistants (`mcp`)
 
 The app's program file does the same: `SpiderCraft.exe mcp` uses the settings made in the window, and
-the text to paste is shown there, under Settings → AI assistants (MCP). With the command line program the
+the text to paste is shown there, under Settings → App → AI assistants (MCP). With the command line program the
 choices are given as options:
 
 | Option | Meaning | Standard |
@@ -85,14 +85,33 @@ everything else uses the defaults. Unknown keys are an error, so typos are caugh
 | `request.headers` | none | Extra request headers. |
 | `request.cookies` | `session` | `session` (only carried across a redirect), `persistent`, `none`. |
 | `request.basic_auth` | none | `[{"host": "...", "username": "...", "password_env": "NAME"}]`: the password is read from an environment variable and never stored. |
+| `javascript.run` | `false` | Open every page in Edge or Chrome, as installed on the computer, and read it as it is after its scripts have run (also `--javascript`). Much slower. See below. |
+| `javascript.check_external` | `true` | With `javascript.run`: also open links to other websites whose answer is an empty page that scripts fill in, to see whether they lead to a "not found" page. |
+| `javascript.wait_secs` | 8 | The longest wait for a page to be ready (1–60). It is read as soon as nothing has been loading for half a second. |
 | `content.include`, `content.exclude` | whole page; `nav`, `footer` | CSS selectors for the text that counts as content. Applied while crawling. |
-| `content.placeholder_phrases` | `lorem ipsum`, `dolor sit amet` | Filler text to look for. Applied while crawling. |
+| `content.placeholder_phrases` | English and Swedish list | Filler text to look for. Applied while crawling. |
 | `content.save_source` | `false` | Keep the source code of pages in the crawl file, for the Source tab in the app. Makes the file larger. |
 | `searches` | none | Words and phrases to look for on every page, at most 200; see below. Applied while crawling. |
 | `checks.only_indexable` | `true` | Title, description, heading, content and depth checks skip pages search engines won't index. |
 | `checks.overrides` | none | Per check: `{"h2.multiple": {"enabled": false}, "title.missing": {"type": "warning", "priority": "low"}}`. |
 | `checks.thresholds.*` | see `default-config` | Limits for lengths, pixel widths, word count, file sizes, depth and link counts. |
 | `checks.non_descriptive_anchors`, `soft_404_phrases`, `tracking_parameters` | English and Swedish lists | Word lists. Giving a list replaces the default one. |
+
+### JavaScript
+
+With `javascript.run` on, a browser without a window runs the scripts of each page. It is the Edge,
+Chrome or Chromium installed on the computer; `SPIDERCRAFT_BROWSER` names another program file. It has
+an empty profile in the folder for temporary files, which is deleted after the crawl.
+
+- The page itself is requested once, by the crawler; the browser is handed that answer. What the
+  page then loads follows robots.txt (with `robots.mode` `respect`) and the speed limits. Pictures,
+  fonts, video, frames and common visitor statistics are not loaded.
+- Titles, texts, links and the saved source are those of the finished page. The HTML structure
+  checks and `ai.js_only_content` still judge what the server sent.
+- The `javascript.*` checks tell what scripts added or changed.
+- With `robots.mode` `respect`, links that the other website's robots.txt keeps out are not opened,
+  so a "not found" page there isn't seen. `report` opens them and says so.
+- Nothing is clicked, no login is filled in, and content inside shadow DOM is not read.
 
 ### Words and phrases
 
@@ -115,6 +134,7 @@ everything else uses the defaults. Unknown keys are an error, so typos are caugh
 | `whole_words` | `false` | Don't match inside longer words. |
 | `match_case` | `false` | Capital and small letters are different. |
 | `pattern` | `false` | `find` is a regular expression (no look-ahead or look-behind). |
+| `hue` | by its place in the list | The colour of the word in the app, as a hue from 0 to 359. |
 
 All matches are counted; the first 25 per page and search are kept with the text around them. A page
 that was cut off at the size limit is never reported as lacking something.

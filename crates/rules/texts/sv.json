@@ -53,6 +53,12 @@
     "why": "Trasiga länkar irriterar besökare och får sidan att verka eftersatt.",
     "fix": "Öppna länken själv först, eftersom vissa webbplatser nekar sökrobotar men fungerar i webbläsare. Är den trasig, uppdatera eller ta bort den."
   },
+  "response.external_not_found": {
+    "name": "Länk till sida som saknas på annan webbplats (svarar OK)",
+    "what": "En adress på en annan webbplats svarar OK men leder till en sida där det står att sidan inte hittades. Detaljen visar var den hamnar.",
+    "why": "Besökare hamnar i en återvändsgränd, och verktyg som bara tittar på svarskoden ser inget fel.",
+    "fix": "Öppna länken. Är sidan borta, uppdatera eller ta bort länken."
+  },
   "title.missing": {
     "name": "Sidtitel saknas",
     "what": "Sidan har ingen titel, eller så är titeln tom.",
@@ -1144,5 +1150,41 @@
     "what": "/llms.txt finns men följer inte det föreslagna formatet: den är en webbsida, den är tom, den saknar #-rubriken eller har inga länkar. Detaljen visar vad.",
     "why": "Ett verktyg som läser llms.txt väntar sig Markdown med en rubrik och länkar. En webbsida eller lös text ger det inget att använda.",
     "fix": "Leverera filen som ren text (text/plain eller text/markdown) som börjar med # och webbplatsens namn, följt av en kort sammanfattning och listor med länkar."
+  },
+  "javascript.content": {
+    "name": "Text som bara syns efter JavaScript",
+    "what": "Mer än hälften av sidans text saknas i den HTML som servern skickar och läggs till av JavaScript.",
+    "why": "Sökmotorer läser sådan text senare och mindre pålitligt, och de flesta AI-robotar ser den aldrig.",
+    "fix": "Skicka viktig text i HTML:en: rendera sidan på servern eller bygg den i förväg."
+  },
+  "javascript.links": {
+    "name": "Länkar som bara syns efter JavaScript",
+    "what": "Sidan har länkar till samma webbplats som saknas i den HTML som servern skickar. Detaljen visar hur många och den första.",
+    "why": "Sökmotorer hittar sådana sidor senare, och robotar som inte kör JavaScript hittar dem inte alls.",
+    "fix": "Lägg länkarna i HTML:en som vanliga <a href>, eller se till att sidorna länkas från annat håll och finns i webbplatskartan."
+  },
+  "javascript.tags_changed": {
+    "name": "JavaScript ändrar titel, beskrivning eller H1",
+    "what": "Titeln, beskrivningen eller den första H1-rubriken är en annan efter JavaScript än i den HTML som servern skickar. Detaljen visar båda.",
+    "why": "Sökmotorer kan visa vilken som helst av dem, och tjänster som inte kör JavaScript ser bara den första.",
+    "fix": "Skicka de slutliga texterna i HTML:en från början."
+  },
+  "javascript.directives_changed": {
+    "name": "JavaScript ändrar canonical-länk eller robots-direktiv",
+    "what": "Canonical-länken eller robots-taggen är en annan efter JavaScript än i den HTML som servern skickar. Detaljen visar båda.",
+    "why": "Sökmotorer kan följa vilken som helst av dem. Ett noindex i HTML:en kan göra att de aldrig kör det JavaScript som skulle ta bort det.",
+    "fix": "Skicka rätt canonical-länk och robots-direktiv i HTML:en och ändra dem inte med JavaScript."
+  },
+  "javascript.redirect": {
+    "name": "Omdirigering med JavaScript",
+    "what": "Sidan skickar besökaren vidare med JavaScript i stället för en vanlig omdirigering från servern.",
+    "why": "Det är långsammare, fungerar inte utan JavaScript och tolkas mindre pålitligt av sökmotorer.",
+    "fix": "Ersätt den med en omdirigering på servern: 301 (permanent) eller 302 (tillfällig)."
+  },
+  "javascript.failed": {
+    "name": "Sidans JavaScript kunde inte köras",
+    "what": "Sidan kunde inte öppnas i webbläsaren och lästes därför som servern skickade den. Detaljen säger varför.",
+    "why": "Det som JavaScript lägger till på sidan saknas i den här crawlen.",
+    "fix": "Öppna sidan i en webbläsare och leta efter fel i konsolen. Crawla igen, med längre väntetid om sidan är långsam."
   }
 }

@@ -6,12 +6,13 @@
 //! The expected crawl results are in `testsite/expected/`.
 
 mod checks;
+mod scripted;
 
 use axum::Router;
 use axum::extract::{OriginalUri, Path, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::{any, get};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -292,6 +293,19 @@ pub fn router(state: Arc<SiteState>) -> Router {
                 )
             }),
         )
+        .route(
+            "/js/",
+            get(|State(st): St| async move { scripted::respond("", st.port) }),
+        )
+        .route(
+            "/js/{*page}",
+            get(|State(st): St, Path(page): Path<String>| async move {
+                scripted::respond(&page, st.port)
+            }),
+        )
+        .route("/login/{*page}", any(scripted::behind_login))
+        .route("/external/app/{*page}", get(scripted::app))
+        .route("/external/soft-404", get(scripted::soft_404))
         .route("/gen/", get(gen_index))
         .route("/gen/{n}", get(gen_page))
         .fallback(not_found)

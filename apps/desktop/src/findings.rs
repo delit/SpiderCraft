@@ -9,7 +9,7 @@ use crate::views::{self, View};
 use crate::{sitemap, visual};
 use eframe::egui::{self, Align, Layout, RichText, Ui, vec2};
 use spidercraft_core::rules;
-use spidercraft_store::{CheckRow, CrawlInfo, CrawlState, Filter};
+use spidercraft_store::{CheckRow, CrawlInfo, CrawlState, Filter, Side};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Tab {
@@ -82,6 +82,15 @@ pub fn kind_name(kind: &str) -> &'static str {
         "warning" => tr("Warning"),
         _ => tr("Opportunity"),
     }
+}
+
+/// The checks with the addresses they found on one side.
+pub fn on_side(checks: &[CheckRow], side: Side) -> Vec<CheckRow> {
+    let mut checks = checks.to_vec();
+    for c in &mut checks {
+        c.urls = c.urls_on(side);
+    }
+    checks
 }
 
 fn rank(c: &CheckRow) -> (u8, u8, std::cmp::Reverse<u64>) {
@@ -182,6 +191,7 @@ fn list(app: &mut App, ui: &mut Ui) {
         egui::TextEdit::singleline(&mut app.side.search)
             .id_salt("find-check")
             .hint_text(tr("Find a check"))
+            .prefix(theme::search_sign())
             .desired_width(f32::INFINITY),
     )
     .on_hover_text(tr("Also finds the checks that found nothing"))
@@ -199,11 +209,11 @@ fn list(app: &mut App, ui: &mut Ui) {
         });
     }
     let snapshot = &open.snapshot;
+    let checks = on_side(&snapshot.checks, app.prefs.side());
     let wanted = app.side.search.trim().to_lowercase();
     let searching = !wanted.is_empty();
     let mut rows: Vec<&CheckRow> = if searching {
-        snapshot
-            .checks
+        checks
             .iter()
             .filter(|c| {
                 views::check_name(&c.check_id)
@@ -212,7 +222,7 @@ fn list(app: &mut App, ui: &mut Ui) {
             })
             .collect()
     } else {
-        found(&snapshot.checks)
+        found(&checks)
     };
     rows.sort_by_key(|c| rank(c));
     if rows.is_empty() {
@@ -437,7 +447,7 @@ fn explain_level(app: &mut App, ui: &mut Ui, key: &str) {
             .checks
             .iter()
             .find(|c| c.check_id == id)
-            .map_or(0, |c| c.urls);
+            .map_or(0, |c| c.urls_on(app.prefs.side()));
         ui.horizontal(|ui| {
             if ui.link(views::check_name(id)).clicked() {
                 chosen = Some(id);
@@ -498,9 +508,10 @@ fn explain(app: &mut App, ui: &mut Ui, id: &str) {
         ui.horizontal_wrapped(|ui| {
             theme::dot(ui, theme::priority_color(&p, &c.priority));
             let mut line = format!("{} · {}", kind_name(&c.kind), priority_name(&c.priority));
-            if c.urls > 0 {
+            let urls = c.urls_on(app.prefs.side());
+            if urls > 0 {
                 line += " · ";
-                line += &fill(tr("Addresses: {n}"), &[("n", &number(c.urls))]);
+                line += &fill(tr("Addresses: {n}"), &[("n", &number(urls))]);
             }
             let line = theme::muted(ui, line);
             ui.label(line);

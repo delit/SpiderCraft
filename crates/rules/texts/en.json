@@ -53,6 +53,12 @@
     "why": "Broken links annoy visitors and make the page look neglected.",
     "fix": "Open the link yourself first, since some sites refuse crawlers but work in a browser. If it is broken, update or remove it."
   },
+  "response.external_not_found": {
+    "name": "Link to a missing page on another site (answers OK)",
+    "what": "An address on another website answers OK, but leads to a page that says “not found”. The detail shows where it ends up.",
+    "why": "Visitors reach a dead end, and tools that only look at the response code see nothing wrong.",
+    "fix": "Open the link. If the page is gone, update or remove the link."
+  },
   "title.missing": {
     "name": "Missing page title",
     "what": "The page has no title, or the title is empty.",
@@ -1144,5 +1150,41 @@
     "what": "/llms.txt exists but doesn't follow the proposed format: it is a web page, it is empty, it lacks the # heading or it has no links. The detail shows which.",
     "why": "A tool that reads llms.txt expects Markdown with a heading and links. A web page or loose text gives it nothing to use.",
     "fix": "Serve the file as plain text (text/plain or text/markdown), starting with # and the website's name, followed by a short summary and lists of links."
+  },
+  "javascript.content": {
+    "name": "Text that only appears after JavaScript",
+    "what": "More than half of the page's text is missing from the HTML the server sends and is added by JavaScript.",
+    "why": "Search engines read such text later and less reliably, and most AI crawlers never see it.",
+    "fix": "Send important text in the HTML: render the page on the server or build it in advance."
+  },
+  "javascript.links": {
+    "name": "Links that only appear after JavaScript",
+    "what": "The page has links to the same website that are missing from the HTML the server sends. The detail shows how many, and the first one.",
+    "why": "Search engines find such pages later, and crawlers that don't run JavaScript don't find them at all.",
+    "fix": "Put the links in the HTML as ordinary <a href>, or make sure that the pages are linked from elsewhere and are in the sitemap."
+  },
+  "javascript.tags_changed": {
+    "name": "JavaScript changes the title, description or H1",
+    "what": "The title, the description or the first H1 is different after JavaScript than in the HTML the server sends. The detail shows both.",
+    "why": "Search engines may show either version, and services that don't run JavaScript only see the first one.",
+    "fix": "Send the final texts in the HTML from the start."
+  },
+  "javascript.directives_changed": {
+    "name": "JavaScript changes the canonical link or robots directives",
+    "what": "The canonical link or the robots meta tag is different after JavaScript than in the HTML the server sends. The detail shows both.",
+    "why": "Search engines may follow either version. A noindex in the HTML can keep them from running the JavaScript that would remove it.",
+    "fix": "Send the right canonical link and robots directives in the HTML, and don't change them with JavaScript."
+  },
+  "javascript.redirect": {
+    "name": "Redirect by JavaScript",
+    "what": "The page sends visitors on with JavaScript instead of a normal server redirect.",
+    "why": "It is slower, doesn't work without JavaScript, and search engines interpret it less reliably.",
+    "fix": "Replace it with a 301 (permanent) or 302 (temporary) redirect on the server."
+  },
+  "javascript.failed": {
+    "name": "The page's JavaScript could not be run",
+    "what": "The page could not be opened in the browser, so it was read as the server sent it. The detail says why.",
+    "why": "What JavaScript adds to the page is missing from this crawl.",
+    "fix": "Open the page in a browser and look for errors in its console. Crawl again, with a longer wait if the page is slow."
   }
 }

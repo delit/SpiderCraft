@@ -36,6 +36,8 @@ pub struct CrawlConfig {
     pub exclude: Vec<String>,
     pub rewrite: Rewrite,
     pub request: RequestConfig,
+    /// Running the JavaScript of pages in a hidden browser.
+    pub javascript: JavaScript,
     /// What counts as page content; applied while crawling.
     pub content: ContentConfig,
     /// Words and phrases to look for on every page; applied while crawling.
@@ -62,7 +64,9 @@ impl Default for ContentConfig {
         ContentConfig {
             include: Vec::new(),
             exclude: vec!["nav".into(), "footer".into()],
-            placeholder_phrases: vec!["lorem ipsum".into(), "dolor sit amet".into()],
+            placeholder_phrases: spidercraft_rules::together(&spidercraft_rules::STANDARD, |p| {
+                p.filler
+            }),
             save_source: false,
         }
     }
@@ -72,6 +76,30 @@ impl ContentConfig {
     pub fn extract_options(&self) -> Result<ExtractOptions> {
         ExtractOptions::new(&self.include, &self.exclude, &self.placeholder_phrases)
             .context("content")
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct JavaScript {
+    /// Open every page in Edge or Chrome, as installed on the computer, and read it as it is
+    /// after its scripts have run. Much slower. Off unless chosen: it runs what the website
+    /// sends, in a browser without a window and with an empty profile.
+    pub run: bool,
+    /// Also open links to other websites whose answer is an empty page that scripts fill in,
+    /// to see whether they lead to a "not found" page. Only when `run` is on.
+    pub check_external: bool,
+    /// The longest wait for a page to be ready, in seconds.
+    pub wait_secs: u64,
+}
+
+impl Default for JavaScript {
+    fn default() -> Self {
+        JavaScript {
+            run: false,
+            check_external: true,
+            wait_secs: 8,
+        }
     }
 }
 
@@ -92,6 +120,7 @@ impl Default for CrawlConfig {
             exclude: Vec::new(),
             rewrite: Rewrite::default(),
             request: RequestConfig::default(),
+            javascript: JavaScript::default(),
             content: ContentConfig::default(),
             searches: Vec::new(),
             checks: CheckConfig::default(),
@@ -122,11 +151,11 @@ pub struct Switch {
 }
 
 impl Switch {
-    const ON: Switch = Switch {
+    pub const ON: Switch = Switch {
         store: true,
         crawl: true,
     };
-    const STORE_ONLY: Switch = Switch {
+    pub const STORE_ONLY: Switch = Switch {
         store: true,
         crawl: false,
     };
@@ -373,6 +402,9 @@ impl CrawlConfig {
         }
         if self.limits.timeout_secs == 0 {
             bail!("limits.timeout_secs must be at least 1");
+        }
+        if !(1..=60).contains(&self.javascript.wait_secs) {
+            bail!("javascript.wait_secs must be between 1 and 60");
         }
         if self.limits.max_url_length < 10 {
             bail!("limits.max_url_length is too small");

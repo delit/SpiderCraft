@@ -4,6 +4,7 @@ use crate::i18n::Language;
 use anyhow::{Context, Result, anyhow};
 use serde::{Deserialize, Serialize};
 use spidercraft_core::{CrawlConfig, rules::Lang};
+use spidercraft_store::Side;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -115,6 +116,8 @@ pub struct Prefs {
     pub show_views: bool,
     /// Every view lists only addresses on the crawled website.
     pub only_internal: bool,
+    /// Every view lists only addresses on other websites. Not together with the one above.
+    pub only_external: bool,
     /// Named groups of addresses; see [`crate::segments`].
     pub segments: Vec<crate::segments::Segment>,
     pub show_findings: bool,
@@ -142,6 +145,7 @@ impl Default for Prefs {
             columns: BTreeMap::new(),
             show_views: true,
             only_internal: false,
+            only_external: false,
             segments: Vec::new(),
             show_findings: true,
             show_details: true,
@@ -150,7 +154,7 @@ impl Default for Prefs {
             file_pattern: DEFAULT_PATTERN.into(),
             last_folder: None,
             assistant: Assistant::default(),
-            crawl: CrawlConfig::default(),
+            crawl: crate::phrases::standard(Language::System),
         }
     }
 }
@@ -163,6 +167,20 @@ impl Prefs {
         let dirs = directories::ProjectDirs::from("", "", "SpiderCraft")
             .ok_or_else(|| anyhow!("could not determine the user's settings folder"))?;
         Ok(dirs.config_dir().join("desktop.json"))
+    }
+
+    /// The addresses every view keeps to.
+    pub fn side(&self) -> Side {
+        match (self.only_internal, self.only_external) {
+            (true, _) => Side::Internal,
+            (_, true) => Side::External,
+            _ => Side::Both,
+        }
+    }
+
+    pub fn keep_to(&mut self, side: Side) {
+        self.only_internal = side == Side::Internal;
+        self.only_external = side == Side::External;
     }
 
     fn parse(text: &str) -> Result<Prefs> {
@@ -180,6 +198,23 @@ impl Prefs {
         }
         if t.max_image_bytes == 100 * 1024 {
             t.max_image_bytes = standard.max_image_bytes;
+        }
+        crate::phrases::update(&mut p.crawl, p.language);
+        // SpiderCraft's own name carries its version, which is that of now.
+        let agent = &mut p.crawl.request.user_agent;
+        let version = agent
+            .strip_prefix("Mozilla/5.0 (compatible; SpiderCraft/")
+            .and_then(|rest| rest.strip_suffix(')'));
+        if version.is_some_and(|v| v.chars().all(|c| c.is_ascii_digit() || c == '.')) {
+            *agent = spidercraft_core::config::RequestConfig::default().user_agent;
+        }
+        // Earlier versions kept a password that was written in an address.
+        for address in &mut p.recent {
+            if let Ok(mut url) = url::Url::parse(address)
+                && spidercraft_core::login::take_from(&mut url).is_some()
+            {
+                *address = url.into();
+            }
         }
         p.zoom = p.zoom.clamp(0.5, 3.0);
         p.accent = p.accent.map(|hue| hue % 360);
@@ -293,6 +328,10 @@ mod tests {
             (p.recent.len(), p.recent[0].as_str()),
             (15, "https://a.test/10")
         );
+        for side in [Side::Internal, Side::External, Side::Both] {
+            p.keep_to(side);
+            assert_eq!(p.side(), side);
+        }
         p.crawl.speed.concurrency = 2;
         p.save(&file).unwrap();
         assert_eq!(Prefs::load(&file), (p, None));
@@ -308,7 +347,12 @@ mod tests {
         let mut p = Prefs::default();
         let t = &mut p.crawl.checks.thresholds;
         (t.heading_max_chars, t.alt_max_chars, t.max_image_bytes) = (70, 90, 100 * 1024);
+        let now = p.crawl.request.user_agent.clone();
+        p.crawl.request.user_agent = "Mozilla/5.0 (compatible; SpiderCraft/0.1.0)".into();
+        p.recent = vec!["https://me:hidden@example.com/".into()];
         let read = Prefs::parse(&serde_json::to_string(&p).unwrap()).unwrap();
+        assert_eq!(read.recent, ["https://example.com/"]);
+        assert_eq!(read.crawl.request.user_agent, now);
         let t = &read.crawl.checks.thresholds;
         // Old standards move; a limit someone chose stays.
         assert_eq!(

@@ -15,8 +15,19 @@ use std::path::PathBuf;
 pub struct State {
     pub list: Option<Vec<CrawlEntry>>,
     search: String,
-    /// The crawl the user is asked about before it is deleted.
-    pub confirm: Option<(PathBuf, String)>,
+    /// The crawls the user is asked about before they are deleted, with their names.
+    pub confirm: Option<Vec<(PathBuf, String)>>,
+}
+
+/// What a crawl is called: its start address, or its file if it can't be read.
+fn name_of(c: &CrawlEntry) -> String {
+    match &c.info {
+        Ok(i) => i.start.clone(),
+        Err(_) => {
+            let file = c.path.file_name().unwrap_or_default();
+            file.to_string_lossy().to_string()
+        }
+    }
 }
 
 fn mode_name(mode: &str) -> &'static str {
@@ -65,7 +76,7 @@ impl Way {
     fn name(self) -> &'static str {
         match self {
             Way::Settings => tr("Crawl settings"),
-            Way::Crawls => tr("Stored crawls"),
+            Way::Crawls => tr("Saved crawls"),
             Way::Appearance => tr("Appearance"),
         }
     }
@@ -224,17 +235,38 @@ fn way_sign(painter: &egui::Painter, c: egui::Pos2, way: Way, color: egui::Color
 
 /// The stored crawls, as a page in the settings.
 pub fn list(app: &mut App, ui: &mut Ui) {
+    let running = app.running.as_ref().map(|r| r.path.clone());
+    // All but the one that runs. Not offered during a search, when it could be taken to mean
+    // the crawls that were found.
+    let every: Vec<&CrawlEntry> = if app.crawls.search.is_empty() {
+        let all = app.crawls.list.iter().flatten();
+        all.filter(|c| running.as_ref() != Some(&c.path)).collect()
+    } else {
+        vec![]
+    };
+    let every: Vec<(PathBuf, String)> = every
+        .into_iter()
+        .map(|c| (c.path.clone(), name_of(c)))
+        .collect();
     ui.horizontal(|ui| {
-        ui.label(theme::strong(tr("Stored crawls")).size(16.0));
+        ui.label(theme::strong(tr("Saved crawls")).size(16.0));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.add_space(18.0);
             ui.add(
                 egui::TextEdit::singleline(&mut app.crawls.search)
                     .id_salt("find-crawl")
                     .hint_text(tr("Find an address"))
+                    .prefix(theme::search_sign())
                     .desired_width(200.0),
             )
             .accessible_name(tr("Find an address"));
+            if !every.is_empty() {
+                ui.add_space(4.0);
+                let text = theme::muted(ui, tr("Delete all"));
+                if ui.button(text).clicked() {
+                    app.crawls.confirm = Some(every);
+                }
+            }
         });
     });
     let folder = fill(
@@ -260,11 +292,10 @@ pub fn list(app: &mut App, ui: &mut Ui) {
         })
         .collect();
     if rows.is_empty() {
-        theme::empty(ui, tr("No stored crawls"), "");
+        theme::empty(ui, tr("No saved crawls"), "");
         return;
     }
     let busy = app.running.is_some() || app.starting;
-    let running = app.running.as_ref().map(|r| r.path.clone());
     let actions = &mut app.actions;
     let mut ask = None;
     let p = theme::palette(ui);
@@ -282,16 +313,7 @@ pub fn list(app: &mut App, ui: &mut Ui) {
                 let width = (ui.available_width() - 18.0).max(520.0);
                 let (rect, response) =
                     ui.allocate_exact_size(vec2(width, ROW), egui::Sense::click());
-                let name = c.info.as_ref().map_or_else(
-                    |_| {
-                        c.path
-                            .file_name()
-                            .unwrap_or_default()
-                            .to_string_lossy()
-                            .to_string()
-                    },
-                    |i| i.start.clone(),
-                );
+                let name = name_of(c);
                 response.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::Role::Button, c.info.is_ok(), &name)
                 });
@@ -310,11 +332,11 @@ pub fn list(app: &mut App, ui: &mut Ui) {
                 painter.rect_filled(rect, 4, back);
                 // A round sign: a globe for a website, a list for a list of addresses.
                 let sign = egui::pos2(rect.left() + 32.0, rect.center().y);
-                painter.circle_filled(sign, 19.0, p.tint);
+                painter.circle_filled(sign, 17.0, p.tint);
                 let list = c.info.as_ref().is_ok_and(|i| i.mode == "list");
                 site_sign(&painter, sign, list, p.accent);
                 // Two lines: the address, and the state with the numbers.
-                let buttons = 250.0;
+                let buttons = 330.0;
                 let left = rect.left() + 64.0;
                 let room = (rect.right() - buttons - left).max(80.0);
                 let (title, state, color, details) = match &c.info {
@@ -382,27 +404,26 @@ pub fn list(app: &mut App, ui: &mut Ui) {
                         .max_rect(area)
                         .layout(Layout::right_to_left(Align::Center)),
                     |ui| {
+                        theme::large_buttons(ui);
                         ui.spacing_mut().item_spacing.x = 6.0;
+                        // Quiet, since a click on the row opens it.
+                        let quiet = |text| egui::Button::new(theme::muted(ui, text));
+                        let (go_on, delete) = (quiet(tr("Continue")), quiet(tr("Delete")));
                         // From the right: Open, so that it stands in the same place on every
                         // row, then Continue and Delete.
                         if let Ok(i) = &c.info {
-                            if theme::primary(ui, true, tr("Open")).clicked() {
+                            if ui.add(quiet(tr("Open"))).clicked() {
                                 actions.push(Action::Open(c.path.clone()));
                             }
                             if i.state != CrawlState::Finished
                                 && !on
-                                && ui
-                                    .add_enabled(!busy, egui::Button::new(tr("Continue")))
-                                    .clicked()
+                                && ui.add_enabled(!busy, go_on).clicked()
                             {
                                 actions.push(Action::Continue(c.path.clone()));
                             }
                         }
-                        if ui
-                            .add_enabled(!on, egui::Button::new(tr("Delete")))
-                            .clicked()
-                        {
-                            ask = Some((c.path.clone(), name.clone()));
+                        if ui.add_enabled(!on, delete).clicked() {
+                            ask = Some(vec![(c.path.clone(), name.clone())]);
                         }
                     },
                 );
@@ -431,12 +452,14 @@ fn site_sign(painter: &egui::Painter, c: egui::Pos2, list: bool, color: egui::Co
         }
         return;
     }
-    painter.circle_stroke(c, 9.0, stroke);
-    painter.line_segment([at(-9.0, 0.0), at(9.0, 0.0)], stroke);
+    const R: f32 = 7.0;
+    let stroke = egui::Stroke::new(1.5, color);
+    painter.circle_stroke(c, R, stroke);
+    painter.line_segment([at(-R, 0.0), at(R, 0.0)], stroke);
     let meridian: Vec<egui::Pos2> = (0..=16)
         .map(|i| {
             let a = std::f32::consts::PI * (i as f32 / 16.0 - 0.5);
-            at(4.0 * a.cos(), 9.0 * a.sin())
+            at(0.44 * R * a.cos(), R * a.sin())
         })
         .collect();
     painter.add(egui::Shape::line(meridian.clone(), stroke));
@@ -447,29 +470,107 @@ fn site_sign(painter: &egui::Painter, c: egui::Pos2, list: bool, color: egui::Co
     painter.add(egui::Shape::line(other, stroke));
 }
 
-/// Asks before a stored crawl is deleted.
+/// A bin with a lid.
+fn bin_sign(painter: &egui::Painter, c: egui::Pos2, color: egui::Color32) {
+    let stroke = egui::Stroke::new(2.0, color);
+    let at = |x: f32, y: f32| c + vec2(x, y);
+    let line = |points: &[egui::Pos2]| {
+        painter.add(egui::Shape::line(points.to_vec(), stroke));
+    };
+    line(&[at(-10.0, -6.5), at(10.0, -6.5)]);
+    line(&[
+        at(-3.5, -6.5),
+        at(-3.5, -10.0),
+        at(3.5, -10.0),
+        at(3.5, -6.5),
+    ]);
+    line(&[at(-7.5, -6.5), at(-6.5, 10.0), at(6.5, 10.0), at(7.5, -6.5)]);
+    for x in [-2.3, 2.3] {
+        line(&[at(x, -2.0), at(x, 5.8)]);
+    }
+}
+
+/// Asks before stored crawls are deleted.
 pub fn confirm(app: &mut App) {
-    let Some((path, name)) = app.crawls.confirm.clone() else {
+    let Some(chosen) = app.crawls.confirm.clone() else {
         return;
     };
     let ctx = app.ctx.clone();
-    let modal = theme::modal(&ctx, "delete-crawl").show(&ctx, |ui| {
-        ui.set_max_width(420.0);
-        ui.heading(tr("Delete this crawl?"));
-        ui.label(name);
-        ui.label(tr(
-            "Everything in the crawl is removed from this computer. This can't be undone.",
-        ));
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
-            if theme::primary(ui, true, tr("Delete")).clicked() {
-                app.actions.push(Action::Delete(path.clone()));
-                app.crawls.confirm = None;
-            }
-            if ui.button(tr("Keep it")).clicked() {
-                app.crawls.confirm = None;
-            }
+    let paths: Vec<PathBuf> = chosen.iter().map(|(path, _)| path.clone()).collect();
+    let known: Vec<&CrawlEntry> = (app.crawls.list.iter().flatten())
+        .filter(|c| paths.contains(&c.path))
+        .collect();
+    let one = paths.len() == 1;
+    let (name, details) = if one {
+        let details = known.first().map(|c| {
+            let addresses = fill(tr("Addresses: {n}"), &[("n", &number(c.requested))]);
+            format!("{addresses}  ·  {}  ·  {}", changed(c), size(c.size))
         });
+        (chosen[0].1.clone(), details)
+    } else {
+        let n = number(paths.len() as u64);
+        let mut details = size(known.iter().map(|c| c.size).sum());
+        if app.running.is_some() {
+            details = format!("{details}  ·  {}", tr("The crawl that is running is kept."));
+        }
+        (fill(tr("Crawls: {n}"), &[("n", &n)]), Some(details))
+    };
+    let (title, text, keep) = if one {
+        (
+            tr("Delete this crawl?"),
+            tr("Everything in the crawl is removed from this computer. This can't be undone."),
+            tr("Keep it"),
+        )
+    } else {
+        (
+            tr("Delete all saved crawls?"),
+            tr("Everything in them is removed from this computer. This can't be undone."),
+            tr("Keep them"),
+        )
+    };
+    let modal = theme::modal(&ctx, "delete-crawl").show(&ctx, |ui| {
+        ui.set_width(440.0);
+        let p = theme::palette(ui);
+        ui.add_space(4.0);
+        ui.horizontal_top(|ui| {
+            let (tile, _) = ui.allocate_exact_size(vec2(48.0, 48.0), egui::Sense::hover());
+            let back = p.panel.lerp_to_gamma(p.bad, 0.2);
+            ui.painter().rect_filled(tile, 12, back);
+            bin_sign(ui.painter(), tile.center(), p.bad);
+            ui.add_space(8.0);
+            ui.vertical(|ui| {
+                ui.label(theme::strong(title).size(18.0));
+                ui.add(egui::Label::new(theme::muted(ui, text)).wrap());
+            });
+        });
+        ui.add_space(10.0);
+        egui::Frame::new()
+            .fill(p.sheet)
+            .stroke(egui::Stroke::new(1.0, p.line))
+            .corner_radius(10)
+            .inner_margin(egui::Margin::symmetric(14, 10))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.add(egui::Label::new(theme::strong(name)).truncate());
+                if let Some(details) = details {
+                    ui.label(theme::muted(ui, &details).small());
+                }
+            });
+        ui.add_space(14.0);
+        ui.allocate_ui_with_layout(
+            vec2(ui.available_width(), 36.0),
+            Layout::right_to_left(Align::Center),
+            |ui| {
+                theme::large_buttons(ui);
+                if theme::danger(ui, if one { tr("Delete") } else { tr("Delete all") }).clicked() {
+                    app.actions.push(Action::Delete(paths.clone()));
+                    app.crawls.confirm = None;
+                }
+                if ui.button(keep).clicked() {
+                    app.crawls.confirm = None;
+                }
+            },
+        );
     });
     if modal.should_close() {
         app.crawls.confirm = None;

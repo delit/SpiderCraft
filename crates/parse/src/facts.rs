@@ -100,6 +100,8 @@ pub struct PageFacts {
     pub read_ai: bool,
     /// Why the page seems to need JavaScript to show its content, such as an empty `#root`.
     pub app_shell: Option<String>,
+    /// What JavaScript changed, when a browser was asked to run the page.
+    pub rendered: Option<crate::RenderFacts>,
 }
 
 impl PageFacts {
@@ -117,7 +119,8 @@ impl PageFacts {
 pub struct ExtractOptions {
     pub(crate) include: Vec<Selector>,
     pub(crate) exclude: Vec<Selector>,
-    placeholder_phrases: Vec<String>,
+    /// Each phrase, and how it is compared.
+    placeholder_phrases: Vec<(String, String)>,
     pub(crate) searches: Searches,
 }
 
@@ -140,6 +143,7 @@ impl ExtractOptions {
                 .iter()
                 .map(|p| collapse_ws(p).to_lowercase())
                 .filter(|p| !p.is_empty())
+                .map(|p| (p.clone(), crate::fold(&p)))
                 .collect(),
             searches: Searches::default(),
         })
@@ -477,12 +481,12 @@ pub(crate) fn extract(
             .split(' ')
             .filter(|w| w.chars().any(char::is_alphanumeric))
             .count() as u32;
-        let lower = text.to_lowercase();
+        let folded = crate::fold(&text);
         f.placeholder = opts
             .placeholder_phrases
             .iter()
-            .find(|p| lower.contains(p.as_str()))
-            .cloned();
+            .find(|(_, p)| folded.contains(p.as_str()))
+            .map(|(p, _)| p.clone());
         if f.word_count < SHORT_PAGE_WORDS {
             f.short_text = Some(cap(text));
         }

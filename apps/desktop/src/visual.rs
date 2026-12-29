@@ -1288,6 +1288,7 @@ fn window_body(ui: &mut Ui, s: &mut Pictures, map: &SiteMap) {
                     egui::TextEdit::singleline(&mut s.find)
                         .id_salt("find-page")
                         .hint_text(tr("Find a page"))
+                        .prefix(theme::search_sign())
                         .desired_width(220.0),
                 )
                 .accessible_name(tr("Find a page"));

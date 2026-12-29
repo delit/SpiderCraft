@@ -7,6 +7,7 @@
 mod access;
 mod facts;
 mod pixel;
+mod rendered;
 pub mod robots;
 mod search;
 mod social;
@@ -18,6 +19,7 @@ pub use facts::{
     parse_x_robots, sniff_type,
 };
 pub use pixel::{DESCRIPTION_FONT_PX, TITLE_FONT_PX, text_width_px};
+pub use rendered::RenderFacts;
 pub use search::{
     MAX_KEPT, MAX_SEARCHES, Match, SearchHits, SearchPlace, SearchRule, Searches, search_html,
 };
@@ -173,6 +175,13 @@ fn sniff_meta_charset(head: &[u8]) -> Option<&'static Encoding> {
 /// Collapse runs of whitespace to single spaces and trim.
 pub fn collapse_ws(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Text as it is compared with a phrase: small letters, straight apostrophes, single spaces, and
+/// no difference between the Turkish i with and without a dot, whose capitals are easily mixed up.
+pub fn fold(s: &str) -> String {
+    let small = s.to_lowercase().replace('’', "'").replace('ı', "i");
+    collapse_ws(&small.replace('\u{307}', ""))
 }
 
 fn sel(css: &str) -> Selector {

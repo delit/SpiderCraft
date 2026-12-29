@@ -69,7 +69,7 @@ pub(crate) const REPORTED_NAMES: &str = concat!(
     ")"
 );
 pub(crate) const REPORTING_PAGE: &str = concat!(
-    "SELECT s.name, s.missing, COALESCE(h.hits, 0) FROM pages p JOIN ",
+    "SELECT s.name, s.missing, COALESCE(h.hits, 0), s.ord FROM pages p JOIN ",
     "searches s LEFT JOIN search_hits h ON h.search = s.ord AND h.url_id = p.url_id ",
     "WHERE p.url_id = ?1 AND ",
     reported!(),

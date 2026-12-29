@@ -329,6 +329,8 @@ pub fn install(ctx: &egui::Context) {
         s.spacing.item_spacing = vec2(8.0, 6.0);
         s.spacing.button_padding = vec2(9.0, 4.0);
         s.spacing.interact_size.y = 24.0;
+        // Menus and lists may be this high before they get a scroll bar.
+        s.spacing.default_area_size.y = 700.0;
         s.spacing.window_margin = Margin::same(12);
         s.spacing.menu_margin = Margin::same(6);
         s.spacing.scroll = egui::style::ScrollStyle {
@@ -369,6 +371,30 @@ pub fn primary(ui: &mut Ui, enabled: bool, text: &str) -> Response {
             .fill(fill)
             .stroke(Stroke::NONE),
     )
+}
+
+/// A magnifying glass, in front of the text in a search field.
+pub fn search_sign() -> egui::Atom<'static> {
+    egui::Atom::paint(vec2(16.0, 16.0), |ui, args| {
+        let stroke = Stroke::new(1.6, palette(ui).muted);
+        let c = args.rect.center();
+        ui.painter().circle_stroke(c - vec2(1.5, 1.5), 4.6, stroke);
+        ui.painter()
+            .line_segment([c + vec2(2.0, 2.0), c + vec2(6.0, 6.0)], stroke);
+    })
+}
+
+/// The button for something that can't be undone.
+pub fn danger(ui: &mut Ui, text: &str) -> Response {
+    let p = palette(ui);
+    let text = strong(text).color(p.on_accent);
+    ui.add(egui::Button::new(text).fill(p.bad).stroke(Stroke::NONE))
+}
+
+/// Makes the buttons that follow in `ui` larger.
+pub fn large_buttons(ui: &mut Ui) {
+    ui.spacing_mut().interact_size.y = 36.0;
+    ui.spacing_mut().button_padding = egui::vec2(16.0, 6.0);
 }
 
 /// A dialog in front of everything else.
@@ -535,6 +561,19 @@ pub fn save_sign(color: Color32) -> egui::Atom<'static> {
             stroke,
         ));
     })
+}
+
+/// The text of a button that begins a bit in, to leave room for a sign.
+pub fn indented(ui: &Ui, text: &str, color: Option<Color32>, by: f32) -> egui::WidgetText {
+    let format = egui::TextFormat {
+        font_id: egui::TextStyle::Button.resolve(ui.style()),
+        // The button fills in its own colour.
+        color: color.unwrap_or(Color32::PLACEHOLDER),
+        ..Default::default()
+    };
+    let mut job = egui::text::LayoutJob::default();
+    job.append(text, by, format);
+    job.into()
 }
 
 /// The whole name at once on hover, when a button with `text` and `right` beside it had to cut it short.

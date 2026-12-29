@@ -10,7 +10,9 @@ use crate::theme;
 use crate::views::{self, View};
 use eframe::egui::{self, RichText, Sense, TextStyle, Ui, vec2};
 use spidercraft_core::config::{RobotsMode, ScopeMode};
-use spidercraft_store::{CheckRow, Content, CrawlInfo, CrawlState, Filter, Highlights, Overview};
+use spidercraft_store::{
+    CheckRow, Content, CrawlInfo, CrawlState, Filter, Highlights, Overview, Side,
+};
 
 pub fn scope_name(s: ScopeMode) -> &'static str {
     match s {
@@ -128,9 +130,10 @@ pub(crate) fn plain_card(
     card(ui, width, figure, name, "", color, None)
 }
 
-/// The numbers the summary shows: with "Only internal" on, those of the crawled website alone.
+/// The numbers the summary shows: of both sides, of the crawled website alone, or of the
+/// other websites it links to.
 struct Seen {
-    internal: bool,
+    side: Side,
     o: Overview,
     checks: Vec<CheckRow>,
     /// The checks have run.
@@ -143,48 +146,38 @@ struct Seen {
     before: Option<(Figures, String)>,
 }
 
-/// An overview and checks that count only the website's own addresses when `internal`.
-fn narrow(o: &Overview, checks: &[CheckRow], internal: bool) -> (Overview, Vec<CheckRow>) {
+/// An overview and checks that count only the addresses on one side.
+fn narrow(o: &Overview, checks: &[CheckRow], side: Side) -> (Overview, Vec<CheckRow>) {
     let mut o = o.clone();
-    let mut checks = checks.to_vec();
-    if internal {
-        o.tallies.retain(|t| t.internal);
-        o.codes.retain(|c| c.internal);
-        for c in &mut checks {
-            c.urls = c.internal_urls;
-        }
-    }
-    (o, checks)
+    o.tallies.retain(|t| side.has(t.internal));
+    o.codes.retain(|c| side.has(c.internal));
+    (o, findings::on_side(checks, side))
 }
 
 impl Seen {
     fn of(app: &App) -> Option<Seen> {
         let open = app.open.as_ref()?;
-        let internal = app.prefs.only_internal;
+        let side = app.prefs.side();
         let snap = &open.snapshot;
-        let (o, checks) = narrow(&snap.overview, &snap.checks, internal);
+        let (o, checks) = narrow(&snap.overview, &snap.checks, side);
         let facts = &snap.segments;
-        let segments = if internal {
-            facts.internal.clone()
-        } else {
-            facts.urls.clone()
-        };
+        let segments = facts.on(side);
         let checked = snap.audit.is_some();
-        let now = Figures::of(&o, &checks, snap.health.as_ref());
+        let now = Figures::of(&o, &checks, snap.health.as_ref(), side);
         let before = insights::before(app).map(|b| {
-            let (o, checks) = narrow(&b.overview, &b.checks, internal);
+            let (o, checks) = narrow(&b.overview, &b.checks, side);
             (
-                Figures::of(&o, &checks, b.health.as_ref()),
+                Figures::of(&o, &checks, b.health.as_ref(), side),
                 insights::day(&b.started_at),
             )
         });
         Some(Seen {
-            internal,
+            side,
             o,
             checks,
             checked,
             segments,
-            highlights: snap.highlights[usize::from(internal)].clone(),
+            highlights: snap.highlights[side as usize].clone(),
             now,
             before,
         })
@@ -272,7 +265,13 @@ fn grid(app: &mut App, ui: &mut Ui, seen: &Seen) {
 
 /// One panel, with its name; nothing when it has nothing to show.
 fn draw(app: &mut App, ui: &mut Ui, seen: &Seen, block: Block) {
+    use Block::*;
     let o = &seen.o;
+    // These are about the pages of the crawled website.
+    let own = matches!(block, Health | Times | Titles | Depth | Indexable);
+    if own && seen.side == Side::External {
+        return;
+    }
     match block {
         Block::Health => panel(ui, tr("Site health"), |ui| {
             insights::health_block(app, ui, &seen.now, seen.before.clone());
@@ -319,8 +318,10 @@ fn draw(app: &mut App, ui: &mut Ui, seen: &Seen, block: Block) {
         Block::About => {
             if let Some(open) = &app.open {
                 let info = open.snapshot.info.clone();
+                // The whole crawl, whichever side is shown: its speed is worked out from it.
+                let crawled = open.snapshot.overview.count(|_| true);
                 panel(ui, tr("About this crawl"), |ui| {
-                    insights::facts_block(app, ui, &info, seen.now.crawled);
+                    insights::facts_block(app, ui, &info, crawled);
                 });
             }
         }
@@ -358,7 +359,7 @@ fn cards(app: &mut App, ui: &mut Ui, seen: &Seen) {
     let p = theme::palette(ui);
     let f = &seen.now;
     let alarm = |n: u64| if n > 0 { p.bad } else { p.text };
-    let crawled = if seen.internal {
+    let crawled = if seen.side == Side::Internal {
         (
             tr("Own addresses crawled"),
             tr(
@@ -373,6 +374,7 @@ fn cards(app: &mut App, ui: &mut Ui, seen: &Seen) {
             ),
         )
     };
+    let external = seen.side == Side::External;
     // Each card: its number, name, what it counts, colour and where a click leads.
     let cards = [
         (
@@ -404,9 +406,15 @@ fn cards(app: &mut App, ui: &mut Ui, seen: &Seen) {
         (
             f.errors,
             tr("Broken addresses"),
-            tr(
-                "Addresses on the website itself that answered not found (4xx), with a server error (5xx) or not at all.",
-            ),
+            if external {
+                tr(
+                    "Addresses on other websites that answered not found (4xx), with a server error (5xx) or not at all.",
+                )
+            } else {
+                tr(
+                    "Addresses on the website itself that answered not found (4xx), with a server error (5xx) or not at all.",
+                )
+            },
             alarm(f.errors),
             // The filters beside the list tell the kinds of errors apart.
             View::Responses,
@@ -434,8 +442,12 @@ fn cards(app: &mut App, ui: &mut Ui, seen: &Seen) {
     let cards: Vec<_> = cards
         .into_iter()
         .enumerate()
-        // Only the website's own addresses: the card of other websites would say nothing true.
-        .filter(|(i, _)| !(seen.internal && *i == 4))
+        // Cards about the other side would say nothing true.
+        .filter(|(i, _)| match seen.side {
+            Side::Both => true,
+            Side::Internal => *i != 4,
+            Side::External => *i > 2,
+        })
         .collect();
     let mut go = None;
     let gap = ui.spacing().item_spacing.x;

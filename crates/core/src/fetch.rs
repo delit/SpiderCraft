@@ -141,7 +141,6 @@ pub async fn fetch(
     max_bytes: u64,
     extras: RequestExtras<'_>,
 ) -> Result<Fetched, FetchFailure> {
-    let started = Instant::now();
     let mut req = client.get(url.clone());
     if let Some(c) = extras.cookie {
         req = req.header(reqwest::header::COOKIE, c);
@@ -149,6 +148,12 @@ pub async fn fetch(
     if let Some((u, p)) = extras.basic_auth {
         req = req.basic_auth(u, Some(p));
     }
+    send(req, max_bytes).await
+}
+
+/// Send a request. Reads at most `max_bytes` of the decoded body.
+pub async fn send(req: reqwest::RequestBuilder, max_bytes: u64) -> Result<Fetched, FetchFailure> {
+    let started = Instant::now();
     let mut resp = req.send().await.map_err(classify)?;
     let status = resp.status();
     let http_version = format!("{:?}", resp.version());

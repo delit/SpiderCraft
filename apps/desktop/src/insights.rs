@@ -11,7 +11,7 @@ use crate::theme;
 use crate::views::{self, View};
 use eframe::egui::{self, Align2, Color32, FontId, Response, RichText, Sense, Ui, pos2, vec2};
 use spidercraft_core::CrawlConfig;
-use spidercraft_store::{CheckRow, Content, CrawlInfo, Filter, Overview, Ranked, Store};
+use spidercraft_store::{CheckRow, Content, CrawlInfo, Filter, Overview, Ranked, Side, Store};
 use std::f32::consts::TAU;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -34,7 +34,7 @@ pub struct Figures {
 
 impl Figures {
     /// From an overview and checks that already count only what the summary shows.
-    pub fn of(o: &Overview, checks: &[CheckRow], health: Option<&Health>) -> Figures {
+    pub fn of(o: &Overview, checks: &[CheckRow], health: Option<&Health>, side: Side) -> Figures {
         use spidercraft_store::Class;
         let pages = o.count(|t| t.content == Content::Page);
         Figures {
@@ -42,7 +42,8 @@ impl Figures {
             pages,
             indexable: o.indexable,
             errors: o.count(|t| {
-                t.internal
+                // Without a choice, the website's own.
+                t.internal == (side != Side::External)
                     && matches!(
                         t.class,
                         Class::ClientError | Class::ServerError | Class::NoResponse
@@ -427,6 +428,8 @@ pub fn health_block(app: &mut App, ui: &mut Ui, now: &Figures, before: Option<(F
         ui.vertical(|ui| {
             ui.add_space(8.0);
             ui.label(theme::strong(name).size(20.0).color(color));
+            // The two lines belong together.
+            ui.spacing_mut().item_spacing.y = 1.0;
             if let Some(h) = app.open.as_ref().and_then(|o| o.snapshot.health.as_ref()) {
                 let clean = fill(
                     tr("{clean} of {n} addresses have nothing to fix."),
@@ -449,11 +452,27 @@ pub fn health_block(app: &mut App, ui: &mut Ui, now: &Figures, before: Option<(F
                 ui.label(RichText::new(text).color(d.soft_color(ui)));
             }
             // A quiet way to the explanation, that does not compete with the score.
+            ui.add_space(6.0);
             let how = ui
-                .add(
-                    egui::Label::new(theme::muted(ui, tr("How the score is counted")).underline())
-                        .sense(Sense::click()),
-                )
+                .horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 5.0;
+                    let (rect, sign) = ui.allocate_exact_size(vec2(15.0, 15.0), Sense::click());
+                    let size = egui::TextStyle::Small.resolve(ui.style()).size;
+                    let quiet = p.muted.gamma_multiply(0.75);
+                    let text = RichText::new(tr("How the score is counted"))
+                        .size(size)
+                        .color(quiet);
+                    let text = ui.add(egui::Label::new(text).sense(Sense::click()));
+                    let hot = sign.hovered() || text.hovered();
+                    let color = if hot { p.accent } else { quiet };
+                    let ring = egui::Stroke::new(1.2, color);
+                    ui.painter().circle_stroke(rect.center(), 6.5, ring);
+                    let font = FontId::proportional(10.0);
+                    ui.painter()
+                        .text(rect.center(), Align2::CENTER_CENTER, "?", font, color);
+                    sign | text
+                })
+                .inner
                 .on_hover_cursor(egui::CursorIcon::PointingHand);
             open |= how.clicked();
         });
@@ -897,6 +916,9 @@ pub fn facts_block(app: &App, ui: &mut Ui, info: &CrawlInfo, crawled: u64) {
     if let Some(c) = &config {
         rows.push((tr("What to crawl"), scope_name(c.scope).to_string()));
         rows.push((tr("robots.txt"), robots_name(c.robots.mode).to_string()));
+        if c.javascript.run {
+            rows.push((tr("JavaScript"), tr("Run in a browser").to_string()));
+        }
     }
     rows.push((tr("Made with"), format!("SpiderCraft {}", info.app_version)));
     let font = egui::TextStyle::Body.resolve(ui.style());

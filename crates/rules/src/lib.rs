@@ -7,10 +7,12 @@ pub mod ai;
 mod catalogue;
 mod config;
 mod page;
+mod phrases;
 mod social;
 
 pub use catalogue::{CHECKS, CheckDef, CheckText, Kind, Lang, Priority, Wcag, find, text, wcag};
-pub use config::{CheckConfig, Override, Thresholds};
+pub use config::{CheckConfig, Override, STANDARD, Thresholds};
+pub use phrases::{Phrases, phrases, together};
 
 use anyhow::{Context, Result, bail};
 use page::PageCtx;
@@ -149,6 +151,8 @@ fn response(u: &AuditUrl, s: &mut Sink) {
     if !u.is_internal {
         if failed || status >= 400 {
             s.add("response.external_error", u.id, status_text(u));
+        } else if let Some(why) = &u.not_found {
+            s.add("response.external_not_found", u.id, why.clone());
         }
         return;
     }
@@ -166,6 +170,13 @@ fn response(u: &AuditUrl, s: &mut Sink) {
     }
     if let Some(kind @ ("meta_refresh" | "http_refresh")) = u.redirect_kind.as_deref() {
         s.add("response.refresh_redirect", u.id, kind.to_string());
+    }
+    if u.redirect_kind.as_deref() == Some("js_redirect") {
+        s.flag("javascript.redirect", u.id);
+    }
+    // Inside the website but outside what is crawled: checked, not read.
+    if let Some(why) = &u.not_found {
+        s.add("content.soft_404", u.id, why.clone());
     }
 }
 
@@ -534,6 +545,13 @@ pub fn analyse(db: &Path, cfg: &CheckConfig, agent: &str) -> Result<AuditSummary
             *chain.last().expect("not empty"),
             &path,
         )?;
+        // The address that is linked is the one to fix, not the "not found" page it leads to.
+        let end = by_id.get(chain.last().expect("not empty"));
+        if let Some(why) = end.and_then(|e| e.not_found.as_ref())
+            && !u.is_internal
+        {
+            sink.add("response.external_not_found", start, why.clone());
+        }
         if u.is_internal {
             if is_loop {
                 sink.add("response.redirect_loop", start, path);

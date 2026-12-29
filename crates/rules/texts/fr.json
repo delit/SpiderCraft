@@ -53,6 +53,12 @@
     "why": "Les liens cassés agacent les visiteurs et donnent une impression d'abandon.",
     "fix": "Ouvrez d'abord le lien vous-même, car certains sites refusent les crawlers mais fonctionnent dans un navigateur. S'il est cassé, mettez-le à jour ou supprimez-le."
   },
+  "response.external_not_found": {
+    "name": "Lien vers une page absente d'un autre site (répond OK)",
+    "what": "Une URL d'un autre site répond OK, mais mène à une page qui indique « introuvable ». Le détail montre où elle aboutit.",
+    "why": "Les visiteurs arrivent dans une impasse, et les outils qui ne regardent que le code de réponse ne voient rien d'anormal.",
+    "fix": "Ouvrez le lien. Si la page n'existe plus, mettez-le à jour ou supprimez-le."
+  },
   "title.missing": {
     "name": "Title manquant",
     "what": "La page n'a pas de title, ou il est vide.",
@@ -1144,5 +1150,41 @@
     "what": "/llms.txt existe mais ne respecte pas le format proposé : c’est une page web, il est vide, il n’a pas de titre # ou ne contient aucun lien. Le détail indique lequel.",
     "why": "Un outil qui lit llms.txt attend du Markdown avec un titre et des liens. Une page web ou du texte libre ne lui apporte rien d’exploitable.",
     "fix": "Servez le fichier en texte brut (text/plain ou text/markdown), en commençant par # et le nom du site, suivi d’un court résumé et de listes de liens."
+  },
+  "javascript.content": {
+    "name": "Texte qui n'apparaît qu'après JavaScript",
+    "what": "Plus de la moitié du texte de la page est absente du HTML envoyé par le serveur et ajoutée par JavaScript.",
+    "why": "Les moteurs de recherche lisent ce texte plus tard et moins sûrement, et la plupart des robots d'IA ne le voient jamais.",
+    "fix": "Envoyez le texte important dans le HTML : rendez la page sur le serveur ou générez-la à l'avance."
+  },
+  "javascript.links": {
+    "name": "Liens qui n'apparaissent qu'après JavaScript",
+    "what": "La page contient des liens vers le même site absents du HTML envoyé par le serveur. Le détail montre leur nombre et le premier.",
+    "why": "Les moteurs de recherche trouvent ces pages plus tard, et les robots qui n'exécutent pas JavaScript ne les trouvent pas du tout.",
+    "fix": "Placez les liens dans le HTML sous forme de <a href> ordinaires, ou veillez à ce que les pages soient liées ailleurs et présentes dans le sitemap."
+  },
+  "javascript.tags_changed": {
+    "name": "JavaScript modifie le titre, la description ou le H1",
+    "what": "Le titre, la description ou le premier H1 diffère après JavaScript de celui du HTML envoyé par le serveur. Le détail montre les deux.",
+    "why": "Les moteurs de recherche peuvent afficher l'une ou l'autre version, et les services qui n'exécutent pas JavaScript ne voient que la première.",
+    "fix": "Envoyez dès le départ les textes définitifs dans le HTML."
+  },
+  "javascript.directives_changed": {
+    "name": "JavaScript modifie la canonique ou les directives robots",
+    "what": "Le lien canonique ou la balise meta robots diffère après JavaScript de celui du HTML envoyé par le serveur. Le détail montre les deux.",
+    "why": "Les moteurs de recherche peuvent suivre l'une ou l'autre version. Un noindex dans le HTML peut les empêcher d'exécuter le JavaScript qui le retirerait.",
+    "fix": "Envoyez la bonne canonique et les bonnes directives robots dans le HTML, et ne les modifiez pas avec JavaScript."
+  },
+  "javascript.redirect": {
+    "name": "Redirection par JavaScript",
+    "what": "La page redirige les visiteurs avec JavaScript au lieu d'une redirection normale du serveur.",
+    "why": "C'est plus lent, cela ne fonctionne pas sans JavaScript et les moteurs de recherche l'interprètent moins sûrement.",
+    "fix": "Remplacez-la par une redirection 301 (permanente) ou 302 (temporaire) sur le serveur."
+  },
+  "javascript.failed": {
+    "name": "Le JavaScript de la page n'a pas pu être exécuté",
+    "what": "La page n'a pas pu être ouverte dans le navigateur ; elle a été lue telle que le serveur l'a envoyée. Le détail en donne la raison.",
+    "why": "Ce que JavaScript ajoute à la page manque dans ce crawl.",
+    "fix": "Ouvrez la page dans un navigateur et cherchez des erreurs dans la console. Relancez le crawl, avec une attente plus longue si la page est lente."
   }
 }

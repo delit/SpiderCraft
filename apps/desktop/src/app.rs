@@ -5,7 +5,7 @@
 use crate::i18n::{self, fill, number, tr};
 use crate::prefs::{FileType, Prefs, Theme};
 use crate::reader::{self, CrawlEntry, Detail, Reader, Reply, Request, Snapshot};
-use crate::segments::{Matcher, Segment};
+use crate::segments::{self, Matcher, Segment};
 use crate::settings::{Editor, Section};
 use crate::table::Table;
 use crate::views::View;
@@ -14,11 +14,12 @@ use crate::{
 };
 use anyhow::{Context as _, Result};
 use eframe::egui::{self, Key, KeyboardShortcut, Modifiers, Ui};
+use spidercraft_core::config::BasicAuth;
 use spidercraft_core::{
-    CrawlConfig, CrawlHandle, CrawlInput, Crawler, Progress, RunState, Summary, files, rules,
-    search,
+    CrawlConfig, CrawlHandle, CrawlInput, Crawler, Progress, RunState, Summary, files, login,
+    rules, search,
 };
-use spidercraft_store::{CrawlState, Filter, SiteMap, Store};
+use spidercraft_store::{CrawlState, Filter, Side, SiteMap, Store};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -49,7 +50,7 @@ pub enum Action {
     Open(PathBuf),
     /// Open the crawl that is running.
     ShowRunning,
-    Delete(PathBuf),
+    Delete(Vec<PathBuf>),
     Show(View, Filter),
     /// Select an address wherever it is listed.
     GoTo(String),
@@ -82,7 +83,8 @@ pub enum Event {
     Checked(PathBuf, Result<(), String>),
     Searched(PathBuf, Result<u64, String>),
     Crawls(Result<Vec<CrawlEntry>, String>),
-    Deleted(Result<(), String>),
+    /// How many crawls could not be deleted, and why the first one could not.
+    Deleted(Result<(), (usize, String)>),
     /// A file dialog was closed without a choice.
     Cancelled,
     Exported(Result<export::Saved, String>),
@@ -134,9 +136,7 @@ pub struct Running {
 pub struct OpenCrawl {
     pub path: PathBuf,
     pub snapshot: Snapshot,
-    pub counts: BTreeMap<String, u64>,
-    /// The same for internal addresses only.
-    pub internal_counts: BTreeMap<String, u64>,
+    pub counts: [BTreeMap<String, u64>; 3],
     pub detail: Option<Box<Detail>>,
     pub source: detail::SourceText,
     refresh: Refresh,
@@ -315,6 +315,24 @@ pub struct App {
     ask_before_closing: bool,
     close_when_stopped: bool,
     closing: bool,
+}
+
+/// The first host that is sent a password that could be read on the way, if any is.
+fn sends_open_login(cfg: &CrawlConfig, input: &CrawlInput) -> Option<String> {
+    let roots = match input {
+        CrawlInput::Spider(url) => std::slice::from_ref(url),
+        CrawlInput::List(urls) => urls,
+    };
+    let known = cfg.request.basic_auth.iter().map(|a| login::Login {
+        host: a.host.to_ascii_lowercase(),
+        user: String::new(),
+        password: String::new(),
+    });
+    let logins = login::Logins::new(known.collect(), roots);
+    let open = roots.iter().filter(|u| login::is_open(u));
+    open.filter_map(|u| logins.for_url(u))
+        .map(|l| l.host.clone())
+        .next()
 }
 
 /// The address to start from. Without http:// or https://, https is assumed.
@@ -708,7 +726,7 @@ impl App {
             }
         }
         if self.open.is_some() {
-            self.table.internal = self.prefs.only_internal;
+            self.table.side = self.prefs.side();
             self.table.fetch(&self.reader);
         }
     }
@@ -741,26 +759,18 @@ impl App {
                     && spidercraft_core::rules::CHECKS
                         .iter()
                         .any(|c| !snapshot.checks.iter().any(|r| r.check_id == c.id));
-                let levels = |internal: bool| {
-                    snapshot.levels.iter().map(move |(key, all, inside)| {
-                        let n = if internal { *inside } else { *all };
-                        (crate::views::level_count_key(key), n)
-                    })
-                };
-                let counts = snapshot
-                    .checks
-                    .iter()
-                    .filter(|c| c.urls > 0)
-                    .map(|c| (c.check_id.clone(), c.urls))
-                    .chain(levels(false))
-                    .collect();
-                let internal_counts = snapshot
-                    .checks
-                    .iter()
-                    .filter(|c| c.internal_urls > 0)
-                    .map(|c| (c.check_id.clone(), c.internal_urls))
-                    .chain(levels(true))
-                    .collect();
+                let counts = [Side::Both, Side::Internal, Side::External].map(|side| {
+                    let levels = snapshot.levels.iter().map(|(key, all, own)| {
+                        (crate::views::level_count_key(key), side.pick(*all, *own))
+                    });
+                    snapshot
+                        .checks
+                        .iter()
+                        .map(|c| (c.check_id.clone(), c.urls_on(side)))
+                        .filter(|(_, n)| *n > 0)
+                        .chain(levels)
+                        .collect()
+                });
                 if let Some(path) = self.opening.take() {
                     // The field says what is on screen, unless another crawl is running.
                     let idle = self.running.is_none() && !self.starting;
@@ -774,7 +784,6 @@ impl App {
                         path,
                         snapshot: *snapshot,
                         counts,
-                        internal_counts,
                         detail: None,
                         source: detail::SourceText::default(),
                         refresh: Refresh::new(),
@@ -788,7 +797,6 @@ impl App {
                 } else if let Some(open) = &mut self.open {
                     open.snapshot = *snapshot;
                     open.counts = counts;
-                    open.internal_counts = internal_counts;
                     open.refresh.took = open.refresh.at.elapsed();
                     open.refresh.waiting = false;
                 }
@@ -926,8 +934,13 @@ impl App {
                 self.failed(tr("The stored crawls could not be listed."), &why);
             }
             Event::Deleted(result) => {
-                if let Err(why) = result {
-                    self.failed(tr("The crawl could not be deleted."), &why);
+                match result {
+                    Ok(()) => {}
+                    Err((1, why)) => self.failed(tr("The crawl could not be deleted."), &why),
+                    Err((n, why)) => {
+                        let text = tr("{n} crawls could not be deleted.");
+                        self.failed(&fill(text, &[("n", &number(n as u64))]), &why);
+                    }
                 }
                 self.list_crawls();
             }
@@ -960,7 +973,11 @@ impl App {
                 self.exporting = false;
                 self.failed(tr("The export failed."), &why);
             }
-            Event::AddressFile(Ok(text)) => self.addresses = text,
+            Event::AddressFile(Ok(text)) => match &mut self.settings {
+                // Opened from the settings: kept when they are saved.
+                Some(e) => e.addresses = text,
+                None => self.addresses = text,
+            },
             Event::AddressFile(Err(why)) | Event::SettingsFile(Err(why)) => {
                 self.failed(tr("The file could not be used."), &why);
             }
@@ -1053,33 +1070,62 @@ impl App {
         if self.running.is_some() || self.starting {
             return;
         }
+        let mut logins = Vec::new();
         let input = match self.mode {
             Mode::Site => {
-                let Some(url) = start_url(&self.address) else {
+                let Some(mut url) = start_url(&self.address) else {
                     self.problem(tr("Write the website's address, for example example.com."));
                     self.focus_address = true;
                     return;
                 };
+                // A password in the address becomes a login, and isn't shown or saved.
+                logins.extend(login::take_from(&mut url));
                 self.address = url.to_string();
                 self.prefs.remember(&self.address.clone());
                 CrawlInput::Spider(url)
             }
             Mode::List => match self.listed() {
-                Ok((urls, _)) if !urls.is_empty() => CrawlInput::List(urls),
+                Ok((mut urls, _)) if !urls.is_empty() => {
+                    logins.extend(urls.iter_mut().filter_map(login::take_from));
+                    CrawlInput::List(urls)
+                }
                 _ => {
                     self.addresses_open = true;
                     return;
                 }
             },
         };
+        if !logins.is_empty() {
+            for l in logins {
+                let known = &mut self.prefs.crawl.request.basic_auth;
+                known.retain(|a| !a.host.eq_ignore_ascii_case(&l.host));
+                known.push(BasicAuth {
+                    host: l.host.clone(),
+                    username: l.user,
+                    password_env: String::new(),
+                });
+                self.passwords.insert(l.host, l.password);
+            }
+            self.save_prefs();
+        }
         let cfg = self.prefs.crawl.clone();
         if self.missing_password(&cfg) {
             return;
         }
+        let open_login = sends_open_login(&cfg, &input);
         let path = files::new_crawl_path(&self.paths.crawls);
         let passwords = self.passwords.clone();
         self.starting = true;
         self.notices.clear();
+        if let Some(host) = open_login {
+            let text = fill(
+                tr(
+                    "The password for {host} is sent without encryption, since the address starts with http://. Use https:// if the website has it.",
+                ),
+                &[("host", &host)],
+            );
+            self.notice(Tone::Problem, text);
+        }
         self.jobs.crawl(move || {
             Ok(Crawler::create(input, cfg, &path)?
                 .with_live_checks()
@@ -1142,23 +1188,39 @@ impl App {
                     self.open_crawl(path);
                 }
             }
-            Action::Delete(path) => {
-                if self.open.as_ref().is_some_and(|o| o.path == path) {
+            Action::Delete(paths) => {
+                if self.open.as_ref().is_some_and(|o| paths.contains(&o.path)) {
                     self.open = None;
                     self.reader.close();
                     self.title();
                 }
                 self.jobs.run(move || {
-                    // The reader may need a moment to let go of the file.
-                    let mut result = files::delete_crawl(&path);
-                    for _ in 0..20 {
-                        if result.is_ok() || !path.exists() {
+                    let mut left = paths;
+                    let mut why = String::new();
+                    // The reader may need a moment to let go of a file.
+                    for attempt in 0..=20 {
+                        if attempt > 0 {
+                            std::thread::sleep(Duration::from_millis(100));
+                        }
+                        why.clear();
+                        left.retain(|path| match files::delete_crawl(path) {
+                            Err(e) if path.exists() => {
+                                if why.is_empty() {
+                                    why = format!("{e:#}");
+                                }
+                                true
+                            }
+                            _ => false,
+                        });
+                        if left.is_empty() {
                             break;
                         }
-                        std::thread::sleep(Duration::from_millis(100));
-                        result = files::delete_crawl(&path);
                     }
-                    Event::Deleted(result.map_err(|e| format!("{e:#}")))
+                    Event::Deleted(if left.is_empty() {
+                        Ok(())
+                    } else {
+                        Err((left.len(), why))
+                    })
                 });
             }
             Action::Show(view, filter) => {
@@ -1197,6 +1259,7 @@ impl App {
                 if self.settings.is_none() {
                     let mut e = Editor::new(&self.prefs, &self.passwords, section);
                     e.mode = self.mode;
+                    e.addresses = self.addresses.clone();
                     self.settings = Some(e);
                 }
             }
@@ -1206,6 +1269,7 @@ impl App {
                     None => {
                         let mut e = Editor::new(&self.prefs, &self.passwords, Section::Crawls);
                         e.mode = self.mode;
+                        e.addresses = self.addresses.clone();
                         self.settings = Some(e);
                     }
                 }
@@ -1277,6 +1341,22 @@ impl App {
         let wanted = &self.prefs.crawl.searches;
         let made = self.open.as_ref().map(|o| &o.snapshot.searches);
         !wanted.is_empty() && !self.is_live() && made.is_some_and(|m| m != wanted)
+    }
+
+    /// The colours of the words the crawl on screen looked for, in their order. A colour that was
+    /// changed in the settings since then counts at once.
+    pub fn word_hues(&self) -> Vec<u16> {
+        let Some(open) = &self.open else {
+            return Vec::new();
+        };
+        let now = &self.prefs.crawl.searches;
+        let made = open.snapshot.searches.iter().enumerate();
+        made.map(|(i, s)| {
+            let same = now.iter().find(|n| *n == s);
+            let hue = same.and_then(|n| n.hue).or(s.hue);
+            hue.unwrap_or(segments::nth_hue(i))
+        })
+        .collect()
     }
 
     /// True if every page of the crawl on screen was saved, and can be searched without the site.

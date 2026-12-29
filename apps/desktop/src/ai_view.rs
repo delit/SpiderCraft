@@ -292,15 +292,13 @@ fn checks(app: &mut App, ui: &mut Ui) {
         ));
         return;
     }
-    let internal = app.prefs.only_internal;
+    let side = app.prefs.side();
     let rows: Vec<(&str, String, u64)> = CHECKS
         .iter()
         .filter_map(|id| {
             let c = open.snapshot.checks.iter().find(|c| c.check_id == *id)?;
-            c.enabled.then(|| {
-                let n = if internal { c.internal_urls } else { c.urls };
-                (*id, c.priority.clone(), n)
-            })
+            c.enabled
+                .then(|| (*id, c.priority.clone(), c.urls_on(side)))
         })
         .collect();
     let normal = std::mem::replace(&mut ui.spacing_mut().item_spacing.y, 1.0);

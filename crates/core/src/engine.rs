@@ -6,16 +6,20 @@
 //! thread that commits them in batches, so the database always holds a consistent crawl that
 //! can be resumed.
 
-use crate::config::{CookieMode, CrawlConfig, RobotsMode, ScopeMode, Switch};
+use crate::browser::{Answer, Gate, Job, Rendered, Renderer};
+use crate::config::{BasicAuth, CookieMode, CrawlConfig, RobotsMode, ScopeMode, Switch};
 use crate::fetch::{self, FailKind, FetchFailure, Fetched, RequestExtras};
 use crate::files::CrawlLock;
+use crate::login::{self, Login, Logins};
 use crate::robots::{MAX_ROBOTS_BYTES, Robots, Verdict};
 use crate::search;
 use crate::sitemaps;
 use crate::throttle::{Throttle, parse_retry_after};
 use crate::urls::{Scope, UrlRules};
 use anyhow::{Context, Result, anyhow, bail};
-use spidercraft_parse::{self as parse, ExtractOptions, FoundLink, LinkKind, PageFacts};
+use spidercraft_parse::{
+    self as parse, ExtractOptions, FoundLink, LinkKind, PageFacts, RenderFacts,
+};
 use spidercraft_rules::AuditSummary;
 use spidercraft_store::{
     BotProbe, CrawlInfo, CrawlState, LinkRow, PageRow, ResponseRow, ResumeState, SiteFile,
@@ -210,7 +214,9 @@ struct Shared {
     robots_client: reqwest::Client,
     robots: Mutex<HashMap<String, Arc<OnceCell<Arc<RobotsState>>>>>,
     throttle: Throttle,
-    auth: Vec<(String, String, String)>,
+    auth: Logins,
+    /// Runs the JavaScript of pages, when that is turned on.
+    browser: Option<Renderer>,
 }
 
 /// A crawl ready to run. Create with [`Crawler::create`] or [`Crawler::resume`], take a
@@ -237,7 +243,7 @@ impl Crawler {
     /// Start a new crawl, written to a new database at `db_path`.
     pub fn create(input: CrawlInput, mut cfg: CrawlConfig, db_path: &Path) -> Result<Crawler> {
         cfg.validate()?;
-        let (mode, roots, found_via) = match input {
+        let (mode, mut roots, found_via) = match input {
             CrawlInput::Spider(u) => ("spider", vec![u], "start"),
             CrawlInput::List(list) => {
                 if list.is_empty() {
@@ -253,6 +259,18 @@ impl Crawler {
                 bail!("only http and https URLs can be crawled: {u}");
             }
         }
+        // A password written in an address must not be saved with it.
+        let mut passwords = HashMap::new();
+        for l in roots.iter_mut().filter_map(login::take_from) {
+            let known = &mut cfg.request.basic_auth;
+            known.retain(|a| !a.host.eq_ignore_ascii_case(&l.host));
+            known.push(BasicAuth {
+                host: l.host.clone(),
+                username: l.user,
+                password_env: String::new(),
+            });
+            passwords.insert(l.host, l.password);
+        }
         let info = CrawlInfo {
             uuid: uuid::Uuid::new_v4().to_string(),
             mode: mode.into(),
@@ -267,9 +285,10 @@ impl Crawler {
         let mut store = Store::create(db_path, &info)?;
         store.set_searches(&search::rows(&cfg.searches))?;
         let lock = CrawlLock::take(db_path)?;
-        Ok(Crawler::assemble(
-            db_path, store, info, cfg, roots, found_via, None, lock,
-        ))
+        let mut crawler =
+            Crawler::assemble(db_path, store, info, cfg, roots, found_via, None, lock);
+        crawler.passwords = passwords;
+        Ok(crawler)
     }
 
     /// Continue a stopped, paused or crashed crawl.
@@ -314,10 +333,12 @@ impl Crawler {
     /// Passwords for the hosts in `request.basic_auth`, used instead of the environment
     /// variables. They are kept in memory only.
     pub fn with_passwords(mut self, per_host: impl IntoIterator<Item = (String, String)>) -> Self {
-        self.passwords = per_host
-            .into_iter()
-            .map(|(host, password)| (host.to_ascii_lowercase(), password))
-            .collect();
+        for (host, password) in per_host {
+            // One written in the start address is newer.
+            self.passwords
+                .entry(host.to_ascii_lowercase())
+                .or_insert(password);
+        }
         self
     }
 
@@ -390,6 +411,11 @@ impl Crawler {
             lock: _held_until_the_end,
         } = self;
 
+        // First, so that a computer without a browser says so before anything is requested.
+        let browser = match cfg.javascript.run {
+            true => Some(Renderer::start(&cfg.request.user_agent).await?),
+            false => None,
+        };
         let state_store = Store::open(&db_path)?;
         state_store.set_state(CrawlState::Running, None)?;
 
@@ -409,16 +435,21 @@ impl Crawler {
                     )
                 })?,
             };
-            auth.push((host, a.username.clone(), pass));
+            auth.push(Login {
+                host,
+                user: a.username.clone(),
+                password: pass,
+            });
         }
         let shared = Arc::new(Shared {
             client: fetch::build_client(&cfg)?,
             robots_client: fetch::build_robots_client(&cfg)?,
             robots: Mutex::new(HashMap::new()),
             throttle: Throttle::new(cfg.speed.max_requests_per_second, cfg.speed.auto_throttle),
-            auth,
+            auth: Logins::new(auth, &roots),
             extract: cfg.extract_options()?,
             cfg: cfg.clone(),
+            browser,
         });
 
         let mut sched = Scheduler::new(cfg.clone(), &roots)?;
@@ -597,6 +628,9 @@ impl Crawler {
         // Abandon in-flight work on stop; those URLs stay queued in the database. What was read
         // for AI services is read again when the crawl goes on.
         in_flight.abort_all();
+        if let Some(b) = &shared.browser {
+            b.stop().await;
+        }
         if let Some(task) = ai_task.take() {
             task.abort();
         }
@@ -1325,12 +1359,8 @@ impl Shared {
     }
 
     fn auth_for(&self, url: &Url) -> Option<(&str, &str)> {
-        let host = host_label(url).to_ascii_lowercase();
-        let bare = url.host_str().unwrap_or("").to_ascii_lowercase();
-        self.auth
-            .iter()
-            .find(|(h, _, _)| *h == host || *h == bare)
-            .map(|(_, u, p)| (u.as_str(), p.as_str()))
+        let l = self.auth.for_url(url)?;
+        Some((l.user.as_str(), l.password.as_str()))
     }
 }
 
@@ -1433,7 +1463,8 @@ async fn work(sh: Arc<Shared>, item: Item) -> Work {
         sh.throttle.on_success(&host);
     }
 
-    let mut outcome = build_outcome(&sh, &item, f);
+    let ran = run_javascript(&sh, &item, &f).await;
+    let mut outcome = build_outcome(&sh, &item, f, ran);
     if let Some(note) = robots_note {
         outcome.response.outcome_detail = Some(match outcome.response.outcome_detail.take() {
             Some(d) => format!("{note}; {d}"),
@@ -1457,7 +1488,165 @@ fn x_robots_values(headers: &[(String, String)], token: &str) -> Vec<String> {
         .collect()
 }
 
-fn build_outcome(sh: &Shared, item: &Item, f: Fetched) -> Outcome {
+/// The answer is HTML. A picture or PDF wrongly labelled as HTML is not.
+fn is_html_answer(f: &Fetched) -> bool {
+    (200..300).contains(&f.status)
+        && parse::is_html(f.header("content-type"))
+        && parse::sniff_type(&f.body).is_none_or(|t| t == "text/html")
+}
+
+/// Open a page in the browser, if that is turned on and the page is worth it: every page that is
+/// read, and pages that are only checked when they are empty until scripts fill them in.
+async fn run_javascript(
+    sh: &Arc<Shared>,
+    item: &Item,
+    f: &Fetched,
+) -> Option<Result<Rendered, String>> {
+    let browser = sh.browser.as_ref().filter(|_| is_html_answer(f))?;
+    if !item.crawlable {
+        if !sh.cfg.javascript.check_external || !has_scripts(&f.body) {
+            return None;
+        }
+        let (text, _) = parse::decode_body(&f.body, f.header("content-type"));
+        let sent = parse::parse_html(&text, &item.url, &sh.extract);
+        if sent.too_deep || sent.facts.word_count >= EMPTY_PAGE_WORDS {
+            return None;
+        }
+    }
+    let job = Job {
+        url: &item.url,
+        status: f.status,
+        headers: &f.headers,
+        body: &f.body,
+        follow: !item.crawlable,
+        wait: Duration::from_secs(sh.cfg.javascript.wait_secs),
+        max_bytes: sh.cfg.limits.max_page_bytes,
+    };
+    let gate = gate(sh.clone(), host_label(&item.url));
+    Some(
+        browser
+            .render(&job, &gate)
+            .await
+            .map_err(|e| format!("{e:#}")),
+    )
+}
+
+/// Pages on other websites with fewer words than this, and scripts, are opened in the browser.
+const EMPTY_PAGE_WORDS: u32 = 50;
+
+fn has_scripts(body: &[u8]) -> bool {
+    body.windows(7).any(|w| w.eq_ignore_ascii_case(b"<script"))
+}
+
+/// What a page may load: what robots.txt allows, at the speed the host is crawled.
+fn gate(sh: Arc<Shared>, page_host: String) -> Gate {
+    Arc::new(move |url: Url| {
+        let (sh, page_host) = (sh.clone(), page_host.clone());
+        Box::pin(async move {
+            if sh.cfg.robots.mode == RobotsMode::Respect {
+                let allowed = match &*sh.robots_for(&url).await {
+                    RobotsState::Unreachable(_) => false,
+                    RobotsState::Ready(robots, _) => {
+                        !matches!(robots.check(&path_and_query(&url)), Verdict::Blocked { .. })
+                    }
+                };
+                if !allowed {
+                    return Answer::Block;
+                }
+            }
+            let host = host_label(&url);
+            sh.throttle.wait_turn(&host).await;
+            let mut extra = Vec::new();
+            // The website's own headers and login are for the website only.
+            if host == page_host {
+                extra.extend(
+                    sh.cfg
+                        .request
+                        .headers
+                        .iter()
+                        .map(|(k, v)| (k.clone(), v.clone())),
+                );
+                // Fetched here instead, so that the browser never gets the password.
+                if let Some((user, password)) = sh.auth_for(&url) {
+                    return Answer::Login {
+                        client: sh.client.clone(),
+                        user: user.into(),
+                        password: password.into(),
+                    };
+                }
+            }
+            Answer::Allow(extra)
+        })
+    })
+}
+
+/// What shows that a page that answered OK is a "not found" page, if anything does: the address
+/// it ends at, its title or H1, or the text of a short page.
+fn not_found(sh: &Shared, url: &Url, page: &PageFacts) -> Option<String> {
+    const PLACES: [&str; 12] = [
+        "404",
+        "error404",
+        "error-404",
+        "404-error",
+        "404-not-found",
+        "not-found",
+        "not_found",
+        "notfound",
+        "page-not-found",
+        "pagenotfound",
+        "sidan-finns-inte",
+        "sidan-hittades-inte",
+    ];
+    let title = page.titles.first().map(|t| t.text.as_str());
+    let named = |t: Option<&str>| t.filter(|t| !t.is_empty()).map(|t| format!("“{t}”"));
+    let last = url
+        .path_segments()
+        .and_then(|mut s| s.rfind(|s| !s.is_empty()))
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let last = last.split('.').next().unwrap_or("");
+    if PLACES.contains(&last) {
+        return Some(match named(title) {
+            Some(t) => format!("{url} {t}"),
+            None => url.to_string(),
+        });
+    }
+    let plain = parse::fold;
+    let says = |text: &str| {
+        let text = plain(text);
+        // "404 – …", but not "4040" or "Peugeot 404".
+        let number = text
+            .strip_prefix("404")
+            .is_some_and(|r| !r.trim_start().starts_with(char::is_alphanumeric));
+        number
+            || sh
+                .cfg
+                .checks
+                .soft_404_phrases
+                .iter()
+                .any(|p| text.contains(&plain(p)))
+    };
+    let short = page.word_count <= sh.cfg.checks.thresholds.soft_404_max_words;
+    [
+        title,
+        page.first_heading(1),
+        page.short_text.as_deref().filter(|_| short),
+    ]
+    .into_iter()
+    .flatten()
+    .find(|t| says(t))
+    .map(|t| {
+        let t: String = t.chars().take(120).collect();
+        format!("{url} “{t}”")
+    })
+}
+
+fn build_outcome(
+    sh: &Shared,
+    item: &Item,
+    f: Fetched,
+    ran: Option<Result<Rendered, String>>,
+) -> Outcome {
     let content_type = f.header("content-type").map(str::to_string);
     let mut redirect = None;
     if (300..400).contains(&f.status)
@@ -1488,21 +1677,73 @@ fn build_outcome(sh: &Shared, item: &Item, f: Fetched) -> Outcome {
     let mut links = Vec::new();
     let mut note = None;
     let sniffed = parse::sniff_type(&f.body);
-    // A picture or PDF wrongly labelled as HTML is not a page.
-    let is_page = item.crawlable
-        && (200..300).contains(&f.status)
-        && parse::is_html(content_type.as_deref())
-        && sniffed.is_none_or(|t| t == "text/html");
+    let is_html = is_html_answer(&f);
+    let mut content_hash = (!f.body.is_empty()).then(|| blake3::hash(&f.body).to_hex().to_string());
+    let mut gone = None;
+    if is_html && !item.crawlable && redirect.is_none() {
+        let read = |html: &str, url: &Url| {
+            let page = parse::parse_html(html, url, &sh.extract);
+            not_found(sh, url, &page.facts)
+        };
+        gone = match &ran {
+            Some(Ok(page)) => {
+                let end = Url::parse(&page.url).unwrap_or_else(|_| item.url.clone());
+                match page.status {
+                    Some(s) if s >= 400 => Some(format!("{end} ({s})")),
+                    _ => read(&page.html, &end),
+                }
+            }
+            _ => {
+                let (text, _) = parse::decode_body(&f.body, content_type.as_deref());
+                read(&text, &item.url)
+            }
+        };
+        if let Some(Err(why)) = &ran {
+            note = Some(format!("JavaScript: {why}"));
+        }
+    }
     let mut source = None;
-    let parsed = is_page.then(|| {
+    let mut goes_to = None;
+    let parsed = (is_html && item.crawlable).then(|| {
         let (mut text, charset) = parse::decode_body(&f.body, content_type.as_deref());
-        let parsed = parse::parse_html(&text, &item.url, &sh.extract);
+        let mut parsed = parse::parse_html(&text, &item.url, &sh.extract);
+        match ran {
+            None => {}
+            Some(Err(why)) => {
+                note = Some(format!("JavaScript: {why}"));
+                parsed.facts.rendered = Some(RenderFacts::failed(why));
+            }
+            Some(Ok(page)) => {
+                let mut done = parse::parse_html(&page.html, &item.url, &sh.extract);
+                if !parsed.too_deep && !done.too_deep {
+                    let facts = RenderFacts::compare(&item.url, &parsed, &done);
+                    done.facts.rendered = Some(facts);
+                    // A browser mends the structure of the HTML, and what AI crawlers get is what
+                    // the server sent: both are judged from that.
+                    done.facts.structure = parsed.facts.structure.clone();
+                    done.facts.app_shell = parsed.facts.app_shell.clone();
+                    parsed = done;
+                    // Pages of an app are all sent as the same HTML; what differs is the result.
+                    content_hash = Some(blake3::hash(page.html.as_bytes()).to_hex().to_string());
+                    text = page.html;
+                }
+                goes_to = page.goes_to;
+            }
+        }
         if sh.cfg.content.save_source {
             text.truncate(text.floor_char_boundary(MAX_SOURCE_BYTES));
             source = Some(text);
         }
         (parsed, charset.to_string())
     });
+    if redirect.is_none()
+        && let Some(to) = goes_to
+        && parsed
+            .as_ref()
+            .is_none_or(|(p, _)| p.links.iter().all(|l| l.kind != LinkKind::MetaRefresh))
+    {
+        redirect = Some((to, "js_redirect"));
+    }
     if parsed.as_ref().is_some_and(|(p, _)| p.too_deep) {
         note = Some(format!(
             "not analysed: elements are nested more than {} levels deep",
@@ -1592,8 +1833,9 @@ fn build_outcome(sh: &Shared, item: &Item, f: Fetched) -> Outcome {
         last_modified: f.header("last-modified").map(str::to_string),
         redirect_to: redirect.as_ref().map(|(u, _)| u.to_string()),
         redirect_kind: redirect.as_ref().map(|(_, k)| (*k).to_string()),
-        content_hash: (!f.body.is_empty()).then(|| blake3::hash(&f.body).to_hex().to_string()),
+        content_hash,
         attempts: item.attempts + 1,
+        not_found: gone,
     };
     Outcome {
         response,

@@ -1,6 +1,6 @@
 //! Reading crawl data for the checks, and storing and reading what the checks found.
 
-use crate::{Store, now_rfc3339};
+use crate::{Side, Store, now_rfc3339};
 use anyhow::{Context, Result};
 use rusqlite::{Connection, OptionalExtension, params};
 use std::collections::HashMap;
@@ -25,6 +25,8 @@ pub struct AuditUrl {
     pub redirect_kind: Option<String>,
     pub content_hash: Option<String>,
     pub has_facts: bool,
+    /// See [`crate::ResponseRow::not_found`].
+    pub not_found: Option<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -52,6 +54,13 @@ pub struct CheckRow {
     pub findings: u64,
     /// Distinct internal URLs found.
     pub internal_urls: u64,
+}
+
+impl CheckRow {
+    /// The URLs found on one side.
+    pub fn urls_on(&self, side: Side) -> u64 {
+        side.pick(self.urls, self.internal_urls)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -145,7 +154,7 @@ impl Leave {
     pub fn keeps_link(&self, kind: &str, position: Option<&str>) -> bool {
         let place = position.and_then(|p| Self::PLACES.iter().position(|x| *x == p));
         let kind = match kind {
-            "meta_refresh" | "http_refresh" => "refresh",
+            "meta_refresh" | "http_refresh" | "js_redirect" => "refresh",
             k => k,
         };
         let kind = Self::KINDS.iter().position(|x| *x == kind);
@@ -184,7 +193,7 @@ impl Store {
         let mut stmt = self.conn.prepare(
             "SELECT u.id, u.url, u.is_internal, u.depth, u.found_via, r.outcome, r.outcome_detail, r.status, r.reason,
                     r.content_type, r.sniffed_type, r.size, r.redirect_kind, r.content_hash,
-                    EXISTS (SELECT 1 FROM page_facts f WHERE f.url_id = u.id)
+                    EXISTS (SELECT 1 FROM page_facts f WHERE f.url_id = u.id), r.not_found
              FROM urls u LEFT JOIN responses r ON r.url_id = u.id ORDER BY u.id",
         )?;
         let rows = stmt.query_map([], |r| {
@@ -204,6 +213,7 @@ impl Store {
                 redirect_kind: r.get(12)?,
                 content_hash: r.get(13)?,
                 has_facts: r.get(14)?,
+                not_found: r.get(15)?,
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -260,7 +270,7 @@ impl Store {
     /// Redirect edges as `(from, to)`, in discovery order.
     pub fn redirect_edges(&self) -> Result<Vec<(i64, i64)>> {
         let mut stmt = self.conn.prepare(
-            "SELECT source_id, target_id FROM links WHERE kind IN ('redirect', 'http_refresh', 'meta_refresh') ORDER BY rowid",
+            "SELECT source_id, target_id FROM links WHERE kind IN ('redirect', 'http_refresh', 'meta_refresh', 'js_redirect') ORDER BY rowid",
         )?;
         let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -270,7 +280,7 @@ impl Store {
     pub fn inbound_counts(&self) -> Result<HashMap<i64, (u64, u64)>> {
         let mut stmt = self.conn.prepare(
             "SELECT target_id, SUM(kind = 'hyperlink'),
-                    SUM(kind NOT IN ('redirect', 'http_refresh', 'meta_refresh'))
+                    SUM(kind NOT IN ('redirect', 'http_refresh', 'meta_refresh', 'js_redirect'))
              FROM links WHERE source_id <> target_id GROUP BY target_id",
         )?;
         let rows = stmt.query_map([], |r| {

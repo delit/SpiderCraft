@@ -7,8 +7,8 @@ use crate::i18n::{number, tr};
 use crate::segments;
 use crate::theme;
 use crate::views::{self, View};
-use eframe::egui::{self, Align, Layout, RichText, Ui, vec2};
-use spidercraft_store::{Class, Filter};
+use eframe::egui::{self, Align, IntoAtoms as _, Layout, RichText, Ui, vec2};
+use spidercraft_store::{Class, Filter, Side};
 
 pub fn show(app: &mut App, ui: &mut Ui) {
     let mut open = app.prefs.show_views;
@@ -17,7 +17,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     let shown = egui::Panel::left("views")
         .resizable(true)
         .default_size(236.0)
-        .size_range(170.0..=420.0);
+        .size_range(230.0..=420.0);
     egui::Panel::show_switched(ui, &mut open, hidden, shown, |ui, expanded| {
         if !expanded {
             // At the bottom, where the button that hid the panel was.
@@ -34,10 +34,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     choose(app, ui);
-                    let only = &mut app.prefs.only_internal;
-                    ui.toggle_value(only, tr("Only internal")).on_hover_text(tr(
-                        "Every view shows only addresses on the crawled website.",
-                    ));
+                    sides(app, ui);
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         flip = fold::button(ui, Toward::Left, tr("Hide the views")).clicked();
                     });
@@ -53,6 +50,36 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             });
     });
     app.prefs.show_views = open != flip;
+}
+
+/// Two switches of which at most one is on: every view then keeps to the website's own addresses,
+/// or to those on other websites.
+fn sides(app: &mut App, ui: &mut Ui) {
+    ui.spacing_mut().item_spacing.x = 4.0;
+    let now = app.prefs.side();
+    for (side, name, hover) in [
+        (
+            Side::Internal,
+            tr("Internal"),
+            tr("Every view shows only addresses on the crawled website."),
+        ),
+        (
+            Side::External,
+            tr("External"),
+            tr("Every view shows only addresses on other websites, and what is wrong with them."),
+        ),
+    ] {
+        let mut on = now == side;
+        let response = ui.toggle_value(&mut on, name).on_hover_text(hover);
+        if response.clicked() {
+            let side = if on { side } else { Side::Both };
+            app.prefs.keep_to(side);
+            // A view of pages has nothing from other websites.
+            if !app.table.view.fits(side) {
+                app.actions.push(Action::Show(View::All, Filter::None));
+            }
+        }
+    }
 }
 
 fn choose(app: &mut App, ui: &mut Ui) {
@@ -91,19 +118,17 @@ fn choose(app: &mut App, ui: &mut Ui) {
 }
 
 fn list(app: &mut App, ui: &mut Ui) {
+    let word_hues = app.word_hues();
     let Some(open) = &app.open else { return };
     let p = theme::palette(ui);
     let overview = &open.snapshot.overview;
     let current = app.table.view;
-    let internal = app.prefs.only_internal;
-    let counts = if internal {
-        &open.internal_counts
-    } else {
-        &open.counts
-    };
+    let side = app.prefs.side();
+    let counts = &open.counts[side as usize];
     let segs = &open.snapshot.segments;
     for v in View::ALL {
-        if v != current && app.prefs.hidden_views.contains(v.key()) {
+        let hidden = app.prefs.hidden_views.contains(v.key()) || !v.fits(side);
+        if v != current && hidden {
             continue;
         }
         // Segments are listed once there are some.
@@ -118,10 +143,23 @@ fn list(app: &mut App, ui: &mut Ui) {
         };
         // A view that opens on an overview has no list to count.
         let count = (!v.is_overview(&Filter::None))
-            .then(|| views::filter_count(v, &Filter::None, overview, counts, internal, segs))
+            .then(|| views::filter_count(v, &Filter::None, overview, counts, side, segs))
             .flatten()
             .map(number)
             .unwrap_or_default();
+        // The summary has no number to tell that it is about a part of the addresses.
+        let part = match side {
+            Side::Internal => Some(tr("Internal")),
+            Side::External => Some(tr("External")),
+            Side::Both => None,
+        };
+        let name: egui::Atoms = match part.filter(|_| v == View::Summary) {
+            Some(part) => {
+                let part = theme::muted(ui, format!("({part})")).small();
+                (name, part).into_atoms()
+            }
+            None => name.into_atoms(),
+        };
         let button = egui::Button::selectable(selected, name)
             .right_text(RichText::new(&count).color(p.muted))
             .truncate()
@@ -135,7 +173,13 @@ fn list(app: &mut App, ui: &mut Ui) {
         }
         ui.indent(("filters", v.key()), |ui| {
             for f in v.filters(overview, app.segments.len()) {
-                let count = views::filter_count(v, &f, overview, counts, internal, segs);
+                let word = match &f {
+                    Filter::Search(n) => {
+                        word_hues.get(*n as usize).map(|h| segments::color(ui, *h))
+                    }
+                    _ => None,
+                };
+                let count = views::filter_count(v, &f, overview, counts, side, segs);
                 let off = matches!(&f, Filter::Check(id)
                     if open.snapshot.checks.iter().any(|c| c.check_id == *id && !c.enabled));
                 let empty = count == Some(0);
@@ -156,16 +200,27 @@ fn list(app: &mut App, ui: &mut Ui) {
                     let color = match &f {
                         _ if empty => p.muted,
                         Filter::Class(c) if *c != Class::Ok => theme::class_color(&p, *c),
+                        Filter::Search(_) => word.unwrap_or(p.text),
                         Filter::Segment(n) => segments::color(ui, app.segments.hue(*n as usize)),
                         _ => p.text,
                     };
                     number.color(color)
+                };
+                // Room for the word's dot.
+                let name = match word {
+                    Some(_) => theme::indented(ui, &text, empty.then_some(p.muted), 14.0),
+                    None => name.into(),
                 };
                 let button = egui::Button::selectable(app.table.filter == f, name)
                     .right_text(number)
                     .truncate()
                     .min_size(vec2(ui.available_width(), 23.0));
                 let response = ui.add(button);
+                if let Some(color) = word {
+                    let x = response.rect.left() + ui.spacing().button_padding.x + 4.0;
+                    let at = egui::pos2(x, response.rect.center().y);
+                    ui.painter().circle_filled(at, 4.0, color);
+                }
                 if theme::whole_on_hover(ui, response, &text, &right).clicked() {
                     app.actions.push(Action::Show(v, f.clone()));
                 }
@@ -176,7 +231,7 @@ fn list(app: &mut App, ui: &mut Ui) {
                     Filter::Code(code) => Class::of_code(*code) == class,
                     _ => false,
                 };
-                let codes = views::codes_of(v, class, overview, internal);
+                let codes = views::codes_of(v, class, overview, side);
                 if !chosen || codes.is_empty() {
                     continue;
                 }

@@ -2,6 +2,47 @@
 
 All notable changes to SpiderCraft. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- **Settings menu:** new names and groups that follow the work: *Which pages*, *Fetching pages*, *Page
+  content*, *Checks*, *Results* and *App*. Saving the source, exports and segments have places of their
+  own. *Find a setting* also finds the old names and common terms such as "rendering".
+- **Start and scope** asks three plain questions, with a picture for each choice. Each kind of file or
+  link has one choice, *Test*, *Only list* or *Skip*, instead of two switches, and links that few need
+  are folded away. *Run JavaScript* shows what the setting does and when it is needed.
+- **A list of addresses** is pasted, typed or opened from a file right in the settings.
+- *Include or skip addresses* and *Clean up addresses* have common choices to click, and show at once
+  what the rules do with examples and with an address of your own. *Save source code* tells what it
+  is good for.
+- *Speed and retries*, *User agent, headers, cookies*, *Password-protected sites* and *Export* have
+  choices with pictures and explanations. Export shows an example of the file.
+- **Passwords are better protected:** a login is no longer sent to other ports of a website, nor
+  without encryption when the crawl started with https://. The hidden browser that runs JavaScript
+  never gets it. A name and password written in an address become a login instead of being saved
+  with the address, as they were before.
+- *Thresholds* has three choices, from relaxed to strict, and tells what each limit is for.
+- *Crawl limits*, *What counts as content*, *AI assistants* and the links and files to test start
+  with a few plain choices; the details show up for those who want them.
+- **Common phrases in nine languages:** *Phrases and parameters* looks for the texts of SpiderCraft's
+  own language, and a click adds those of another. The lists of links that say nothing, "not found"
+  pages and filler texts are much longer, and were checked against what common tools write.
+- *Saved crawls* comes first under *Results*, and has a button that deletes them all.
+- The window that asks before a crawl is deleted tells which crawl it is.
+- The name of a setting lights up under the pointer.
+- SpiderCraft's own user agent follows the version of the app. It kept the version it was first
+  saved with.
+- Larger switches and buttons in the settings, and signs for the kinds of files.
+- **Words and phrases** each have a colour, chosen in the settings, that marks them in the menu, in
+  the table and in the details of a page.
+- **JavaScript:** a setting, off from the start, runs the JavaScript of pages in a hidden Edge or
+  Chrome, so that texts, titles and links it creates are read too. A new view and six new checks
+  tell what only appears or changes after JavaScript.
+- **Missing pages on other websites that answer OK** are now found: a new check reads the address,
+  title and text, and with JavaScript on also pages that only then show "not found".
+- The switch *Only internal* is now two, *Internal* and *External*. *External* shows only addresses
+  on other websites and what is wrong with them, in the lists, the summary and the findings.
+- The findings on the right follow the switches as well.
+
 ## 0.5.0 — 2026-12-21
 
 SpiderCraft for Linux.

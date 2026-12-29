@@ -20,7 +20,7 @@ pub use site::{BotProbe, SiteFile};
 pub use sitemap::SitemapFile;
 pub use view::{
     Base, Class, CodeCount, Content, Filter, Found, Highlights, LinkSide, MapEdge, MapNode,
-    Overview, Ranked, Search, SiteMap, Tally, UrlCol, UrlQuery, UrlRow,
+    Overview, Ranked, Search, Side, SiteMap, Tally, UrlCol, UrlQuery, UrlRow,
 };
 
 use anyhow::{Context, Result, bail};
@@ -230,6 +230,8 @@ CREATE TABLE bot_probes (
     note      TEXT
 );
 "#,
+    // Why a page that answered OK is a "not found" page all the same, for pages that aren't read.
+    "ALTER TABLE responses ADD COLUMN not_found TEXT;",
 ];
 
 /// Lifecycle state of a crawl, as stored.
@@ -297,6 +299,9 @@ pub struct ResponseRow {
     pub attempts: u32,
     /// File type recognised from the first bytes, when it could be.
     pub sniffed_type: Option<String>,
+    /// For addresses that are only checked: what shows that the page doesn't exist, although the
+    /// server answered OK.
+    pub not_found: Option<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -645,8 +650,8 @@ impl Store {
             )?;
             let mut response = tx.prepare_cached(
                 "INSERT OR REPLACE INTO responses (url_id, outcome, outcome_detail, status, reason, content_type, size, transferred, truncated,
-                     response_ms, http_version, last_modified, redirect_to, redirect_kind, content_hash, attempts, fetched_at, sniffed_type)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)",
+                     response_ms, http_version, last_modified, redirect_to, redirect_kind, content_hash, attempts, fetched_at, sniffed_type, not_found)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)",
             )?;
             let mut done = tx.prepare_cached(
                 "UPDATE frontier SET state = 'done', attempts = ?2 WHERE url_id = ?1",
@@ -722,7 +727,8 @@ impl Store {
                             r.content_hash,
                             r.attempts,
                             fetched_at,
-                            r.sniffed_type
+                            r.sniffed_type,
+                            r.not_found
                         ])?;
                         done.execute(params![r.url_id, r.attempts])?;
                     }
@@ -844,7 +850,7 @@ impl Store {
                  SELECT id FROM urls WHERE found_via = 'start'
                  UNION
                  SELECT l.target_id FROM chain c JOIN links l ON l.source_id = c.id
-                 WHERE l.kind IN ('redirect', 'http_refresh', 'meta_refresh')
+                 WHERE l.kind IN ('redirect', 'http_refresh', 'meta_refresh', 'js_redirect')
              )
              SELECT u.url FROM chain c CROSS JOIN urls u ON u.id = c.id WHERE u.found_via <> 'start'",
         )?;

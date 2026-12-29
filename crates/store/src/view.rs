@@ -367,6 +367,43 @@ impl SiteMap {
     }
 }
 
+/// The crawled website itself, the other websites it links to, or both.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub enum Side {
+    #[default]
+    Both,
+    Internal,
+    External,
+}
+
+impl Side {
+    pub fn has(self, internal: bool) -> bool {
+        match self {
+            Side::Both => true,
+            Side::Internal => internal,
+            Side::External => !internal,
+        }
+    }
+
+    /// The number for this side, from that of all addresses and that of the website's own.
+    pub fn pick(self, all: u64, internal: u64) -> u64 {
+        match self {
+            Side::Both => all,
+            Side::Internal => internal,
+            Side::External => all.saturating_sub(internal),
+        }
+    }
+
+    /// Added to a condition on `urls u`.
+    fn sql(self) -> &'static str {
+        match self {
+            Side::Both => "",
+            Side::Internal => " AND u.is_internal = 1",
+            Side::External => " AND u.is_internal = 0",
+        }
+    }
+}
+
 /// The URLs a view is about, before any filter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Base {
@@ -408,8 +445,8 @@ pub enum Filter {
 pub struct UrlQuery {
     pub base: Base,
     pub filter: Filter,
-    /// Only addresses on the crawled website, whatever the base and filter.
-    pub internal: bool,
+    /// Only addresses on this side, whatever the base and filter.
+    pub side: Side,
     /// Only pages whose first heading of this level (1–4) has text, when there is no filter.
     pub headed: Option<u8>,
     pub sort: UrlCol,
@@ -433,6 +470,8 @@ pub struct UrlRow {
 /// A search that reports a page.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Found {
+    /// Which of the crawl's searches it is.
+    pub search: usize,
     pub name: String,
     pub missing: bool,
     pub hits: u64,
@@ -476,6 +515,8 @@ pub struct Overview {
     pub headed: [u64; 4],
     /// Crawled addresses that a sitemap lists, and the sitemaps.
     pub in_sitemap: u64,
+    /// Those of them on the crawled website.
+    pub in_sitemap_internal: u64,
 }
 
 /// An address with a number that ranks it: milliseconds, or pages that link to it.
@@ -634,8 +675,8 @@ impl Store {
         if let (Filter::None, Some(level)) = (&q.filter, q.headed) {
             condition += headed_sql(level);
         }
-        if q.internal {
-            condition = format!("({condition}) AND u.is_internal = 1");
+        if q.side != Side::Both {
+            condition = format!("({condition}){}", q.side.sql());
         }
         let mut join = String::new();
         let order = match q.sort.sql() {
@@ -820,15 +861,17 @@ impl Store {
                 Ok(())
             },
         )?;
-        let in_sitemap: i64 = self.conn.query_row(
+        let (in_sitemap, in_sitemap_internal) = self.conn.query_row(
             &format!(
-                "SELECT COUNT(*) FROM urls u JOIN responses r ON r.url_id = u.id WHERE {IN_SITEMAP}"
+                "SELECT COUNT(*), COALESCE(SUM(u.is_internal = 1), 0)
+                 FROM urls u JOIN responses r ON r.url_id = u.id WHERE {IN_SITEMAP}"
             ),
             [],
-            |r| r.get(0),
+            |r| Ok((r.get::<_, i64>(0)? as u64, r.get::<_, i64>(1)? as u64)),
         )?;
         Ok(Overview {
-            in_sitemap: in_sitemap as u64,
+            in_sitemap,
+            in_sitemap_internal,
             searches,
             found,
             headed,
@@ -841,14 +884,9 @@ impl Store {
     }
 
     /// The addresses the summary points out: the slowest pages of the website, and the broken
-    /// addresses that most pages link to, `limit` of each. With `internal`, only the website's
-    /// own addresses.
-    pub fn highlights(&self, limit: usize, internal: bool) -> Result<Highlights> {
-        let only = if internal {
-            "AND u.is_internal = 1"
-        } else {
-            ""
-        };
+    /// addresses that most pages link to, `limit` of each, on one side or both.
+    pub fn highlights(&self, limit: usize, side: Side) -> Result<Highlights> {
+        let only = side.sql();
         let slowest = self
             .conn
             .prepare(&format!(
@@ -874,7 +912,7 @@ impl Store {
                 "SELECT u.id, u.url, COUNT(DISTINCT l.source_id), {}, r.status FROM urls u
                  JOIN responses r ON r.url_id = u.id JOIN links l ON l.target_id = u.id
                  WHERE ({0}) IN (2, 3, 4) AND l.source_id <> u.id
-                   AND l.kind NOT IN ('redirect', 'http_refresh', 'meta_refresh') {only}
+                   AND l.kind NOT IN ('redirect', 'http_refresh', 'meta_refresh', 'js_redirect') {only}
                  GROUP BY u.id ORDER BY 3 DESC, u.id LIMIT ?1",
                 Class::SQL
             ))?
@@ -990,6 +1028,7 @@ impl Store {
                 name: r.get(0)?,
                 missing: r.get(1)?,
                 hits: r.get::<_, i64>(2)? as u64,
+                search: r.get::<_, i64>(3)? as usize,
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -1185,7 +1224,7 @@ mod tests {
         UrlQuery {
             base,
             filter,
-            internal: false,
+            side: Side::Both,
             headed: None,
             sort,
             descending,

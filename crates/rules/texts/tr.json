@@ -53,6 +53,12 @@
     "why": "Kırık linkler ziyaretçileri rahatsız eder ve ilgisiz bir izlenim bırakır.",
     "fix": "Önce linki kendiniz açın; bazı siteler tarayıcı botlarını reddeder ama tarayıcıda çalışır. Kırıksa güncelleyin veya kaldırın."
   },
+  "response.external_not_found": {
+    "name": "Başka sitede olmayan sayfaya link (OK yanıtı veriyor)",
+    "what": "Başka bir sitedeki URL OK yanıtı veriyor ama “bulunamadı” diyen bir sayfaya gidiyor. Ayrıntı nerede bittiğini gösterir.",
+    "why": "Ziyaretçiler çıkmaza girer; yalnızca yanıt koduna bakan araçlar ise bir sorun görmez.",
+    "fix": "Linki açın. Sayfa artık yoksa linki güncelleyin veya kaldırın."
+  },
   "title.missing": {
     "name": "Title eksik",
     "what": "Sayfanın title'ı yok ya da boş.",
@@ -1144,5 +1150,41 @@
     "what": "/llms.txt var ama önerilen biçime uymuyor: bir web sayfası, boş, # başlığı eksik veya hiç bağlantı yok. Ayrıntı hangisi olduğunu gösterir.",
     "why": "llms.txt okuyan bir araç, başlık ve bağlantılar içeren Markdown bekler. Bir web sayfası veya dağınık metin ona kullanılabilir bir şey vermez.",
     "fix": "Dosyayı düz metin olarak sunun (text/plain veya text/markdown); # ve sitenin adıyla başlasın, ardından kısa bir özet ve bağlantı listeleri gelsin."
+  },
+  "javascript.content": {
+    "name": "Yalnızca JavaScript'ten sonra görünen metin",
+    "what": "Sayfa metninin yarısından fazlası sunucunun gönderdiği HTML'de yok ve JavaScript ile ekleniyor.",
+    "why": "Arama motorları böyle metni daha geç ve daha az güvenilir okur; çoğu yapay zekâ tarayıcısı ise hiç görmez.",
+    "fix": "Önemli metni HTML içinde gönderin: sayfayı sunucuda işleyin veya önceden oluşturun."
+  },
+  "javascript.links": {
+    "name": "Yalnızca JavaScript'ten sonra görünen linkler",
+    "what": "Sayfada, sunucunun gönderdiği HTML'de olmayan aynı siteye linkler var. Ayrıntı kaç tane olduğunu ve ilkini gösterir.",
+    "why": "Arama motorları bu sayfaları daha geç bulur; JavaScript çalıştırmayan tarayıcılar ise hiç bulamaz.",
+    "fix": "Linkleri HTML'ye normal <a href> olarak koyun veya sayfaların başka yerden link aldığından ve site haritasında olduğundan emin olun."
+  },
+  "javascript.tags_changed": {
+    "name": "JavaScript başlığı, açıklamayı veya H1'i değiştiriyor",
+    "what": "Başlık, açıklama veya ilk H1, JavaScript'ten sonra sunucunun gönderdiği HTML'dekinden farklı. Ayrıntı ikisini de gösterir.",
+    "why": "Arama motorları iki sürümden birini gösterebilir; JavaScript çalıştırmayan hizmetler yalnızca ilkini görür.",
+    "fix": "Son metinleri baştan HTML içinde gönderin."
+  },
+  "javascript.directives_changed": {
+    "name": "JavaScript canonical linkini veya robots yönergelerini değiştiriyor",
+    "what": "Canonical linki veya robots meta etiketi, JavaScript'ten sonra sunucunun gönderdiği HTML'dekinden farklı. Ayrıntı ikisini de gösterir.",
+    "why": "Arama motorları iki sürümden birine uyabilir. HTML'deki bir noindex, onu kaldıracak JavaScript'in hiç çalıştırılmamasına yol açabilir.",
+    "fix": "Doğru canonical linkini ve robots yönergelerini HTML içinde gönderin ve JavaScript ile değiştirmeyin."
+  },
+  "javascript.redirect": {
+    "name": "JavaScript ile yönlendirme",
+    "what": "Sayfa ziyaretçileri normal bir sunucu yönlendirmesi yerine JavaScript ile yönlendiriyor.",
+    "why": "Daha yavaştır, JavaScript olmadan çalışmaz ve arama motorları tarafından daha az güvenilir yorumlanır.",
+    "fix": "Bunun yerine sunucuda 301 (kalıcı) veya 302 (geçici) yönlendirme kullanın."
+  },
+  "javascript.failed": {
+    "name": "Sayfanın JavaScript'i çalıştırılamadı",
+    "what": "Sayfa tarayıcıda açılamadı, bu yüzden sunucunun gönderdiği haliyle okundu. Ayrıntı nedenini söyler.",
+    "why": "JavaScript'in sayfaya ekledikleri bu taramada eksik.",
+    "fix": "Sayfayı bir tarayıcıda açıp konsoldaki hatalara bakın. Sayfa yavaşsa daha uzun bekleme süresiyle yeniden tarayın."
   }
 }

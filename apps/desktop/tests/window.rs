@@ -11,12 +11,13 @@ use egui_kittest::{
 };
 use spidercraft_core::RunState;
 use spidercraft_core::config::{RobotsMode, ScopeMode};
+use spidercraft_core::rules::{Lang, together};
 use spidercraft_desktop::export::{Part, Report, Whose};
 use spidercraft_desktop::i18n::Language;
 use spidercraft_desktop::prefs::{Prefs, Theme};
 use spidercraft_desktop::views::View;
 use spidercraft_desktop::{App, Paths, export};
-use spidercraft_store::{Class, Content, CrawlState, Filter, Store};
+use spidercraft_store::{Class, Content, CrawlState, Filter, Side, Store};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -76,6 +77,10 @@ impl Window {
             theme: Theme::Light,
             ..Default::default()
         };
+        // As when the language is chosen, whatever the computer's own language is.
+        prefs.crawl.checks.non_descriptive_anchors = together(&[Lang::En], |p| p.links);
+        prefs.crawl.checks.soft_404_phrases = together(&[Lang::En], |p| p.not_found);
+        prefs.crawl.content.placeholder_phrases = together(&[Lang::En], |p| p.filler);
         change(&mut prefs);
         if std::env::var_os("SPIDERCRAFT_PICTURES_DARK").is_some() {
             prefs.theme = Theme::Dark;
@@ -152,6 +157,17 @@ impl Window {
     #[track_caller]
     fn press(&mut self, label: &str) {
         self.h.get_by_role_and_label(Role::Button, label).click();
+        self.steps(3);
+    }
+
+    /// Click a switch at the foot of the views; a view can have the same name.
+    fn switch(&mut self, label: &str) {
+        self.h
+            .get_all_by_role(Role::Button)
+            .filter(|n| n.accesskit_node().label().is_some_and(|l| l == label))
+            .max_by(|a, b| a.rect().top().total_cmp(&b.rect().top()))
+            .expect("the switch")
+            .click();
         self.steps(3);
     }
 
@@ -295,7 +311,7 @@ fn crawl_look_filter_search_and_export() {
         .unwrap();
     let text = spidercraft_core::rules::text(check.id, spidercraft_core::rules::Lang::En).unwrap();
 
-    let found = w.app().open.as_ref().unwrap().counts[check.id];
+    let found = w.app().open.as_ref().unwrap().counts[0][check.id];
     let label = text.name.clone();
     w.h.get_all_by_role(Role::Button)
         .find(|n| {
@@ -378,7 +394,7 @@ fn crawl_look_filter_search_and_export() {
     w.app_mut().table.show(View::All, Filter::None);
     w.settle();
     assert_eq!(w.app().table.ids.len(), 47);
-    w.h.get_by_label("Only internal").click();
+    w.switch("Internal");
     w.steps(3);
     w.settle();
     assert!(w.app().prefs.only_internal);
@@ -386,7 +402,18 @@ fn crawl_look_filter_search_and_export() {
     assert_eq!(own.len(), 44);
     assert!(own.iter().all(|(u, _)| u.starts_with("http://127.0.0.1:")));
     w.picture("4-only-internal");
-    w.h.get_by_label("Only internal").click();
+    // The other switch takes over: only other websites, and only what is wrong with them.
+    w.switch("External");
+    w.steps(3);
+    w.settle();
+    assert_eq!(w.app().prefs.side(), Side::External);
+    let other = w.listed();
+    assert_eq!(other.len(), 3);
+    assert!(!other.iter().any(|(u, _)| own.iter().any(|(o, _)| o == u)));
+    w.picture("4-only-external");
+    // A view of pages can't be shown for them, and is not offered.
+    assert!(!View::Titles.fits(Side::External) && View::Images.fits(Side::External));
+    w.switch("External");
     w.steps(3);
     w.settle();
     assert_eq!(w.app().table.ids.len(), 47);
@@ -489,55 +516,114 @@ fn robots_can_be_turned_off_and_settings_are_kept() {
 
     w.press("Settings");
     w.picture("1-scope");
+    // One choice for all files, or one for each kind, and the rare kinds folded away.
+    assert!(w.h.query_by_label("Scripts: Only list").is_none());
+    w.h.get_by_role_and_label(Role::RadioButton, "Links and images")
+        .scroll_to_me();
+    w.steps(12);
+    w.picture("1e-scope-files");
+    w.h.get_by_role_and_label(Role::RadioButton, "My own")
+        .click();
+    w.steps(4);
+    w.h.get_by_role_and_label(Role::RadioButton, "Scripts: Only list")
+        .scroll_to_me();
+    w.steps(12);
+    w.h.get_by_role_and_label(Role::RadioButton, "Scripts: Only list")
+        .click();
+    w.steps(3);
+    assert!(w.h.query_by_label("Canonicals: Crawl").is_none());
+    // A list is crawled as it is, so how much of the website isn't asked.
+    assert!(w.h.query_by_label("How much of the website?").is_some());
+    w.h.get_by_role_and_label(Role::RadioButton, "List of addresses")
+        .scroll_to_me();
+    w.steps(12);
+    w.h.get_by_role_and_label(Role::RadioButton, "List of addresses")
+        .click();
+    w.steps(3);
+    w.picture("1b-scope-list");
+    assert!(w.h.query_by_label("How much of the website?").is_none());
+    w.h.get_by_role_and_label(Role::RadioButton, "Whole website")
+        .click();
+    w.steps(3);
+    w.h.get_by_label("Special links between pages")
+        .scroll_to_me();
+    w.steps(12);
+    w.h.get_by_label("Special links between pages").click();
+    w.steps(12);
+    w.picture("1c-scope-links");
+    w.h.get_by_role_and_label(Role::RadioButton, "Canonicals: Skip")
+        .scroll_to_me();
+    w.steps(12);
+    w.h.get_by_role_and_label(Role::RadioButton, "Canonicals: Skip")
+        .click();
+    w.steps(3);
+    w.picture("1d-scope-special");
     w.press("robots.txt and nofollow");
     w.picture("2-robots");
+    w.h.get_by_label("Follow nofollow links within the website")
+        .scroll_to_me();
+    w.steps(12);
+    w.h.get_by_label("Follow nofollow links within the website")
+        .hover();
+    w.steps(4);
+    w.picture("2a-row-hover");
+    w.h.get_by_label("Turn robots.txt off").scroll_to_me();
+    w.steps(12);
     w.h.get_by_label("Turn robots.txt off").click();
     w.steps(2);
     // The other groups of sections are closed until their name is clicked.
     let page_content = |w: &Window| {
-        w.h.query_by_role_and_label(Role::Button, "Page content")
+        w.h.query_by_role_and_label(Role::Button, "Save source code")
             .is_some()
     };
     assert!(!page_content(&w));
-    w.press("Reading the pages");
+    w.press("Page content");
     assert!(page_content(&w));
     // Opening a group shows its first section at once.
     assert!(
-        w.h.query_by_label("Saved pages").is_some(),
-        "Page content is shown"
+        w.h.query_all_by_label("Which text on a page counts?")
+            .count()
+            > 0,
+        "its first section is shown"
     );
     // One group at a time: the first one closed.
     assert!(
         w.h.query_by_role_and_label(Role::Button, "robots.txt and nofollow")
             .is_none()
     );
-    w.press("Page content");
+    w.press("Save source code");
     w.h.get_by_label("Save the source of pages").click();
     w.steps(2);
     w.picture("2b-content");
     for (n, section) in [
+        "Include or skip addresses",
+        "Crawl limits",
+        "Clean up addresses",
         "Speed and retries",
-        "Limits",
-        "Include and exclude",
-        "Rewrite addresses",
-        "Browser name and headers",
-        "Login",
-        "Checks",
-        "Limits for the checks",
-        "Word lists",
-        "Words and phrases",
-        "Language and files",
+        "Run JavaScript",
+        "User agent, headers, cookies",
+        "Password-protected sites",
+        "What counts as content",
+        "Find words and phrases",
+        "Choose checks",
+        "Thresholds",
+        "Phrases and parameters",
+        "Export",
+        "Segments",
+        "AI assistants (MCP)",
+        "Language and appearance",
     ]
     .iter()
     .enumerate()
     {
         // One group of sections is open at a time.
         let group = match *section {
-            "Speed and retries" => Some("The crawl"),
-            "Browser name and headers" => Some("Asking the website"),
-            "Words and phrases" => Some("Reading the pages"),
-            "Checks" => Some("Judging the pages"),
-            "Language and files" => Some("General"),
+            "Include or skip addresses" => Some("Which pages"),
+            "Speed and retries" => Some("Fetching pages"),
+            "What counts as content" => Some("Page content"),
+            "Choose checks" => Some("Checks"),
+            "Export" => Some("Results"),
+            "AI assistants (MCP)" => Some("App"),
             _ => None,
         };
         if let Some(group) = group {
@@ -550,6 +636,111 @@ fn robots_can_be_turned_off_and_settings_are_kept() {
             .click();
         w.steps(3);
         w.picture(&format!("3-{n}-{section}"));
+        // The examples follow the rules at once.
+        let choose = |w: &mut Window, name: &str| {
+            w.h.get_by_role_and_label(Role::CheckBox, name).click();
+            w.steps(3);
+        };
+        if *section == "Include or skip addresses" {
+            let address = "https://example.com/products/shoes?sort=price";
+            let is = |w: &Window, word: &str| {
+                w.h.query_by_label(&format!("{address}: {word}")).is_some()
+            };
+            assert!(is(&w, "Crawled"));
+            choose(&mut w, "Sorting and filters");
+            assert!(is(&w, "Left out"));
+            w.h.get_by_label("How to write").scroll_to_me();
+            w.steps(12);
+            w.picture("3e-filters-end");
+            w.h.get_by_role_and_label(Role::CheckBox, "Sorting and filters")
+                .scroll_to_me();
+            w.steps(12);
+            choose(&mut w, "Sorting and filters");
+            assert!(is(&w, "Crawled"));
+        }
+        if *section == "Clean up addresses" {
+            let sum = |w: &Window, n: usize| {
+                let text = format!("Different addresses in the examples: 5 before, {n} after");
+                w.h.query_by_label(&text).is_some()
+            };
+            assert!(sum(&w, 4), "# is removed from the start");
+            for name in [
+                "Visitor sessions",
+                "Campaign codes (utm)",
+                "http to https",
+                "Without www",
+            ] {
+                w.h.get_by_role_and_label(Role::CheckBox, name)
+                    .scroll_to_me();
+                w.steps(12);
+                choose(&mut w, name);
+            }
+            assert!(sum(&w, 1));
+            w.picture("3f-clean-end");
+            // The test's website has no https; what was added goes away with a click.
+            choose(&mut w, "http to https");
+            assert!(sum(&w, 2));
+            w.h.get_by_label("One page, one address").scroll_to_me();
+            w.steps(12);
+            w.picture("3g-clean-start");
+        }
+        if *section == "What counts as content" || *section == "Crawl limits" {
+            w.h.get_by_role_and_label(Role::RadioButton, "My own")
+                .click();
+            w.steps(4);
+            w.picture(&format!("3j-own-{}", &section[..5]));
+            let (first, shown) = if *section == "Crawl limits" {
+                ("When everything is found", "Number of addresses")
+            } else {
+                ("All but menus and footers", "Parts to leave out")
+            };
+            assert!(w.h.query_all_by_label(shown).next().is_some());
+            w.h.get_by_role_and_label(Role::RadioButton, first).click();
+            w.steps(4);
+            assert!(w.h.query_all_by_label(shown).next().is_none());
+        }
+        if *section == "Speed and retries" {
+            w.h.get_by_role_and_label(Role::RadioButton, "My own")
+                .click();
+            w.steps(4);
+            w.picture("3h-own-speed");
+            w.h.get_by_label("New tries after “too many requests”")
+                .scroll_to_me();
+            w.steps(12);
+            w.picture("3h-retries");
+            w.h.get_by_role_and_label(Role::RadioButton, "Gentle")
+                .scroll_to_me();
+            w.steps(12);
+            assert!(
+                w.h.query_by_label("Requests at the same time").is_some(),
+                "one's own numbers"
+            );
+            w.h.get_by_role_and_label(Role::RadioButton, "Gentle")
+                .click();
+            w.steps(4);
+            assert!(w.h.query_by_label("Requests at the same time").is_none());
+            // The crawl at the end shouldn't take long.
+            w.h.get_by_role_and_label(Role::RadioButton, "Fast").click();
+            w.steps(4);
+        }
+        if *section == "User agent, headers, cookies" {
+            w.h.get_by_role_and_label(Role::RadioButton, "Googlebot")
+                .click();
+            w.steps(3);
+            w.h.get_by_label("Extra request headers").scroll_to_me();
+            w.steps(12);
+            w.picture("3i-agent-end");
+        }
+        if *section == "Export" {
+            // The example follows the kind of file that is chosen.
+            w.h.get_by_role_and_label(Role::RadioButton, "CSV").click();
+            w.steps(4);
+            w.picture("3d-csv");
+            assert!(w.h.query_by_label("Separator in CSV files").is_some());
+            w.h.get_by_label("This is what you get").scroll_to_me();
+            w.steps(12);
+            w.picture("3d-example");
+        }
     }
     // Each language has its flag.
     w.h.get_by_role_and_label(Role::ComboBox, "Language")
@@ -572,7 +763,7 @@ fn robots_can_be_turned_off_and_settings_are_kept() {
     w.key(Modifiers::NONE, Key::Escape);
     w.steps(2);
     // Resting on a check explains it in plain words.
-    w.press("Judging the pages");
+    w.press("Checks");
     let (node, id) =
         w.h.get_all_by_role(Role::CheckBox)
             .find_map(|n| {
@@ -593,6 +784,20 @@ fn robots_can_be_turned_off_and_settings_are_kept() {
     w.press("Save");
     assert!(w.app().settings.is_none());
     assert_eq!(w.app().prefs.crawl.robots.mode, RobotsMode::Ignore);
+    let speed = &w.app().prefs.crawl.speed;
+    assert_eq!(
+        (speed.concurrency, speed.max_requests_per_second),
+        (20, None)
+    );
+    let agent = &w.app().prefs.crawl.request.user_agent;
+    assert!(agent.contains("Googlebot"), "{agent}");
+    let tidy = &w.app().prefs.crawl.rewrite;
+    assert!(tidy.remove_parameters.contains(&"utm_source".to_string()));
+    assert_eq!(tidy.regex_replace.len(), 1);
+    assert!(w.app().prefs.crawl.exclude.is_empty());
+    let found = &w.app().prefs.crawl.discovery;
+    assert!(found.scripts.store && !found.scripts.crawl && found.images.crawl);
+    assert!(!found.canonicals.store && !found.canonicals.crawl);
     assert!(w.h.query_by_label("robots.txt is off").is_some());
 
     w.crawl(&format!("http://127.0.0.1:{port}/"));
@@ -679,7 +884,7 @@ fn robots_can_be_turned_off_and_settings_are_kept() {
 
     // A change that would not work can't be saved, and Cancel forgets it.
     w.press("Settings");
-    w.press("Include and exclude");
+    w.press("Include or skip addresses");
     let field =
         w.h.get_all_by_role(Role::MultilineTextInput)
             .next()
@@ -733,8 +938,8 @@ fn words_and_exports_from_the_lower_pane() {
 
     // Write what to look for: one by hand, two from a list.
     w.press("Crawl settings");
-    w.press("Reading the pages");
-    w.press("Words and phrases");
+    w.press("Page content");
+    w.press("Find words and phrases");
     // An empty card is there from the start; nothing has to be added first.
     w.h.get_by_role_and_label(Role::TextInput, "Word or phrase")
         .click();
@@ -746,6 +951,9 @@ fn words_and_exports_from_the_lower_pane() {
     w.type_text("no such text anywhere\nhome");
     w.press("Add these");
     w.picture("1-settings");
+    w.h.get_by_label("Remove all").scroll_to_me();
+    w.steps(12);
+    w.picture("1b-settings-end");
     w.press("Save");
     let finds: Vec<_> = w
         .app()
@@ -756,6 +964,13 @@ fn words_and_exports_from_the_lower_pane() {
         .map(|s| s.find.clone())
         .collect();
     assert_eq!(finds, ["who we are", "no such text anywhere", "home"]);
+    // Each got a colour of its own.
+    let hues: Vec<_> = w.app().prefs.crawl.searches.iter().map(|s| s.hue).collect();
+    let mut different = hues.clone();
+    different.sort();
+    different.dedup();
+    assert!(!hues.contains(&None) && different.len() == 3, "{hues:?}");
+    assert_eq!(hues[0], Some(350), "pink comes first");
 
     w.crawl(&format!("{origin}/"));
     w.app_mut().table.show(View::Words, Filter::Search(0));
@@ -772,6 +987,11 @@ fn words_and_exports_from_the_lower_pane() {
     assert_eq!(w.app().table.ids.len() as u64, found);
     assert!(found > 10);
     w.picture("2-view");
+    // Another colour shows at once, and is no reason to search again.
+    assert_eq!(w.app().word_hues()[0], hues[0].unwrap());
+    w.app_mut().prefs.crawl.searches[0].hue = Some(7);
+    assert_eq!(w.app().word_hues()[0], 7);
+    assert!(!w.app().words_outdated());
 
     // Everything in the lower pane, as it is on screen, in both kinds of files.
     let about = {
@@ -953,18 +1173,25 @@ fn lists_stored_crawls_and_swedish() {
         "not in the bar"
     );
     w.press("Inställningar för crawl");
-    w.h.get_by_role_and_label(Role::ComboBox, "Typ av crawl")
+    w.picture("0-scope");
+    w.h.get_by_role_and_label(Role::RadioButton, "Adresslista")
         .click();
     w.steps(3);
-    w.h.get_by_label("Adresslista").click();
-    w.steps(3);
     w.picture("0-kind");
+    // The addresses are pasted right there.
+    w.h.get_by_role_and_label(Role::MultilineTextInput, "Adresser att crawla")
+        .click();
+    w.steps(3);
+    w.h.get_by_role_and_label(Role::MultilineTextInput, "Adresser att crawla")
+        .type_text(&format!(
+            "http://127.0.0.1:{port}/about/\nhttp://127.0.0.1:{port}/missing\nnot an address"
+        ));
+    w.steps(3);
+    w.picture("0-pasted");
+    assert!(w.h.query_by_label("Adresser: 2").is_some());
     w.press("Spara");
     assert_eq!(w.app().mode, spidercraft_desktop::app::Mode::List);
-    w.press("Ange adresser …");
-    w.app_mut().addresses =
-        format!("http://127.0.0.1:{port}/about/\nhttp://127.0.0.1:{port}/missing\nnot an address");
-    w.steps(2);
+    w.press("Adresser: 2 …");
     w.picture("1-list");
     w.press("Crawla listan");
     w.wait("the crawl to end", |a| {
@@ -994,8 +1221,8 @@ fn lists_stored_crawls_and_swedish() {
 
     // The stored crawls are a page in the settings.
     w.press("Inställningar");
-    // Opening the group shows its first section: the stored crawls.
-    w.press("Allmänt");
+    w.press("Resultat");
+    w.press("Sparade crawler");
     w.wait("the stored crawls", |a| stored(a) == Some(1));
     w.picture("4-crawls");
     // Each crawl is a row, which lights up under the pointer.
@@ -1009,6 +1236,8 @@ fn lists_stored_crawls_and_swedish() {
     w.steps(3);
     w.picture("4-crawls-hover");
     w.press("Radera");
+    w.steps(3);
+    w.picture("4b-delete");
     assert!(path.exists(), "asks first");
     w.picture("5-ask");
     // The question lies over the settings, so its button comes last.
@@ -1021,6 +1250,33 @@ fn lists_stored_crawls_and_swedish() {
     w.steps(3);
     w.wait("the crawl to go away", |a| stored(a) == Some(0));
     assert!(!path.exists() && w.app().open.is_none());
+    assert!(
+        w.h.query_by_label("Radera alla").is_none(),
+        "nothing to delete"
+    );
+
+    // All of them at once, also after a question. Cancelled first.
+    for name in ["a", "b", "c"] {
+        std::fs::write(path.with_file_name(format!("{name}.sqlite")), "not a crawl").unwrap();
+    }
+    w.app_mut().list_crawls();
+    w.wait("three files", |a| stored(a) == Some(3));
+    w.press("Radera alla");
+    w.steps(3);
+    w.picture("6-delete-all");
+    assert!(w.h.query_by_label("Crawler: 3").is_some());
+    w.press("Behåll dem");
+    w.steps(3);
+    assert_eq!(stored(w.app()), Some(3));
+    w.press("Radera alla");
+    w.steps(3);
+    let all = |n: &egui_kittest::Node| n.accesskit_node().label().as_deref() == Some("Radera alla");
+    w.h.get_all_by_role(Role::Button)
+        .rfind(all)
+        .unwrap()
+        .click();
+    w.wait("all crawls to go away", |a| stored(a) == Some(0));
+    assert!(!path.with_file_name("a.sqlite").exists());
 }
 
 #[test]
@@ -1124,9 +1380,12 @@ fn colours_and_assistants_in_the_settings() {
 
     // Colours show at once, and Cancel takes them back.
     w.press("Settings");
-    w.press("General");
-    w.press("Appearance");
+    w.press("App");
+    w.press("Language and appearance");
     w.picture("2-appearance");
+    w.h.get_by_role_and_label(Role::RadioButton, "Purple")
+        .scroll_to_me();
+    w.steps(12);
     w.h.get_by_role_and_label(Role::RadioButton, "Purple")
         .click();
     w.steps(3);
@@ -1144,8 +1403,12 @@ fn colours_and_assistants_in_the_settings() {
 
     // The strip gives any colour, with the pointer and with the keys.
     w.press("Settings");
-    w.press("General");
-    w.press("Appearance");
+    w.press("App");
+    w.press("Language and appearance");
+    // It lies below the fold.
+    w.h.get_by_role_and_label(Role::Slider, "Any other color")
+        .scroll_to_me();
+    w.steps(20);
     w.h.get_by_role_and_label(Role::Slider, "Any other color")
         .click();
     w.steps(2);
@@ -1165,7 +1428,7 @@ fn colours_and_assistants_in_the_settings() {
 
     // What an assistant needs, and what it may do.
     w.press("Settings");
-    w.press("General");
+    w.press("App");
     w.press("AI assistants (MCP)");
     w.picture("6-assistants");
     w.press("Copy the settings text");
@@ -1176,14 +1439,21 @@ fn colours_and_assistants_in_the_settings() {
     assert!(Path::new(server["command"].as_str().unwrap()).is_file());
     assert_eq!(server["args"][0], "mcp");
     // Rows of two fields share the card's width.
-    w.press("Asking the website");
-    w.press("Browser name and headers");
+    w.press("Fetching pages");
+    w.press("User agent, headers, cookies");
+    w.h.get_by_label("Add a header").scroll_to_me();
+    w.steps(12);
     w.press("Add a header");
+    w.h.get_by_label("Add a header").scroll_to_me();
+    w.steps(12);
     w.picture("6b-header");
     let name = w.h.get_by_role_and_label(Role::TextInput, "Name").rect();
     assert!(name.width() > 150.0, "{name:?}");
-    w.press("Login");
+    w.press("Password-protected sites");
+    w.h.get_by_label("Add a login").scroll_to_me();
+    w.steps(12);
     w.press("Add a login");
+    w.steps(12);
     w.picture("6c-login");
     assert!(
         w.h.query_by_role_and_label(Role::PasswordInput, "Password")
@@ -1348,8 +1618,9 @@ fn a_wide_window_has_the_summary_in_two_columns() {
     w.picture("2a-glow");
     assert_eq!(w.app().table.view, View::Summary);
     // With only the website's own addresses, the summary counts those alone.
-    w.h.get_by_label("Only internal").click();
+    w.switch("Internal");
     w.steps(3);
+    assert!(w.h.query_by_label_contains("(Internal)").is_some());
     assert!(w.h.query_by_label("Own addresses crawled: 44").is_some());
     assert!(w.h.query_by_label("Broken addresses: 5").is_some());
     assert!(
@@ -1357,7 +1628,21 @@ fn a_wide_window_has_the_summary_in_two_columns() {
             .is_none()
     );
     w.picture("2b-only-internal");
-    w.h.get_by_label("Only internal").click();
+    w.switch("External");
+    w.steps(3);
+    let cards: Vec<_> =
+        w.h.get_all_by_role(Role::Button)
+            .filter_map(|n| n.accesskit_node().label())
+            .filter(|l| l.contains(": "))
+            .collect();
+    assert_eq!(w.app().prefs.side(), Side::External);
+    assert!(
+        cards.iter().any(|c| c == "Links to other websites: 3"),
+        "{cards:?}"
+    );
+    assert!(w.h.query_by_label_contains("Indexable pages").is_none());
+    w.picture("2c-only-external");
+    w.switch("External");
     w.steps(3);
     assert!(w.h.query_by_label("Addresses crawled: 47").is_some());
     // Opening another crawl shows its address in the field.
@@ -1529,7 +1814,7 @@ fn segments_label_filter_and_export() {
 
     // They are made in the settings, where a broken pattern is pointed out.
     w.press("Settings");
-    w.press("Reading the pages");
+    w.press("Results");
     // The section, not the view behind the window.
     w.h.get_all_by_role(Role::Button)
         .rfind(|n| n.accesskit_node().label().as_deref() == Some("Segments"))
@@ -2222,4 +2507,182 @@ fn ten_thousand_addresses_stay_quick() {
     println!("the link map came to rest in {:.1?}", t.elapsed());
     w.steps(2);
     w.picture("2-link-map");
+}
+
+/// The JavaScript settings, the view of a crawl that ran it, and of one that didn't.
+#[test]
+fn javascript_settings_and_view() {
+    use spidercraft_desktop::app::Action;
+    use spidercraft_desktop::settings::Section;
+    if spidercraft_core::browser::find().is_none() {
+        eprintln!("skipped: no Edge or Chrome on this computer");
+        return;
+    }
+    let port = site(10);
+    let mut w = Window::new("javascript", |p| p.crawl.javascript.wait_secs = 3);
+    let root = format!("http://127.0.0.1:{port}/js/");
+    w.crawl(&root);
+    w.app_mut().table.show(View::JavaScript, Filter::None);
+    w.settle();
+    assert!(
+        w.h.query_by_label("This crawl didn't run JavaScript")
+            .is_some()
+    );
+    w.picture("1-not-run");
+    w.app_mut()
+        .actions
+        .push(Action::OpenSettings(Section::JavaScript));
+    w.steps(6);
+    assert!(
+        w.h.query_by_label_contains("Wait for a page at most")
+            .is_none(),
+        "shown once JavaScript is run"
+    );
+    w.picture("2a-settings-off");
+    w.h.get_by_role_and_label(Role::CheckBox, "Run the JavaScript of pages")
+        .click();
+    w.steps(6);
+    assert!(
+        w.h.query_by_label_contains("Wait for a page at most")
+            .is_some()
+    );
+    w.picture("2-settings");
+    w.press("Save");
+    w.steps(3);
+    assert!(w.app().prefs.crawl.javascript.run);
+
+    w.crawl(&root);
+    let links = Filter::Check("javascript.links".into());
+    w.app_mut().table.show(View::JavaScript, links);
+    w.settle();
+    assert_eq!(w.listed().len(), 1);
+    w.picture("3-links");
+    let gone = Filter::Check("response.external_not_found".into());
+    w.app_mut().table.show(View::Responses, gone);
+    w.settle();
+    assert_eq!(w.listed().len(), 2);
+    w.picture("4-external");
+}
+
+/// Settings are found by what they were called before, and the list reads well in every language.
+#[test]
+fn menu_of_the_settings_search_and_languages() {
+    use spidercraft_desktop::app::Action;
+    use spidercraft_desktop::settings::Section;
+    let mut w = Window::new("menu", |_| {});
+    w.press("Crawl settings");
+    w.h.get_by_role_and_label(Role::TextInput, "Find a setting")
+        .click();
+    w.steps(2);
+    w.type_text("word lists");
+    w.steps(3);
+    let shown = |w: &Window, name: &str| w.h.query_all_by_label(name).count() > 0;
+    assert!(shown(&w, "Tracking parameters"));
+    assert!(!shown(&w, "Requests per second"));
+    w.picture("1-old-name");
+    for _ in 0.."word lists".len() {
+        w.key(Modifiers::NONE, Key::Backspace);
+    }
+    w.type_text("stored crawls");
+    w.steps(3);
+    // The button is named by its row; the first page behind the window has one too.
+    w.h.get_all_by_role_and_label(Role::Button, "Saved crawls")
+        .next_back()
+        .unwrap()
+        .click();
+    w.steps(3);
+    assert!(shown(&w, "No saved crawls"));
+    w.picture("2-saved-crawls");
+    w.press("Cancel");
+    for l in Language::SHOWN {
+        w.app_mut().prefs.language = l;
+        for (n, s) in [Section::Filters, Section::Identity, Section::Words]
+            .into_iter()
+            .enumerate()
+        {
+            w.app_mut().settings = None;
+            w.app_mut().actions.push(Action::OpenSettings(s));
+            w.steps(4);
+            w.picture(&format!("3-{l:?}-{n}"));
+        }
+    }
+}
+
+#[test]
+fn phrases_follow_the_chosen_languages() {
+    let mut w = Window::new("phrases", |_| {});
+    let field = "Link texts that say nothing";
+    let texts = |w: &Window| {
+        let node = w.h.get_by_role_and_label(Role::MultilineTextInput, field);
+        node.accesskit_node().value().unwrap_or_default()
+    };
+    let language = |w: &mut Window, name: &str| {
+        w.h.get_by_role_and_label(Role::CheckBox, name).click();
+        w.steps(3);
+    };
+    w.press("Crawl settings");
+    w.press("Checks");
+    w.press("Phrases and parameters");
+    w.steps(3);
+    w.picture("1-own-language");
+    assert!(texts(&w).contains("read more") && !texts(&w).contains("läs mer"));
+    language(&mut w, "Svenska");
+    language(&mut w, "日本語");
+    w.picture("2-three-languages");
+    assert!(texts(&w).contains("läs mer") && texts(&w).contains("続きを読む"));
+    language(&mut w, "English");
+    assert!(!texts(&w).contains("read more") && texts(&w).contains("läs mer"));
+    w.h.get_by_role_and_label(Role::MultilineTextInput, "Filler texts")
+        .scroll_to_me();
+    w.steps(12);
+    w.picture("3-lists");
+    w.press("Save");
+    let checks = &w.app().prefs.crawl.checks;
+    assert!(
+        checks
+            .soft_404_phrases
+            .contains(&"sidan hittades inte".into())
+    );
+    assert!(!checks.soft_404_phrases.contains(&"page not found".into()));
+}
+
+#[test]
+fn thresholds_have_plain_choices() {
+    let mut w = Window::new("thresholds", |_| {});
+    let choice = |w: &mut Window, name: &str| {
+        // The page is still where it was scrolled to last time.
+        w.h.get_by_role_and_label(Role::RadioButton, name)
+            .scroll_to_me();
+        w.steps(12);
+        w.h.get_by_role_and_label(Role::RadioButton, name).click();
+        w.steps(3);
+    };
+    w.press("Crawl settings");
+    w.press("Checks");
+    w.press("Thresholds");
+    w.steps(3);
+    w.picture("1-standard");
+    choice(&mut w, "Strict");
+    for (name, picture) in [
+        ("Fewest words on a page", "2-strict"),
+        ("Largest page", "3-end"),
+    ] {
+        w.h.get_all_by_label(name).next().unwrap().scroll_to_me();
+        w.steps(12);
+        w.picture(picture);
+    }
+    w.press("Save");
+    assert_eq!(w.app().prefs.crawl.checks.thresholds.min_words, 300);
+
+    // One's own keeps the numbers; the standard choice brings the standard ones back.
+    w.press("Crawl settings");
+    w.press("Checks");
+    w.press("Thresholds");
+    choice(&mut w, "My own");
+    w.picture("4-own");
+    choice(&mut w, "Standard");
+    w.picture("5-standard-again");
+    w.press("Save");
+    let standard = spidercraft_core::rules::Thresholds::default();
+    assert!(w.app().prefs.crawl.checks.thresholds == standard);
 }

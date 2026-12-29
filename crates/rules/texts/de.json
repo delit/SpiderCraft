@@ -53,6 +53,12 @@
     "why": "Defekte Links ärgern Besucher und lassen die Seite vernachlässigt wirken.",
     "fix": "Öffne den Link zuerst selbst, denn manche Websites lehnen Crawler ab, funktionieren aber im Browser. Ist er defekt, aktualisiere oder entferne ihn."
   },
+  "response.external_not_found": {
+    "name": "Link zu fehlender Seite auf anderer Website (antwortet OK)",
+    "what": "Eine URL auf einer anderen Website antwortet mit OK, führt aber zu einer Seite, die „nicht gefunden“ meldet. Das Detail zeigt, wo sie endet.",
+    "why": "Besucher landen in einer Sackgasse, und Werkzeuge, die nur den Statuscode prüfen, bemerken nichts.",
+    "fix": "Öffnen Sie den Link. Gibt es die Seite nicht mehr, aktualisieren oder entfernen Sie ihn."
+  },
   "title.missing": {
     "name": "Title fehlt",
     "what": "Die Seite hat keinen Title, oder er ist leer.",
@@ -1144,5 +1150,41 @@
     "what": "/llms.txt existiert, folgt aber nicht dem vorgeschlagenen Format: Sie ist eine Webseite, ist leer, hat keine #-Überschrift oder keine Links. Das Detail zeigt, was zutrifft.",
     "why": "Ein Tool, das llms.txt liest, erwartet Markdown mit Überschrift und Links. Eine Webseite oder loser Text bietet ihm nichts Verwertbares.",
     "fix": "Liefern Sie die Datei als reinen Text aus (text/plain oder text/markdown), beginnend mit # und dem Namen der Website, gefolgt von einer kurzen Zusammenfassung und Linklisten."
+  },
+  "javascript.content": {
+    "name": "Text, der erst nach JavaScript erscheint",
+    "what": "Mehr als die Hälfte des Textes der Seite fehlt im HTML, das der Server sendet, und wird von JavaScript ergänzt.",
+    "why": "Suchmaschinen lesen solchen Text später und weniger zuverlässig, die meisten KI-Crawler sehen ihn nie.",
+    "fix": "Senden Sie wichtigen Text im HTML: Rendern Sie die Seite auf dem Server oder erzeugen Sie sie im Voraus."
+  },
+  "javascript.links": {
+    "name": "Links, die erst nach JavaScript erscheinen",
+    "what": "Die Seite hat Links zur selben Website, die im HTML des Servers fehlen. Das Detail zeigt, wie viele es sind, und den ersten.",
+    "why": "Suchmaschinen finden solche Seiten später, und Crawler ohne JavaScript finden sie gar nicht.",
+    "fix": "Setzen Sie die Links als normale <a href> ins HTML, oder sorgen Sie dafür, dass die Seiten anderswo verlinkt sind und in der Sitemap stehen."
+  },
+  "javascript.tags_changed": {
+    "name": "JavaScript ändert Titel, Beschreibung oder H1",
+    "what": "Der Titel, die Beschreibung oder die erste H1 ist nach JavaScript anders als im HTML des Servers. Das Detail zeigt beide.",
+    "why": "Suchmaschinen können beide Fassungen anzeigen, und Dienste ohne JavaScript sehen nur die erste.",
+    "fix": "Senden Sie die endgültigen Texte von Anfang an im HTML."
+  },
+  "javascript.directives_changed": {
+    "name": "JavaScript ändert Canonical oder Robots-Anweisungen",
+    "what": "Der Canonical-Link oder das Robots-Meta-Tag ist nach JavaScript anders als im HTML des Servers. Das Detail zeigt beide.",
+    "why": "Suchmaschinen können beiden Fassungen folgen. Ein noindex im HTML kann verhindern, dass sie das JavaScript ausführen, das es entfernen würde.",
+    "fix": "Senden Sie den richtigen Canonical-Link und die richtigen Robots-Anweisungen im HTML und ändern Sie sie nicht mit JavaScript."
+  },
+  "javascript.redirect": {
+    "name": "Weiterleitung per JavaScript",
+    "what": "Die Seite leitet Besucher mit JavaScript weiter statt mit einer normalen Weiterleitung des Servers.",
+    "why": "Das ist langsamer, funktioniert ohne JavaScript nicht und wird von Suchmaschinen weniger zuverlässig verstanden.",
+    "fix": "Ersetzen Sie sie durch eine 301- (dauerhaft) oder 302-Weiterleitung (vorübergehend) auf dem Server."
+  },
+  "javascript.failed": {
+    "name": "Das JavaScript der Seite konnte nicht ausgeführt werden",
+    "what": "Die Seite ließ sich nicht im Browser öffnen und wurde so gelesen, wie der Server sie sendet. Das Detail nennt den Grund.",
+    "why": "Was JavaScript auf der Seite ergänzt, fehlt in diesem Crawl.",
+    "fix": "Öffnen Sie die Seite in einem Browser und suchen Sie in der Konsole nach Fehlern. Crawlen Sie erneut, bei langsamen Seiten mit längerer Wartezeit."
   }
 }

@@ -6,7 +6,7 @@ use crate::theme;
 use eframe::egui::{self, Color32, Ui};
 use regex::{Regex, RegexBuilder};
 use serde::{Deserialize, Serialize};
-use spidercraft_store::{Store, UrlReportRow};
+use spidercraft_store::{Side, Store, UrlReportRow};
 use std::collections::HashMap;
 
 /// Most segments; each is a bit in a mask.
@@ -14,6 +14,18 @@ pub const MAX: usize = 24;
 
 /// The colours to choose from, as hues. Any other hue can be chosen too.
 pub const HUES: [u16; 11] = [243, 195, 150, 100, 60, 25, 350, 300, 270, 125, 325];
+
+/// The colours that words get, in turn: pink first, and blue, which the app itself is full of,
+/// last.
+pub const WORD_HUES: [u16; 11] = [350, 195, 100, 300, 150, 60, 270, 25, 125, 325, 243];
+
+/// The colours that new segments get, in turn: orange first.
+pub const SEGMENT_HUES: [u16; 11] = [60, 243, 150, 350, 195, 300, 100, 25, 270, 125, 325];
+
+/// The colour of the word at a place in the list, when none was chosen.
+pub fn nth_hue(i: usize) -> u16 {
+    WORD_HUES[i % WORD_HUES.len()]
+}
 
 /// The colours with their names.
 pub fn hues() -> [(u16, &'static str); 11] {
@@ -568,6 +580,14 @@ pub struct Facts {
     pub internal: Vec<u64>,
 }
 
+impl Facts {
+    /// The addresses per segment on one side.
+    pub fn on(&self, side: Side) -> Vec<u64> {
+        let both = self.urls.iter().zip(&self.internal);
+        both.map(|(all, own)| side.pick(*all, *own)).collect()
+    }
+}
+
 /// Count the segments of the crawled addresses. Nothing is counted without segments.
 pub fn facts(s: &Store, m: &Matcher) -> anyhow::Result<Facts> {
     if m.is_empty() {
@@ -643,6 +663,16 @@ pub fn labels(ui: &mut Ui, m: &Matcher, mask: u32) {
             continue;
         }
         label(ui, m.name(i), color(ui, m.hue(i)));
+    }
+}
+
+/// Small coloured labels with the words that were found on a page.
+pub fn words(ui: &mut Ui, hues: &[u16], found: &[spidercraft_store::Found]) {
+    ui.spacing_mut().item_spacing.x = 3.0;
+    for f in found {
+        let hue = hues.get(f.search).copied().unwrap_or(nth_hue(f.search));
+        let name = crate::views::search_name(&f.name, f.missing);
+        label(ui, crate::views::shorten(&name), color(ui, hue));
     }
 }
 

@@ -53,6 +53,12 @@
     "why": "Los enlaces rotos molestan a los visitantes y dan una imagen de descuido.",
     "fix": "Abre el enlace tú primero, porque algunos sitios rechazan rastreadores pero funcionan en el navegador. Si está roto, actualízalo o quítalo."
   },
+  "response.external_not_found": {
+    "name": "Enlace a una página inexistente de otro sitio (responde OK)",
+    "what": "Una URL de otro sitio web responde OK, pero lleva a una página que dice «no encontrada». El detalle muestra dónde acaba.",
+    "why": "Los visitantes llegan a un callejón sin salida, y las herramientas que solo miran el código de respuesta no ven ningún error.",
+    "fix": "Abre el enlace. Si la página ya no existe, actualízalo o quítalo."
+  },
   "title.missing": {
     "name": "Falta el title",
     "what": "La página no tiene title, o está vacío.",
@@ -1144,5 +1150,41 @@
     "what": "/llms.txt existe pero no sigue el formato propuesto: es una página web, está vacío, le falta el encabezado # o no tiene enlaces. El detalle indica cuál.",
     "why": "Una herramienta que lee llms.txt espera Markdown con un encabezado y enlaces. Una página web o texto suelto no le aporta nada útil.",
     "fix": "Sirve el archivo como texto plano (text/plain o text/markdown), empezando por # y el nombre del sitio web, seguido de un breve resumen y listas de enlaces."
+  },
+  "javascript.content": {
+    "name": "Texto que solo aparece después de JavaScript",
+    "what": "Más de la mitad del texto de la página falta en el HTML que envía el servidor y lo añade JavaScript.",
+    "why": "Los buscadores leen ese texto más tarde y con menos fiabilidad, y la mayoría de los rastreadores de IA no lo ven nunca.",
+    "fix": "Envía el texto importante en el HTML: renderiza la página en el servidor o genérala de antemano."
+  },
+  "javascript.links": {
+    "name": "Enlaces que solo aparecen después de JavaScript",
+    "what": "La página tiene enlaces al mismo sitio web que faltan en el HTML que envía el servidor. El detalle muestra cuántos y el primero.",
+    "why": "Los buscadores encuentran esas páginas más tarde, y los rastreadores que no ejecutan JavaScript no las encuentran.",
+    "fix": "Pon los enlaces en el HTML como <a href> normales, o asegúrate de que las páginas estén enlazadas desde otro lugar y en el sitemap."
+  },
+  "javascript.tags_changed": {
+    "name": "JavaScript cambia el título, la descripción o el H1",
+    "what": "El título, la descripción o el primer H1 es distinto después de JavaScript que en el HTML que envía el servidor. El detalle muestra ambos.",
+    "why": "Los buscadores pueden mostrar cualquiera de las dos versiones, y los servicios que no ejecutan JavaScript solo ven la primera.",
+    "fix": "Envía los textos definitivos en el HTML desde el principio."
+  },
+  "javascript.directives_changed": {
+    "name": "JavaScript cambia el canonical o las directivas de robots",
+    "what": "El enlace canonical o la metaetiqueta robots es distinto después de JavaScript que en el HTML que envía el servidor. El detalle muestra ambos.",
+    "why": "Los buscadores pueden seguir cualquiera de las dos versiones. Un noindex en el HTML puede impedir que ejecuten el JavaScript que lo quitaría.",
+    "fix": "Envía el canonical y las directivas de robots correctos en el HTML y no los cambies con JavaScript."
+  },
+  "javascript.redirect": {
+    "name": "Redirección con JavaScript",
+    "what": "La página envía a los visitantes a otra dirección con JavaScript en lugar de una redirección normal del servidor.",
+    "why": "Es más lento, no funciona sin JavaScript y los buscadores lo interpretan con menos fiabilidad.",
+    "fix": "Sustitúyela por una redirección 301 (permanente) o 302 (temporal) en el servidor."
+  },
+  "javascript.failed": {
+    "name": "No se pudo ejecutar el JavaScript de la página",
+    "what": "La página no se pudo abrir en el navegador, así que se leyó tal como la envió el servidor. El detalle dice por qué.",
+    "why": "Lo que JavaScript añade a la página falta en este rastreo.",
+    "fix": "Abre la página en un navegador y busca errores en la consola. Rastrea de nuevo, con más tiempo de espera si la página es lenta."
   }
 }

@@ -114,7 +114,7 @@ tool's documented behaviour, the standard wins and the difference is logged in `
 | CHK-03 | Per project, users can disable a check and override its type, priority and thresholds. |
 | CHK-04 | An occurrence records the URL, the check ID and optional detail (e.g. the offending link or value). |
 | CHK-05 | Option (default on): content checks (title, description, headings, low content, deep pages) only apply to indexable HTML pages with status 200. |
-| CHK-06 | Word lists (non-descriptive anchors, soft-404 phrases, lorem ipsum markers) and pixel limits are editable and provided for English and Swedish. The font width table covers Swedish letters but is built in (D-025). |
+| CHK-06 | Word lists (non-descriptive anchors, soft-404 phrases, lorem ipsum markers) and pixel limits are editable and provided for nine languages (D-149). The font width table covers Swedish letters but is built in (D-025). |
 
 ### Version 0.1 check catalogue
 Defaults for type/priority are our own proposal; thresholds follow the brief.
@@ -166,6 +166,8 @@ Defaults for type/priority are our own proposal; thresholds follow the brief.
 | content.low_word_count | Under 200 words in content area | opportunity | medium |
 | content.lorem_ipsum | Placeholder text found | issue | medium |
 | content.soft_404 | 200 response that looks like a "not found" page (configurable phrases, EN+SV) | warning | high |
+| response.external_not_found | A page on another website that answers 200 but is a "not found" page (D-143) | issue | medium |
+| javascript.content, .links, .tags_changed, .directives_changed, .redirect, .failed | What JavaScript adds or changes, when it is run (D-142) | warning / opportunity | high – low |
 | image.too_large | Image over 450 KB (default) | opportunity | medium |
 | image.alt_missing | `<img>` without an `alt` attribute | issue | low |
 | image.alt_empty | `alt=""` (flagged as warning only, as it is valid for decorative images) | warning | low |
@@ -215,7 +217,7 @@ Defaults for type/priority are our own proposal; thresholds follow the brief.
 | sitemap.none / sitemap.unlinked / sitemap.non_indexable | No sitemap could be read / a listed address no link leads to (reported on the sitemap) / a listed page that can't be indexed | opportunity / warning / issue | low / medium / medium |
 
 Later (phase 6+, one item at a time): pagination, gzip sitemaps, sitemap lastmod and images,
-near duplicates, spelling/grammar, readability, JavaScript rendering, accessibility that needs a drawn page (contrast, focus), PageSpeed,
+near duplicates, spelling/grammar, readability, accessibility that needs a drawn page (contrast, focus), PageSpeed,
 Search Console/Analytics, custom extraction, comparison, segments, scheduling,
 visualisations, custom dashboard. AMP and Flash are out of scope.
 
@@ -236,7 +238,7 @@ visualisations, custom dashboard. AMP and Flash are out of scope.
 | UI-11 | While a crawl runs, the address field fills with a soft colour from the left, with the share done at its right end (D-063). Status bar: crawler state, average and current URLs per second, crawled of discovered with percentage and remaining; table footer with selected, shown and total counts. |
 | UI-12 | Side panel crawl-depth histogram coloured by response class (blocked, no response, 2xx, 3xx, 4xx, 5xx). A folder-tree view is Later. |
 | UI-13 | The kind of crawl (whole website or list) is chosen in the settings, not in the top bar (D-055). Configuration editor: searchable section list, one-line description per section, live validation against the config schema with a visible valid/invalid indicator. |
-| UI-14 | Summary page for a crawl: key numbers that say whether they count all, internal or external addresses; what to fix first; how addresses answered; what was crawled; rings of the answers, of what the crawl is made of and of the pages that can be indexed, whose parts open their addresses. A ring of the segments when there are some (D-060). With "Only internal" on, it counts the website's own addresses alone (D-062). The ring of answers is in the right column instead of bars of the same numbers, with server errors always listed (D-078). It is the first page of every crawl, also while it runs. |
+| UI-14 | Summary page for a crawl: key numbers that say whether they count all, internal or external addresses; what to fix first; how addresses answered; what was crawled; rings of the answers, of what the crawl is made of and of the pages that can be indexed, whose parts open their addresses. A ring of the segments when there are some (D-060). With "Internal" on, it counts the website's own addresses alone (D-062); with "External" on, those on other websites (D-141). The ring of answers is in the right column instead of bars of the same numbers, with server errors always listed (D-078). It is the first page of every crawl, also while it runs. |
 | UI-15 | Stored crawls can be opened, continued and deleted from a page in the settings (Ctrl+O); deleting asks first. Opening a crawl shows its address in the address field. |
 | UI-16 | Functions that are not built are not shown. |
 | UI-17 | Every list in the detail pane can be exported where it is shown, for one address or all selected ones, with the same filter as on screen. Exports of views have a column of segments when there are some (D-060). The same can be exported for every address in a view. |
@@ -282,7 +284,7 @@ visualisations, custom dashboard. AMP and Flash are out of scope.
 
 | ID | Requirement |
 |---|---|
-| SEC-01 | Crawled content is untrusted data: never executed, never rendered as HTML in the app, never interpreted as instructions. |
+| SEC-01 | Crawled content is untrusted data: never executed (except by a separate, hidden browser when the user turns that on, D-142), never rendered as HTML in the app, never interpreted as instructions. |
 | SEC-02 | CSV/XLSX exports neutralise cells starting with `=`, `+`, `-`, `@`, tab or carriage return; HTML reports escape all content and set a restrictive CSP. |
 | SEC-03 | Credentials never appear in logs, config files, crawl snapshots or exports. |
 | SEC-04 | No telemetry and no network traffic other than the crawl the user starts. |

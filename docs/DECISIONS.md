@@ -530,3 +530,49 @@ the phase that introduced it, then *accepted*. The owner approved Phase 0 by sta
   EGL and xkbcommon and recommend the rest. The window's app id is `spidercraft`, as is the desktop
   entry. Japanese and Korean letters come from Noto Sans CJK where installed; the interface keeps
   the built-in font. *(owner asked)*
+- **D-141** — 2026-12-29 — The switch "Only internal" (D-059, D-062) is two switches, Internal and
+  External, of which at most one is on; with neither, everything shows. External keeps every view,
+  the summary and the findings to addresses on other websites and what is wrong with them. Views and
+  panels about the website's own pages are left out then, as they would all be empty. The panel of
+  findings follows both switches, which it did not before. *(owner asked)*
+- **D-142** — 2026-12-29 — Running JavaScript (`javascript.run`), off by default. The browser is the
+  Edge or Chrome already on the computer, steered over the DevTools protocol with
+  `tokio-tungstenite` (MIT) on a local socket: nothing is downloaded, and the installers don't grow. It has
+  an empty profile that is deleted, may not save files, and gets the answer the crawl already has,
+  so no page is requested twice. Its other requests follow robots.txt and the speed limits; visitor
+  statistics are left out, so that a crawl isn't counted as visits. This is the exception to SEC-01,
+  and the app itself still never shows or runs crawled content. *(owner asked)*
+- **D-143** — 2026-12-29 — "Not found" pages on other websites that answer 200 are a finding of their
+  own, `response.external_not_found`, judged while crawling from the address, title, H1 and short text
+  of the page. When JavaScript is run, empty pages are judged after it. The linked address gets the
+  finding, also when it redirects first. robots.txt of the other website is still obeyed.
+  *(owner asked)*
+- **D-144** — 2026-12-29 — Every word or phrase has a colour (`hue` in `searches`), given when it is
+  added and changed like a segment's. Two searches that differ only in colour are the same, so a new
+  colour shows at once in the crawl on screen, without searching again. *(owner asked)*
+- **D-145** — 2026-12-29 — The settings are grouped by the task instead of by what the program does:
+  Which pages, Fetching pages, Page content, Checks, Results and App. "Limits" beside "Limits for the
+  checks", and "Words and phrases" beside "Word lists", were mixed up, and Login promised more than
+  HTTP basic authentication. Language moved to the appearance and filler texts to the other phrases;
+  saving the source and exports got pages of their own. The search knows the old names and the
+  terms of the trade. Stored settings are not affected. *(owner chose this of three proposals)*
+- **D-146** — 2026-12-29 — The two switches for each kind of link, crawl and save, are one choice of
+  three in the app: Test (or Crawl), Only list, Skip. "Crawled but not saved" was never possible there.
+  The settings file keeps `store` and `crawl`. The scope isn't shown for a list of addresses, where it
+  has no effect. Words start with pink, since blue is the app's own colour. *(owner asked)*
+- **D-147** — 2026-12-29 — The app offers three speeds (1 request at a time and 2 per second, 5, 20)
+  and three user agents (SpiderCraft, Googlebot, Chrome), or one's own. They only fill in the ordinary
+  settings; nothing about the choice is stored. A stored user agent that is SpiderCraft's own with an
+  older version is replaced by that of now. *(owner asked for a redesign)*
+- **D-148** — 2026-12-29 — Where a login may be sent is decided in one place (`core/src/login.rs`):
+  the host it is for, on the standard port, a port that is written, or that of a start address; over
+  http:// only if the crawl started so, or on this computer. What a page's scripts ask for behind a
+  login is fetched by SpiderCraft and handed to the browser, since other programs can listen on the
+  browser's DevTools socket. Credentials in a start address are taken out before anything is saved.
+  Not protected against: a program that can read SpiderCraft's memory. *(owner asked for a review)*
+- **D-149** — 2026-12-29 — The common texts of each language are in `rules/src/phrases.rs`: link texts
+  from Google Lighthouse's list and WordPress's and Elementor's translations; "not found" and sample
+  texts from the same translations, with common variants added by hand. "Not found" phrases say that
+  the page is missing, not only that it was looked for. The window starts with its own language only;
+  the command line keeps English and Swedish. Turkish i with and without a dot are compared as the
+  same letter. *(owner)*

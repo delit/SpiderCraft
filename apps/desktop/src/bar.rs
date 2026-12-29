@@ -118,7 +118,8 @@ fn reports(app: &mut App, ui: &mut Ui) {
             let kind = theme::muted(ui, tr("Kind of file"));
             ui.label(kind);
             for t in [FileType::Excel, FileType::Csv] {
-                ui.radio_value(&mut app.prefs.file_type, t, t.name());
+                let name = (file_sign(t), t.name());
+                ui.radio_value(&mut app.prefs.file_type, t, name);
             }
         });
     });
@@ -427,6 +428,8 @@ pub(crate) enum MenuSign {
     Export,
     /// Save to the computer.
     Download,
+    /// Open a file.
+    Folder,
 }
 
 /// A menu entry with its sign in front.
@@ -482,8 +485,89 @@ pub(crate) fn menu_sign(which: MenuSign) -> egui::Atom<'static> {
                 painter.line_segment([at(-6.0, 6.0), at(6.0, 6.0)], stroke);
                 painter.line_segment([at(6.0, 6.0), at(6.0, 3.0)], stroke);
             }
+            MenuSign::Folder => {
+                let edge = vec![
+                    at(-6.5, 5.5),
+                    at(-6.5, -5.5),
+                    at(-2.0, -5.5),
+                    at(0.0, -3.0),
+                    at(6.5, -3.0),
+                    at(6.5, 5.5),
+                ];
+                painter.add(egui::Shape::closed_line(edge, stroke));
+            }
             MenuSign::Export => {}
         }
+    })
+}
+
+/// A small picture of a kind of file: Excel's green square with an X, or a sheet with a comma.
+pub(crate) fn file_sign(t: FileType) -> egui::Atom<'static> {
+    egui::Atom::paint(vec2(16.0, 16.0), move |ui, args| {
+        paint_file(
+            ui.painter(),
+            args.rect.center(),
+            t,
+            args.fallback_text_color,
+            1.0,
+        );
+    })
+}
+
+/// The same picture anywhere, `k` times as large.
+pub(crate) fn paint_file(
+    painter: &egui::Painter,
+    c: egui::Pos2,
+    t: FileType,
+    color: egui::Color32,
+    k: f32,
+) {
+    let at = |x: f32, y: f32| c + vec2(x, y) * k;
+    match t {
+        FileType::Excel => {
+            let green = egui::Color32::from_rgb(0x1f, 0x7f, 0x4c);
+            let square = egui::Rect::from_center_size(c, vec2(15.0, 15.0) * k);
+            painter.rect_filled(square, 3.0 * k, green);
+            let white = egui::Stroke::new(1.9 * k, egui::Color32::WHITE);
+            painter.line_segment([at(-3.2, -4.0), at(3.2, 4.0)], white);
+            painter.line_segment([at(3.2, -4.0), at(-3.2, 4.0)], white);
+        }
+        FileType::Csv => {
+            // A sheet with a corner folded down.
+            let stroke = egui::Stroke::new(1.4 * k.sqrt(), color);
+            let edge = vec![
+                at(-5.5, -7.0),
+                at(2.0, -7.0),
+                at(5.5, -3.5),
+                at(5.5, 7.0),
+                at(-5.5, 7.0),
+            ];
+            painter.add(egui::Shape::closed_line(edge, stroke));
+            for x in [-2.6, 2.0] {
+                painter.circle_filled(at(x, 1.5), 1.3 * k, color);
+                painter.line_segment([at(x + 0.5, 2.0), at(x - 0.8, 4.4)], stroke);
+            }
+        }
+    }
+}
+
+/// A character in a small frame, such as the comma between the values of a file.
+pub(crate) fn character_sign(character: &'static str) -> egui::Atom<'static> {
+    egui::Atom::paint(vec2(16.0, 16.0), move |ui, args| {
+        let (c, color) = (args.rect.center(), args.fallback_text_color);
+        let frame = egui::Rect::from_center_size(c, vec2(15.0, 15.0));
+        let stroke = egui::Stroke::new(1.2, color.gamma_multiply(0.6));
+        let painter = ui.painter();
+        painter.rect_stroke(frame, 3, stroke, egui::StrokeKind::Inside);
+        // Commas hang low; they stand in the middle here.
+        let up = if matches!(character, "," | ";") {
+            2.5
+        } else {
+            0.0
+        };
+        let font = egui::FontId::proportional(13.0);
+        let middle = egui::Align2::CENTER_CENTER;
+        painter.text(c - vec2(0.0, up), middle, character, font, color);
     })
 }
 
@@ -762,6 +846,50 @@ fn progress(app: &mut App, ui: &mut Ui) {
     }
 }
 
+/// The field for a list of addresses, and below it how many it holds and what is left out.
+/// Returns how many there are.
+pub(crate) fn address_list(ui: &mut Ui, text: &mut String, rows: usize) -> usize {
+    egui::ScrollArea::vertical()
+        .id_salt("address-list")
+        .max_height(rows as f32 * 23.0)
+        .show(ui, |ui| {
+            ui.add(
+                egui::TextEdit::multiline(text)
+                    .id_salt("list")
+                    .desired_width(f32::INFINITY)
+                    .desired_rows(rows)
+                    .hint_text("https://example.com/\nhttps://example.com/about"),
+            )
+            .accessible_name(tr("Addresses to crawl"));
+        });
+    match spidercraft_core::files::parse_url_list(text) {
+        Ok((urls, rejected)) => {
+            if let Some(bad) = rejected.first() {
+                let color = theme::palette(ui).notice;
+                let text = fill(
+                    tr(
+                        "Left out, because they are not complete addresses: {n}. For example: {line}",
+                    ),
+                    &[
+                        ("n", &number(rejected.len() as u64)),
+                        ("line", &bad.chars().take(60).collect::<String>()),
+                    ],
+                );
+                ui.label(RichText::new(text).color(color));
+            }
+            ui.label(fill(
+                tr("Addresses: {n}"),
+                &[("n", &number(urls.len() as u64))],
+            ));
+            urls.len()
+        }
+        Err(e) => {
+            ui.label(RichText::new(e.to_string()).color(theme::palette(ui).bad));
+            0
+        }
+    }
+}
+
 /// The window where a list of addresses is typed, pasted or opened.
 pub fn addresses_window(app: &mut App) {
     if !app.addresses_open {
@@ -777,41 +905,7 @@ pub fn addresses_window(app: &mut App) {
             tr("One address per line, with http:// or https://. Only these are crawled, and the links on them are checked."),
         );
         ui.label(hint);
-        egui::ScrollArea::vertical()
-            .max_height(320.0)
-            .show(ui, |ui| {
-                ui.add(
-                    egui::TextEdit::multiline(&mut app.addresses)
-                        .id_salt("list")
-                        .desired_width(f32::INFINITY)
-                        .desired_rows(14)
-                        .hint_text("https://example.com/"),
-                ).accessible_name(tr("List of addresses"));
-            });
-        let count = match app.listed() {
-            Ok((urls, rejected)) => {
-                if let Some(bad) = rejected.first() {
-                    let color = theme::palette(ui).notice;
-                    let text = fill(
-                        tr("Left out, because they are not complete addresses: {n}. For example: {line}"),
-                        &[
-                            ("n", &number(rejected.len() as u64)),
-                            ("line", &bad.chars().take(60).collect::<String>()),
-                        ],
-                    );
-                    ui.label(RichText::new(text).color(color));
-                }
-                ui.label(fill(
-                    tr("Addresses: {n}"),
-                    &[("n", &number(urls.len() as u64))],
-                ));
-                urls.len()
-            }
-            Err(e) => {
-                ui.label(RichText::new(e.to_string()).color(theme::palette(ui).bad));
-                0
-            }
-        };
+        let count = address_list(ui, &mut app.addresses, 14);
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             if theme::primary(ui, count > 0, tr("Crawl the list")).clicked() {

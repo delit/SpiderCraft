@@ -181,6 +181,7 @@ fn field_choice(ui: &mut Ui, field: &mut Field) {
                     egui::TextEdit::singleline(&mut find)
                         .id_salt("find-fact")
                         .hint_text(tr("Find a fact"))
+                        .prefix(theme::search_sign())
                         .desired_width(f32::INFINITY),
                 )
                 .accessible_name(tr("Find a fact"));

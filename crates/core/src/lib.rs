@@ -2,10 +2,12 @@
 //!
 //! This crate has no user-interface code; the CLI, desktop and Android apps build on it.
 
+pub mod browser;
 pub mod config;
 pub mod engine;
 pub mod fetch;
 pub mod files;
+pub mod login;
 pub mod robots;
 pub mod search;
 mod sitemaps;

@@ -5,7 +5,7 @@ use crate::segments::{Facts, Matcher};
 use spidercraft_core::rules;
 use spidercraft_export::Cell;
 use spidercraft_store::{
-    Base, Class, CodeCount, Content, Filter, Overview, SearchCounts, UrlCol, UrlRow,
+    Base, Class, CodeCount, Content, Filter, Overview, SearchCounts, Side, UrlCol, UrlRow,
 };
 use std::collections::BTreeMap;
 
@@ -33,6 +33,8 @@ pub enum View {
     Links,
     Security,
     Validation,
+    /// What only appears once JavaScript has run.
+    JavaScript,
     Sharing,
     Structured,
     Ai,
@@ -43,7 +45,7 @@ pub enum View {
 }
 
 impl View {
-    pub const ALL: [View; 28] = [
+    pub const ALL: [View; 29] = [
         View::Summary,
         View::All,
         View::Internal,
@@ -66,6 +68,7 @@ impl View {
         View::Links,
         View::Security,
         View::Validation,
+        View::JavaScript,
         View::Sharing,
         View::Structured,
         View::Ai,
@@ -102,6 +105,7 @@ impl View {
             View::Links => "links",
             View::Security => "security",
             View::Validation => "validation",
+            View::JavaScript => "javascript",
             View::Segments => "segments",
             View::Accessibility => "accessibility",
             View::Changes => "changes",
@@ -135,6 +139,7 @@ impl View {
             View::Links => tr("Links"),
             View::Security => tr("Security"),
             View::Validation => tr("HTML structure"),
+            View::JavaScript => tr("JavaScript"),
             View::Segments => tr("Segments"),
             View::Accessibility => tr("Accessibility"),
             View::Changes => tr("Changes since the last crawl"),
@@ -162,6 +167,17 @@ impl View {
     /// The view is a list of addresses, not a page of its own like the summary.
     pub fn lists_addresses(self) -> bool {
         !matches!(self, View::Summary | View::Changes)
+    }
+
+    /// Whether the view can list addresses on this side. Pages that were read are always on the
+    /// crawled website.
+    pub fn fits(self, side: Side) -> bool {
+        side != Side::External
+            || matches!(
+                self.base(),
+                Base::All | Base::External | Base::Images | Base::Sitemap
+            )
+            || self == View::Changes
     }
 
     /// A view of headings lists the pages that have its heading; those without are in its filter.
@@ -198,6 +214,7 @@ impl View {
             View::Links => "link",
             View::Security => "security",
             View::Validation => "validation",
+            View::JavaScript => "javascript",
             View::Accessibility => "a11y",
             View::Summary
             | View::All
@@ -391,6 +408,7 @@ impl View {
             ],
             View::Security => vec![Address, Status, ContentType, Indexable],
             View::Validation => vec![Address, Size, Status, Indexable],
+            View::JavaScript => vec![Address, Title, H1, WordCount, Canonical, Indexable],
             View::Accessibility => vec![Address, Title, H1, Status, Indexable],
         }
     }
@@ -509,7 +527,7 @@ pub fn code_name(code: u16, codes: &[CodeCount]) -> String {
 }
 
 /// The response codes in a kind of answer, with their number of addresses in the view.
-pub fn codes_of(view: View, class: Class, o: &Overview, internal: bool) -> Vec<(u16, u64)> {
+pub fn codes_of(view: View, class: Class, o: &Overview, side: Side) -> Vec<(u16, u64)> {
     let base = view.base();
     let mut out: Vec<(u16, u64)> = Vec::new();
     for c in &o.codes {
@@ -518,7 +536,7 @@ pub fn codes_of(view: View, class: Class, o: &Overview, internal: bool) -> Vec<(
             Base::Internal => c.internal,
             Base::External => !c.internal,
             _ => false,
-        } && (c.internal || !internal);
+        } && side.has(c.internal);
         if !counted || Class::of_code(c.code) != class {
             continue;
         }
@@ -548,31 +566,25 @@ pub fn filter_count(
     f: &Filter,
     o: &Overview,
     findings: &BTreeMap<String, u64>,
-    internal: bool,
+    side: Side,
     segments: &Facts,
 ) -> Option<u64> {
     let base = view.base();
     // Pages, words and indexability are about pages, which are all internal.
     let in_base =
-        |base: Base, t: &spidercraft_store::Tally| in_base(base, t) && (t.internal || !internal);
+        |base: Base, t: &spidercraft_store::Tally| in_base(base, t) && side.has(t.internal);
+    let pages = |n: u64| side.pick(n, n);
     Some(match f {
-        Filter::Search(n) => o.searches.get(*n as usize)?.pages,
-        Filter::None if base == Base::Found => o.found,
-        Filter::None if base == Base::Sitemap => o.in_sitemap,
+        Filter::Search(n) => pages(o.searches.get(*n as usize)?.pages),
+        Filter::None if base == Base::Found => pages(o.found),
+        Filter::None if base == Base::Sitemap => side.pick(o.in_sitemap, o.in_sitemap_internal),
         Filter::None => match view.headed() {
-            Some(level) => o.headed[level as usize - 1],
+            Some(level) => pages(o.headed[level as usize - 1]),
             None => o.count(|t| in_base(base, t)),
         },
         Filter::Class(c) => o.count(|t| in_base(base, t) && t.class == *c),
-        Filter::Segment(n) => {
-            let counts = if internal {
-                &segments.internal
-            } else {
-                &segments.urls
-            };
-            counts.get(*n as usize).copied().unwrap_or(0)
-        }
-        Filter::Code(code) => codes_of(view, Class::of_code(*code), o, internal)
+        Filter::Segment(n) => segments.on(side).get(*n as usize).copied().unwrap_or(0),
+        Filter::Code(code) => codes_of(view, Class::of_code(*code), o, side)
             .into_iter()
             .find(|(c, _)| c == code)
             .map_or(0, |(_, n)| n),
@@ -580,11 +592,7 @@ pub fn filter_count(
         Filter::Check(id) => findings.get(id).copied().unwrap_or(0),
         Filter::Checks { key, .. } => findings.get(&level_count_key(key)).copied().unwrap_or(0),
         Filter::Indexable(yes) if base == Base::Pages => {
-            if *yes {
-                o.indexable
-            } else {
-                o.not_indexable
-            }
+            pages(if *yes { o.indexable } else { o.not_indexable })
         }
         Filter::Indexable(_) => return None,
     })

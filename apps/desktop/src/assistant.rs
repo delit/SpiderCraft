@@ -66,46 +66,94 @@ pub fn command_text() -> String {
     format!("claude mcp add spidercraft -- \"{}\" {ARGUMENT}", program())
 }
 
-/// The texts to copy.
-pub fn connect(ui: &mut Ui) {
-    for (title, text, copy) in [
-        (
-            tr("For Claude Desktop, Cursor and others with a settings file"),
+/// How the assistant is told about SpiderCraft: a text for its settings, or a command.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Connect {
+    Settings,
+    Command,
+}
+
+/// What to do to connect an assistant, step by step, with the text to copy.
+pub fn connect(ui: &mut Ui, how: Connect) {
+    let (text, copy, then) = match how {
+        Connect::Settings => (
             settings_text(),
             tr("Copy the settings text"),
+            [
+                tr("Open the assistant's settings for MCP servers and paste the text there."),
+                tr("Restart the assistant."),
+            ],
         ),
-        (
-            tr("For Claude Code, as one line in a terminal"),
+        Connect::Command => (
             command_text(),
             tr("Copy the command"),
+            [
+                tr("Paste it in a terminal and press Enter."),
+                tr("Start Claude Code again."),
+            ],
         ),
-    ] {
-        ui.add_space(6.0);
-        ui.horizontal(|ui| {
-            ui.label(theme::strong(title));
+    };
+    ui.add_space(6.0);
+    step(ui, 1, |ui| {
+        ui.scope(|ui| {
+            theme::large_buttons(ui);
             let done = ui.make_persistent_id(copy);
             let now = ui.input(|i| i.time);
-            if ui.button(copy).clicked() {
+            if theme::primary(ui, true, copy).clicked() {
                 ui.copy_text(text.clone());
                 ui.data_mut(|d| d.insert_temp(done, now));
             }
             let at: Option<f64> = ui.data(|d| d.get_temp(done));
             if at.is_some_and(|at| now - at < 3.0) {
-                ui.label(tr("Copied"));
+                let good = theme::palette(ui).good;
+                ui.label(egui::RichText::new(tr("Copied")).color(good));
                 ui.request_repaint_after(std::time::Duration::from_secs(1));
             }
         });
-        let p = theme::palette(ui);
-        egui::Frame::new()
-            .fill(p.sheet)
-            .stroke(egui::Stroke::new(1.0, p.line))
-            .corner_radius(5)
-            .inner_margin(8)
-            .show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                // Shown without the user's own folder; what is copied has the whole path.
-                let shown = theme::without_home(&text);
-                ui.add(egui::Label::new(egui::RichText::new(shown).monospace()).wrap());
-            });
+    });
+    for (n, text) in then.into_iter().enumerate() {
+        step(ui, n + 2, |ui| {
+            ui.add(egui::Label::new(text).wrap());
+        });
     }
+    step(ui, 4, |ui| {
+        let text = tr(
+            "Ask it something, for example: “Crawl example.com with SpiderCraft and tell me what to fix first.”",
+        );
+        ui.add(egui::Label::new(text).wrap());
+    });
+    ui.add_space(4.0);
+    egui::CollapsingHeader::new(tr("Show the text that is copied"))
+        .id_salt("connect-text")
+        .show_unindented(ui, |ui| {
+            let p = theme::palette(ui);
+            egui::Frame::new()
+                .fill(p.panel)
+                .stroke(egui::Stroke::new(1.0, p.line))
+                .corner_radius(8)
+                .inner_margin(10)
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    // Shown without the user's own folder; what is copied has the whole path.
+                    let shown = theme::without_home(&text);
+                    ui.add(egui::Label::new(egui::RichText::new(shown).monospace()).wrap());
+                });
+        });
+}
+
+/// A step with its number in a circle.
+fn step(ui: &mut Ui, n: usize, add: impl FnOnce(&mut Ui)) {
+    let p = theme::palette(ui);
+    let high = if n == 1 { 36.0 } else { 26.0 };
+    ui.horizontal(|ui| {
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(26.0, high), egui::Sense::hover());
+        let font = egui::TextStyle::Name("strong".into()).resolve(ui.style());
+        ui.painter().circle_filled(rect.center(), 12.0, p.tint);
+        let middle = egui::Align2::CENTER_CENTER;
+        ui.painter()
+            .text(rect.center(), middle, n.to_string(), font, p.accent);
+        ui.add_space(4.0);
+        add(ui);
+    });
+    ui.add_space(4.0);
 }
