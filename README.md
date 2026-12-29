@@ -192,8 +192,7 @@ The standard settings suit most websites, so you can start right away.
 ## Status
 
 SpiderCraft is in **early alpha**. It works on Windows, macOS and Linux; the Mac and Linux versions
-are newer and less tried. The pictures show the latest code, so a few things in them may not be in
-the latest release yet. See [`CHANGELOG.md`](CHANGELOG.md) for what is new.
+are newer and less tried. See [`CHANGELOG.md`](CHANGELOG.md) for what is new.
 
 Bug reports and ideas are welcome as [issues](https://github.com/delit/SpiderCraft/issues). See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) before you open a pull request, and

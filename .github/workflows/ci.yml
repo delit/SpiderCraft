@@ -1,4 +1,4 @@
-# Continuous integration. Not run yet: the project has no git remote. See docs/STATUS.md.
+# Continuous integration. See docs/STATUS.md.
 name: CI
 
 on:

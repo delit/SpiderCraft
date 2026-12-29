@@ -2,7 +2,9 @@
 
 All notable changes to SpiderCraft. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.6.0 — 2026-12-29
+
+Easier settings, pages built by JavaScript, and better protected passwords.
 
 - **Settings menu:** new names and groups that follow the work: *Which pages*, *Fetching pages*, *Page
   content*, *Checks*, *Results* and *App*. Saving the source, exports and segments have places of their
@@ -42,6 +44,8 @@ All notable changes to SpiderCraft. Versions follow [Semantic Versioning](https:
 - The switch *Only internal* is now two, *Internal* and *External*. *External* shows only addresses
   on other websites and what is wrong with them, in the lists, the summary and the findings.
 - The findings on the right follow the switches as well.
+- On Linux, a library with a known fault (zbus) is updated. Another program could use it to cut the
+  app off from screen readers.
 
 ## 0.5.0 — 2026-12-21
 

@@ -1,6 +1,6 @@
 # Release files for Windows: the installer (MSI), the portable ZIP and their SHA-256 checksums.
 # Runs when a version tag such as v0.1.0 is pushed, or by hand (then the files are only kept as a
-# build artifact). Not run yet: the project has no git remote. See docs/RELEASING.md.
+# build artifact). See docs/RELEASING.md.
 # macOS: a universal DMG for Apple silicon and Intel Macs (D-139). Linux: an AppImage, a .deb, an
 # .rpm and a .tar.gz for x86_64 and aarch64 (D-140). Android comes in phase 5.
 name: Release
