@@ -186,19 +186,19 @@ Language and appearance**.
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/images/flags/en.svg" width="30" height="20" alt=""> <strong>English</strong></td>
-    <td width="33%"><img src="docs/images/flags/de.svg" width="30" height="20" alt=""> <strong>Deutsch</strong><br>German</td>
-    <td width="33%"><img src="docs/images/flags/es.svg" width="30" height="20" alt=""> <strong>Español</strong><br>Spanish</td>
+    <td width="270"><img src="docs/images/flags/en.svg" width="30" height="20" alt="">&nbsp;<strong>English</strong></td>
+    <td width="270"><img src="docs/images/flags/de.svg" width="30" height="20" alt="">&nbsp;<strong>Deutsch</strong><br>German</td>
+    <td width="270"><img src="docs/images/flags/es.svg" width="30" height="20" alt="">&nbsp;<strong>Español</strong><br>Spanish</td>
   </tr>
   <tr>
-    <td width="33%"><img src="docs/images/flags/fr.svg" width="30" height="20" alt=""> <strong>Français</strong><br>French</td>
-    <td width="33%"><img src="docs/images/flags/pt.svg" width="30" height="20" alt=""> <strong>Português (Brasil)</strong><br>Brazilian Portuguese</td>
-    <td width="33%"><img src="docs/images/flags/sv.svg" width="30" height="20" alt=""> <strong>Svenska</strong><br>Swedish</td>
+    <td width="270"><img src="docs/images/flags/fr.svg" width="30" height="20" alt="">&nbsp;<strong>Français</strong><br>French</td>
+    <td width="270"><img src="docs/images/flags/pt.svg" width="30" height="20" alt="">&nbsp;<strong>Português&nbsp;(Brasil)</strong><br>Brazilian&nbsp;Portuguese</td>
+    <td width="270"><img src="docs/images/flags/sv.svg" width="30" height="20" alt="">&nbsp;<strong>Svenska</strong><br>Swedish</td>
   </tr>
   <tr>
-    <td width="33%"><img src="docs/images/flags/tr.svg" width="30" height="20" alt=""> <strong>Türkçe</strong><br>Turkish</td>
-    <td width="33%"><img src="docs/images/flags/ja.svg" width="30" height="20" alt=""> <strong>日本語</strong><br>Japanese</td>
-    <td width="33%"><img src="docs/images/flags/ko.svg" width="30" height="20" alt=""> <strong>한국어</strong><br>Korean</td>
+    <td width="270"><img src="docs/images/flags/tr.svg" width="30" height="20" alt="">&nbsp;<strong>Türkçe</strong><br>Turkish</td>
+    <td width="270"><img src="docs/images/flags/ja.svg" width="30" height="20" alt="">&nbsp;<strong>日本語</strong><br>Japanese</td>
+    <td width="270"><img src="docs/images/flags/ko.svg" width="30" height="20" alt="">&nbsp;<strong>한국어</strong><br>Korean</td>
   </tr>
 </table>
 
