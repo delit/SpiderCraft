@@ -2,6 +2,10 @@
 
 All notable changes to SpiderCraft. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- On Linux, two libraries with known faults (zbus and zvariant) are updated.
+
 ## 0.6.1 — 2026-12-29
 
 The Windows installer shows where it installs, and the icon is back on the taskbar.
